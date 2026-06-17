@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe | Premium Edition</title>
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body data-theme="dark">
+
+    <div class="app-container">
+        <button class="btn theme-toggle" id="themeBtn">🌓</button>
+
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen" class="screen active-screen">
+            <div class="glass-card">
+                <h1>Tic-Tac-Toe</h1>
+                <p>Experience the ultimate modern board game.</p>
+                <button class="btn primary-btn" onclick="app.showScreen('modeSelection')">Get Started</button>
+            </div>
+        </div>
+
+        <!-- Mode Selection -->
+        <div id="modeSelection" class="screen">
+            <div class="glass-card">
+                <h2>Select Game Mode</h2>
+                <p style="margin: 20px 0;">Choose how you want to play.</p>
+                <button class="btn primary-btn" style="width:100%; margin-bottom:15px;" onclick="app.setMode('pvp')">Player vs Player</button>
+                <button class="btn primary-btn" style="width:100%;" onclick="app.showScreen('difficultySelection')">Player vs Computer</button>
+            </div>
+        </div>
+
+        <!-- Difficulty Selection -->
+        <div id="difficultySelection" class="screen">
+            <div class="glass-card">
+                <h2>AI Intelligence</h2>
+                <p style="margin: 20px 0;">Select the challenge level.</p>
+                <button class="btn primary-btn" style="width:100%; margin-bottom:10px;" onclick="app.setDifficulty('easy')">Easy (Random)</button>
+                <button class="btn primary-btn" style="width:100%; margin-bottom:10px;" onclick="app.setDifficulty('medium')">Medium (Strategic)</button>
+                <button class="btn primary-btn" style="width:100%;" onclick="app.setDifficulty('hard')">Hard (Unbeatable)</button>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="screen">
+            <div class="glass-card">
+                <div class="status-bar" id="gameStatus">Player X's Turn</div>
+                <div class="game-grid" id="board">
+                    <div class="cell" data-index="0"></div>
+                    <div class="cell" data-index="1"></div>
+                    <div class="cell" data-index="2"></div>
+                    <div class="cell" data-index="3"></div>
+                    <div class="cell" data-index="4"></div>
+                    <div class="cell" data-index="5"></div>
+                    <div class="cell" data-index="6"></div>
+                    <div class="cell" data-index="7"></div>
+                    <div class="cell" data-index="8"></div>
+                </div>
+                <div class="stats-panel">
+                    <div class="stat-box"><span class="stat-val" id="scoreX">0</span><span class="stat-lbl">Player X</span></div>
+                    <div class="stat-box"><span class="stat-val" id="scoreO">0</span><span class="stat-lbl">Player O</span></div>
+                    <div class="stat-box"><span class="stat-val" id="drawsCount">0</span><span class="stat-lbl">Draws</span></div>
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <button class="btn primary-btn" style="flex:1;" onclick="app.resetRound()">Reset Round</button>
+                    <button class="btn primary-btn" style="flex:1;" onclick="app.showScreen('modeSelection')">Menu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="js/audio.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/ui.js"></script>
+</body>
+</html>
