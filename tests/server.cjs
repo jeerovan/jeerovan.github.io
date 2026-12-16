@@ -5,7 +5,7 @@ const path = require('node:path')
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.svg':'image/svg+xml'}
 const server = http.createServer((req,res) => {
   const url = new URL(req.url,'http://localhost')
-  if (/^\/sample-(large-image\.jpg|digitally-signed\.pdf)$/i.test(url.pathname)) return res.writeHead(404).end()
+  if (/^\/(?:sample-large-image\.jpg|sample-digitally-signed\.pdf|[^/]*\.hei[cf])$/i.test(url.pathname)) return res.writeHead(404).end()
   if (url.pathname === '/favicon.ico') return res.writeHead(204).end()
   if (['/image','/pdf','/collage-maker','/pdf-and-image-converter','/tests'].includes(url.pathname)) {
     return res.writeHead(301,{Location:url.pathname+'/'}).end()

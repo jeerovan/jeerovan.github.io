@@ -36,6 +36,10 @@ node tests/smoke.cjs $work
 node tests/workflows.cjs $work
 ```
 
+The smoke suite builds a synthetic JPEG with an MPF index and an Apple HDR gain map marker. It checks that the primary photo opens and resizes, then verifies that a second independent photo or truncated auxiliary image cannot replace the draft. On iPhone Safari, select an HDR photo from Photo Library and check that it opens and exports at the requested dimensions. The picker may deliver a JPEG even when the original is HEIC.
+
+For the optional HEIF regression check, run `node tests/heif.cjs <path-to-local-photo> [expected-widthxheight]` after setting `NODE_PATH` as above. Use a still HEIC taken with the phone camera. Keep the sample outside the published site. The test uses Edge, disables WebCodecs, exercises real import in all four workflows and checks that a truncated file or movie track cannot replace the current draft. A separate simulated native decoder checks the image-element path and MIME handling. Validate native Safari decoding separately on Apple hardware.
+
 To repeat the legacy captures, use a separate checkout of the baseline revision with the test scripts copied in. Save the Tailwind, Fabric 5.3.0, PDF.js module and PDF.js worker URLs from the legacy HTML into the scratch directory as `tailwind.js`, `fabric.js`, `pdf.mjs` and `pdf.worker.mjs`, respectively. Run `node tests/baseline.cjs $work`. Those legacy URLs can change. The new reader, worker and writer are [pinned](../assets/vendor/README.md).
 
 ## Local evidence and open work

@@ -13,7 +13,7 @@ export async function intake(files, photos, signal, progress) {
       sources.set(id,source)
       if (photos) {
         await detect(file)
-        const image = await decode(file)
+        const image = await decode(file,signal)
         source.width = image.width
         source.height = image.height
         image.close?.()
@@ -38,7 +38,7 @@ export function dispose(sources) {
 
 export async function bitmap(source,item,signal,edge=1200,forEncoding=false) {
   if (!source.photos) return renderPage(source.doc,item,signal,edge,forEncoding)
-  const image = await decode(source.file)
+  const image = await decode(source.file,signal)
   try {
     signal.throwIfAborted()
     const canvas = document.createElement('canvas')

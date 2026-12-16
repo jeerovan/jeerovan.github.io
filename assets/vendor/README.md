@@ -1,4 +1,14 @@
-# PDF dependencies
+# Local browser dependencies
+
+## HEIC and HEIF
+
+The browser tries a native image element and bitmap decoder first. Only if both fail for a validated still HEIF container does a local module worker import [libheif-js 1.23.7](https://registry.npmjs.org/libheif-js/-/libheif-js-1.23.7.tgz). It uses libheif 1.23.7 and releases the worker after each decode. It never fetches a remote codec.
+
+The package's unmodified `libheif-wasm/libheif-bundle.mjs` (2,035,181 bytes, embedded WebAssembly), `LICENSE` and `libheif-wasm/LICENSE` (saved as `LICENSE-libheif`) are in `libheif-js-1.23.7/`. See the [LGPL license](libheif-js-1.23.7/LICENSE), [upstream notices](libheif-js-1.23.7/LICENSE-libheif), [wrapper source and build scripts](https://github.com/catdad-experiments/libheif-js/tree/58e826020e6d52021d9351427a4c037cbc554212) and [libheif source](https://github.com/strukturag/libheif/tree/v1.23.7). To replace or rebuild the module, keep the same ES module interface or update the import in `assets/js/image/heif-worker.js` and rerun the HEIF checks.
+
+Package integrity: `sha512-jX25Uc3WYfIG3w3FJAMOIsW+H1mbnjcTA9S0E+a272o4WKQNgUBXMhWpPFijvwzHU2D0nKVuNx0zJY4qYk0dwg==`
+
+## PDF dependencies
 
 These files are served as static assets. Image editing does not load either package. The PDF editor loads the reader when a document is opened or verified. It loads the writer on demand for PDF export or scan inspection. Photo printing works without either package.
 

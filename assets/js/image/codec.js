@@ -1,37 +1,75 @@
 import {outputName} from '../shared/rules.js'
 import {bytes} from '../shared/controls.js'
+import {inspectHeif,decodeHeif} from './heif.js'
+
+const heifTypes = new WeakMap()
 
 const extensions = {'image/jpeg':'jpg', 'image/png':'png', 'image/webp':'webp'}
 export const formats = Object.keys(extensions)
+export const imageAccept = [...formats,'image/heic','image/heif','.heic','.heif'].join(',')
+
+// iPhone Photos can deliver one still as a JPEG plus an HDR gain map.
+// Read the MPF index so only the linked auxiliary JPEG can identify itself as a gain map.
+async function hasAppleGainMap(file,header,start,end) {
+  if (end-start < 8) return false
+  const index = new DataView(header.buffer,start,end-start)
+  const little = index.getUint16(0) === 0x4949
+  const u16 = pos => index.getUint16(pos,little)
+  const u32 = pos => index.getUint32(pos,little)
+  if ((!little && u16(0) !== 0x4d4d) || u16(2) !== 42) return false
+  const directory = u32(4)
+  if (directory < 8 || directory+2 > index.byteLength) return false
+  const count = u16(directory)
+  if (directory+2+12*count > index.byteLength) return false
+  let images, entries
+  for (let i=0, pos=directory+2; i<count; i++, pos+=12) {
+    if (u16(pos) === 0xb001) images = u32(pos+8)
+    if (u16(pos) === 0xb002 && u32(pos+4) === 32) entries = u32(pos+8)
+  }
+  // Two 16-byte MP entries. Secondary offsets are relative to the TIFF header.
+  if (images !== 2 || !entries || entries+32 > index.byteLength) return false
+  const size = u32(entries+20)
+  const offset = start+u32(entries+24)
+  if (offset < end || size < 4 || offset+size > file.size) return false
+  const aux = new DataView(await file.slice(offset,offset+Math.min(size,256*1024)).arrayBuffer())
+  if (aux.byteLength < 2 || aux.getUint16(0) !== 0xffd8) return false
+  for (let pos=2; pos+4 <= aux.byteLength;) {
+    const marker = aux.getUint16(pos)
+    const length = aux.getUint16(pos+2)
+    if (marker === 0xffda || length < 2 || pos+2+length > aux.byteLength) break
+    if (marker === 0xffe1) {
+      const metadata = new TextDecoder().decode(new Uint8Array(aux.buffer,pos+4,length-2))
+      if (metadata.startsWith('http://ns.adobe.com/xap/1.0/\0') &&
+          metadata.includes('urn:com:apple:photo:2020:aux:hdrgainmap')) return true
+    }
+    pos += 2+length
+  }
+  return false
+}
 
 export async function detect(file) {
+  if (heifTypes.has(file)) return heifTypes.get(file)
   const data = new DataView(await file.slice(0, 16).arrayBuffer())
-  const unsupported = new Error('Choose a still JPEG, PNG or WebP image.')
+  const unsupported = new Error('Choose a still JPEG, PNG, WebP or HEIC image.')
   if (data.byteLength < 12) throw unsupported
   if (data.getUint32(4) === 0x66747970) {
-    const brand = String.fromCharCode(...new Uint8Array(data.buffer,8,4))
-    if (!['heic','heix','mif1'].includes(brand)) throw unsupported
-    const type = brand === 'mif1' ? 'image/heif' : 'image/heic'
-    if (!window.ImageDecoder || !await ImageDecoder.isTypeSupported(type)) {
-      throw new Error('This browser cannot verify still HEIC/HEIF files. Convert the photo to JPEG or PNG first.')
-    }
-    const reader = new ImageDecoder({data:await file.arrayBuffer(),type})
-    try {
-      await reader.tracks.ready
-      if (reader.tracks.length !== 1 || reader.tracks.selectedTrack.frameCount !== 1) throw unsupported
-    } finally { reader.close() }
+    const type = inspectHeif(await file.arrayBuffer())
+    heifTypes.set(file,type)
     return type
   }
   if (data.getUint16(0) === 0xffd8 && data.getUint8(2) === 255) {
-    // Multi-picture JPEG has an MPF directory in an APP2 segment.
     const header = new DataView(await file.slice(0, 1024 * 1024).arrayBuffer())
     let pos = 2
     while (pos + 8 <= header.byteLength) {
       const marker = header.getUint16(pos)
       if (marker === 0xffda) return 'image/jpeg'
-      if (marker === 0xffe2 && header.getUint32(pos + 4) === 0x4d504600) throw unsupported
       const length = header.getUint16(pos + 2)
-      if (length < 2) break
+      if (length < 2 || pos+2+length > header.byteLength) break
+      if (marker === 0xffe2 && length >= 6 && header.getUint32(pos + 4) === 0x4d504600) {
+        if (!await hasAppleGainMap(file,header,pos+8,pos+2+length)) {
+          throw new Error('This JPEG contains multiple images or an unreadable photo index. Choose a single photo.')
+        }
+      }
       pos += length + 2
     }
     throw unsupported
@@ -52,18 +90,33 @@ export async function detect(file) {
   throw unsupported
 }
 
-export async function decode(blob) {
+async function imageElement(blob) {
+  const img = new Image()
+  img.src = URL.createObjectURL(blob)
   try {
-    if (window.createImageBitmap) return await createImageBitmap(blob, {imageOrientation:'from-image'})
-    const img = new Image()
-    img.src = URL.createObjectURL(blob)
-    try {
-      await img.decode()
-      return img
-    } finally {
-      URL.revokeObjectURL(img.src)
-    }
-  } catch {
+    await img.decode()
+    if (!img.naturalWidth || !img.naturalHeight) throw new Error('Invalid image dimensions')
+    return img
+  } finally {
+    URL.revokeObjectURL(img.src)
+  }
+}
+
+export async function decode(blob,signal) {
+  const heif = heifTypes.get(blob)
+  if (heif) {
+    // Safari can load an HEIC in an image element without WebCodecs support.
+    // The picker can also leave the MIME type blank.
+    const typed = blob.type===heif ? blob : blob.slice(0,blob.size,heif)
+    try { return await imageElement(typed) } catch { /* Try the bitmap API next. */ }
+    blob=typed
+  }
+  signal?.throwIfAborted()
+  if (window.createImageBitmap) {
+    try { return await createImageBitmap(blob,{imageOrientation:'from-image'}) } catch { /* Use the fallback below. */ }
+  }
+  if (heif) return decodeHeif(blob,signal)
+  try { return await imageElement(blob) } catch {
     throw new Error('Cannot decode this file. Try another still image.')
   }
 }

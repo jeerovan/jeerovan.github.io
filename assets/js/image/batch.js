@@ -1,6 +1,6 @@
 import {Draft,byteLimit} from '../shared/rules.js'
 import {download,bytes,message} from '../shared/controls.js'
-import {decode,detect,draw,fitImage,geometry,initialSize,verifyImage,hasAlpha} from './codec.js'
+import {decode,detect,draw,fitImage,geometry,initialSize,verifyImage,hasAlpha,imageAccept} from './codec.js'
 import {signature,similar,uniqueName} from '../pdf/media.js'
 
 const formats='<option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option>'
@@ -10,7 +10,7 @@ export function batchEditor(root,sendPhotos) {
   root.innerHTML=`
     <summary>Process several images</summary>
     <p>Review scans, apply a shared preset and download each result separately.</p>
-    <input id="batch-picker" type="file" multiple accept=".jpeg,.jpg,.png,.webp,.heic,.heif" hidden>
+    <input id="batch-picker" type="file" multiple accept="${imageAccept}" hidden>
     <div class="row">
       <button id="batch-add">Add images</button><button id="batch-undo">Undo</button><button id="batch-clear">Clear batch</button>
     </div>
@@ -152,7 +152,7 @@ export function batchEditor(root,sendPhotos) {
         signal.throwIfAborted()
         const hash=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
         item.hash=new Uint8Array(hash).join(',')
-        image=await decode(file)
+        image=await decode(file,signal)
         signal.throwIfAborted()
         item.thumb=document.createElement('canvas')
         draw(item.thumb,image,geometry(image,{edge:160,turns:0}),'#ffffff')
@@ -198,7 +198,7 @@ export function batchEditor(root,sendPhotos) {
         const edge=Number(item.edge || $('#batch-edge').value || 0)
         if (!Number.isInteger(edge) || edge<0) throw new Error('Use a positive long edge.')
         await detect(item.file)
-        image=await decode(item.file)
+        image=await decode(item.file,signal)
         signal.throwIfAborted()
         const safe=initialSize(image)
         const maximum=Math.max(safe.width,safe.height)

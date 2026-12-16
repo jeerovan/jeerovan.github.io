@@ -1,5 +1,5 @@
 import {arrange,hit,paint} from './composition.js'
-import {decode,detect,fit,geometry,verifyImage} from './codec.js'
+import {decode,detect,fit,geometry,verifyImage,imageAccept} from './codec.js'
 import {Draft,byteLimit} from '../shared/rules.js'
 import {bytes,download,message} from '../shared/controls.js'
 
@@ -13,7 +13,7 @@ export function collageEditor(root,sendPhotos) {
     </label>`).join('')
   root.innerHTML = `
     <div class="row">
-      <input type="file" id="image-upload" multiple accept="image/jpeg,image/png,image/webp" hidden>
+      <input type="file" id="image-upload" multiple accept="${imageAccept}" hidden>
       <button id="photos" class="primary">Add photos</button>
       <button id="undo-btn">Undo</button><button id="redo-btn">Redo</button>
     </div>
@@ -210,7 +210,7 @@ export function collageEditor(root,sendPhotos) {
         message(status,'Reading photo ' + (imported.length+1) + ' of ' + files.length + '…')
         await detect(file)
         signal.throwIfAborted()
-        const image = await decode(file)
+        const image = await decode(file,signal)
         imported.push({image,name:file.name,id:crypto.randomUUID()})
         signal.throwIfAborted()
       }

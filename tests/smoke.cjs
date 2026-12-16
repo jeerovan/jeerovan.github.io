@@ -6,6 +6,26 @@ const server = require('./server.cjs')
 const dir = path.resolve(process.argv[2])
 const sample = name => path.join(dir,name)
 
+// An MPF index can link an auxiliary HDR gain map or a second independent photo.
+function pairedJpeg(primary, secondary, gainMap) {
+  if (gainMap) {
+    const xmp = Buffer.from('http://ns.adobe.com/xap/1.0/\0<rdf:Description ' +
+      'xmlns:apdi="http://ns.apple.com/pixeldatainfo/1.0/" ' +
+      'apdi:AuxiliaryImageType="urn:com:apple:photo:2020:aux:hdrgainmap"/>')
+    secondary = Buffer.concat([secondary.subarray(0,2),Buffer.from([255,225,0,xmp.length+2]),xmp,secondary.subarray(2)])
+  }
+  const index = Buffer.from(
+    'ffe200584d504600' + '4d4d002a000000080003' +
+    'b00000070000000430313030' + 'b00100040000000100000002' +
+    'b00200070000002000000032' + '00000000' +
+    '20030000000000000000000000000000' + '00000000000000000000000000000000','hex')
+  const length = primary.length + index.length
+  index.writeUInt32BE(length,62)
+  index.writeUInt32BE(secondary.length,78)
+  index.writeUInt32BE(length-10,82) // Offset relative to the MPF TIFF header.
+  return Buffer.concat([primary.subarray(0,2),index,primary.subarray(2),secondary])
+}
+
 async function test(browser) {
   await new Promise(resolve => server.listen(0,'127.0.0.1',resolve))
   const base = 'http://127.0.0.1:' + server.address().port
@@ -29,7 +49,7 @@ async function test(browser) {
   const check = async (selector,text) => {
     await page.locator(selector+':visible').filter({hasText:text}).first().waitFor()
   }
-  const pick = async (file,mode='image') => page.setInputFiles('section:not([hidden]) input[accept*="'+mode+'"]',file)
+  const pick = async (file,mode='image') => page.setInputFiles(mode==='image' ? '.editor input[type=file]' : '#pdf-file',file)
   const pixel = (x,y) => visible('canvas').evaluate((canvas,[x,y])=>
     [...canvas.getContext('2d').getImageData(x,y,1,1).data],[x,y])
   async function layout(name) {
@@ -77,6 +97,20 @@ async function test(browser) {
   assert(!await page.isVisible('#download'))
   await click('#fit')
   await check('[role=status]','Smallest')
+  const primary = fs.readFileSync(photos[0])
+  const phone = pairedJpeg(primary,jpeg,true)
+  await pick({name:'phone.jpg',mimeType:'image/jpeg',buffer:phone})
+  await check('#filename','phone.jpg')
+  await check('#metadata','1200 × 800')
+  await page.fill('[name=width]','600')
+  await click('#fit')
+  await check('#verified','600 × 400')
+  await pick({name:'pair.jpg',mimeType:'image/jpeg',buffer:pairedJpeg(primary,jpeg,false)})
+  await check('.editor [role=status][data-kind=error]','multiple images')
+  await check('#filename','phone.jpg')
+  await pick({name:'truncated.jpg',mimeType:'image/jpeg',buffer:phone.subarray(0,-20)})
+  await check('.editor [role=status][data-kind=error]','unreadable photo index')
+  await check('#filename','phone.jpg')
   await pick(sample('portrait.jpg'))
   await check('#metadata','800 × 1200')
   for (let i=0;i<4;i++) await click('#rotate')

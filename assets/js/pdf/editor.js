@@ -1,5 +1,5 @@
 import {bytes,exactBytes,download,message} from '../shared/controls.js'
-import {encode} from '../image/codec.js'
+import {encode,imageAccept} from '../image/codec.js'
 import {groupPages} from './groups.js'
 import {intake,bitmap,analyze,similar,dispose,ranges} from './media.js'
 import {outputPanel} from './outputs.js'
@@ -30,7 +30,7 @@ export function pdfEditor(root,icon,send) {
       <p>Choose one or more PDFs, or drop photos in order. Files stay in this tab.</p>
     </div>
     <input type="file" multiple id="pdf-file" hidden accept="application/pdf,.pdf">
-    <input type="file" multiple id="photo-files" hidden accept=".jpg,.jpeg,.png,.webp,.heic,.heif">
+    <input type="file" multiple id="photo-files" hidden accept="${imageAccept}">
     <div class="loaded" hidden>
       <div class="row spread"><strong id="document-name"></strong><button id="close">Clear</button></div>
       <div class="preview" id="page-view"></div>

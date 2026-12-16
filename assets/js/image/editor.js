@@ -1,6 +1,6 @@
 import {Draft, byteLimit} from '../shared/rules.js'
 import {picker, message, bytes, exactBytes, download} from '../shared/controls.js'
-import {decode, detect, hasAlpha, initialSize, geometry, draw, fitImage, verifyImage} from './codec.js'
+import {decode, detect, hasAlpha, initialSize, geometry, draw, fitImage, verifyImage, imageAccept} from './codec.js'
 
 export function imageEditor(root, icon, sendPhotos) {
   root.innerHTML = `
@@ -8,7 +8,7 @@ export function imageEditor(root, icon, sendPhotos) {
       ${icon}
       <h2>Choose a photo</h2>
       <p>Resize, crop or fit an image to a file limit.</p>
-      <p>JPEG, PNG, still WebP or supported HEIC</p>
+      <p>JPEG, PNG, still WebP or HEIC</p>
       <button class="primary" data-pick>Choose image</button>
       <p>Or drop an image here. Files stay in this tab.</p>
     </div>
@@ -290,7 +290,7 @@ export function imageEditor(root, icon, sendPhotos) {
     try {
       const type = await detect(file)
       signal.throwIfAborted()
-      image = await decode(file)
+      image = await decode(file,signal)
       signal.throwIfAborted()
       const alpha = type !== 'image/jpeg' && hasAlpha(image)
       source?.image.close?.()
@@ -362,6 +362,6 @@ export function imageEditor(root, icon, sendPhotos) {
     message(status,'Canceled. You can retry.')
   }
   $('#cancel').onclick = cancel
-  picker(root,'image/png,image/jpeg,image/webp,.heic,.heif',load)
+  picker(root,imageAccept,load)
   return {load,cancel}
 }
