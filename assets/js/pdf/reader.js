@@ -1,0 +1,60 @@
+const base = new URL('../../vendor/pdfjs-6.5.438/',import.meta.url)
+const asset = path => new URL(path,base).href
+
+export async function openPdf(file, signal) {
+  let pdf
+  try {
+    pdf = await import(asset('pdf.min.mjs'))
+  } catch {
+    throw new Error('PDF.js could not load. Reload and try again. Image editing is still available.')
+  }
+  pdf.GlobalWorkerOptions.workerSrc = asset('pdf.worker.min.mjs')
+  const data = await file.arrayBuffer()
+  signal.throwIfAborted()
+  const task = pdf.getDocument({
+    data, useWasm:false, stopAtErrors:true, useSystemFonts:false,
+    standardFontDataUrl:asset('standard_fonts/'), cMapUrl:asset('cmaps/'),
+    iccUrl:asset('iccs/'), wasmUrl:asset('wasm/')
+  })
+  const stop = () => task.destroy()
+  signal.addEventListener('abort',stop,{once:true})
+  try {
+    const doc = await task.promise
+    const {info} = await doc.getMetadata()
+    if (info.IsSignaturesPresent) throw new Error('This PDF contains a digital signature. Editing could invalidate it. Choose an unsigned copy.')
+    if (info.EncryptFilterName) throw new Error('This PDF is encrypted. Choose an unprotected copy.')
+    if (info.IsAcroFormPresent || info.IsXFAPresent || await doc.getFieldObjects())
+      throw new Error('This PDF contains an interactive form. Choose a copy without form fields.')
+    return doc
+  } catch (error) {
+    if (!signal.aborted) await task.destroy()
+    if (/worker/i.test(error.message)) throw new Error('The PDF worker could not load. Reload to retry.')
+    if (error.name === 'PasswordException') throw new Error('Password-protected PDFs are unsupported. Choose an unprotected copy.')
+    if (error.name === 'InvalidPDFException') throw new Error('Invalid PDF. Check that the file is complete or choose another PDF.')
+    throw error
+  } finally {
+    signal.removeEventListener('abort',stop)
+  }
+}
+
+export async function renderPage(doc, page, signal, maxEdge = 1200) {
+  const pdfPage = await doc.getPage(page.number)
+  signal.throwIfAborted()
+  const rotation = (pdfPage.rotate + page.turns * 90) % 360
+  const view = pdfPage.getViewport({scale:1,rotation})
+  const scale = Math.min(2,maxEdge / Math.max(view.width,view.height))
+  const viewport = pdfPage.getViewport({scale,rotation})
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.ceil(viewport.width)
+  canvas.height = Math.ceil(viewport.height)
+  const task = pdfPage.render({canvasContext:canvas.getContext('2d'),viewport,annotationMode:0})
+  const cancel = () => task.cancel()
+  signal.addEventListener('abort',cancel,{once:true})
+  try {
+    await task.promise
+    return canvas
+  } finally {
+    signal.removeEventListener('abort',cancel)
+    pdfPage.cleanup()
+  }
+}

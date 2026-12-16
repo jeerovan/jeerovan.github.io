@@ -1,0 +1,22 @@
+:root {
+  color-scheme: only light;
+  --paper: #F5EEDC;
+  --surface: #FBF5E8;
+  --inset: #EAE0CA;
+  --selected: #DCE7D6;
+  --ink: #29271F;
+  --secondary: #5E584B;
+  --line: #80745E;
+  --action: #205448;
+  --pressed: #153D34;
+  --focus: #245C85;
+  --success: #2E603E;
+  --warning: #7C4C10;
+  --error: #963B31;
+  --title: Georgia, 'Times New Roman', serif;
+  font: 100%/1.5 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  accent-color: var(--action);
+  background: var(--paper);
+  color: var(--ink);
+}

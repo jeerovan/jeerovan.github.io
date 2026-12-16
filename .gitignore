@@ -1,1 +1,7 @@
 .env
+.serena
+.codex
+PRD-*
+PLAN-*
+/sample-large-image.jpg
+/sample-digitally-signed.pdf

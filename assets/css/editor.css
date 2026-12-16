@@ -1,0 +1,34 @@
+.empty { text-align: center; margin: 24px 0; padding: 40px 16px; background: var(--surface); border: 1px dashed var(--line); border-radius: 8px }
+.empty svg { width: 96px; display: block; margin: 0 auto 20px; fill: var(--selected); stroke: var(--action); stroke-width: 2; stroke-linejoin: round }
+.empty .primary { margin: 16px 0 8px }
+.loaded { margin-top: 16px }
+.preview { display: grid; place-items: center; padding: 12px; margin: 12px 0; background: var(--inset); border-radius: 6px }
+.preview canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 44svh; object-fit: contain }
+.composition canvas { touch-action: none }
+#selection { margin-top: 12px }
+#selection .row { margin-top: 8px }
+#layers-panel { text-overflow: ellipsis }
+input[type=color] { padding: 4px 8px }
+.checker canvas {
+  background: repeating-conic-gradient(var(--paper) 0% 25%, var(--inset) 0% 50%) 50% / 20px 20px
+}
+details { padding: 8px 0; border-top: 1px solid var(--line); margin-top: 8px }
+summary { padding: 12px 0 }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem,100%),1fr)); gap: 12px; margin: 8px 0 }
+label { display: block; color: var(--secondary) }
+label :is(input,select) { margin-top: 4px }
+.actions { margin: 16px 0 }
+[role=status]:empty { margin: 0 }
+.pdf-error { padding: 12px 16px; border: 1px solid var(--error); border-left-width: 4px; border-radius: 6px; background: var(--surface); scroll-margin: 16px }
+nav { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; margin-bottom: 12px }
+nav a { min-width: 44px; justify-content: center }
+nav .back { margin-right: auto; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface); font-size: 1.5rem; line-height: 1; text-decoration: none }
+nav .back:is(:hover, :active) { background: var(--selected); border-color: var(--action) }
+@media (max-width: 23rem) { nav { column-gap: 4px } }
+nav [aria-current] { color: var(--ink); font-weight: bold; text-decoration-thickness: 2px }
+fieldset { margin: 0; border: 0; padding: 0 }
+legend { padding: 0; margin-bottom: 8px; font-weight: 600 }
+fieldset button { flex: 1 1 8rem }
+fieldset .primary { flex-basis: 100% }
+@media (max-height: 450px) { .preview canvas { max-height: 70svh } }

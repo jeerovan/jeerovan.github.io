@@ -1,0 +1,61 @@
+* { box-sizing: border-box; min-width: 0 }
+[hidden] { display: none !important }
+body { margin: auto; max-width: 64rem; padding: 0 16px max(32px, env(safe-area-inset-bottom)); overflow-wrap: anywhere }
+header, footer, .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+header, footer, .spread { justify-content: space-between }
+header { padding: 12px 0; border-bottom: 1px solid var(--line) }
+footer { margin-top: 48px; border-top: 1px solid var(--line); padding: 16px 0; color: var(--secondary) }
+main { max-width: 44rem; margin: clamp(24px,5vw,64px) auto }
+.brand, h1, h2, .choice strong { font-family: var(--title); font-weight: normal; line-height: 1.12; letter-spacing: -.035em }
+.brand { font-size: 1.625rem; text-decoration: none; color: var(--ink) }
+.brand::before { content: '✳'; color: var(--action); margin-right: 8px }
+h1 { margin: 0 0 12px; font-size: clamp(2.25rem, 2rem + 2vw, 3.5rem) }
+h2 { margin: 8px 0; font-size: 1.75rem }
+p { margin: 8px 0; max-width: 65ch; color: var(--secondary) }
+a { color: var(--action); text-underline-offset: .22em; display: inline-flex; align-items: center }
+a, button, select, input, summary, .check { min-height: 44px; max-width: 100% }
+button, input, select, option, .button {
+  font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px;
+  color: var(--ink); background-color: var(--surface)
+}
+input, select { width: 100% }
+input::placeholder { color: var(--secondary) }
+input:autofill { box-shadow: inset 0 0 0 100px var(--surface); -webkit-text-fill-color: var(--ink) }
+input[type=checkbox] { width: 20px; height: 20px; min-height: 20px; margin: 0; flex-shrink: 0 }
+.check { display: flex; align-items: center; gap: 8px }
+button, summary, .button, select, .check { cursor: pointer }
+button, .button, summary { font-weight: 600; line-height: 1.3; text-decoration: none }
+button, .button { min-width: min(44px,100%); justify-content: center }
+[aria-pressed=true], .button[aria-current] { background: var(--selected); border-color: var(--action) }
+@media (hover:hover) {
+  button:enabled:hover, .button:hover { border-color: var(--action); color: var(--action) }
+  .primary:enabled:hover { color: var(--surface) }
+}
+[aria-pressed=true]::before, .button[aria-current]::before { content: '✓ '; white-space: pre }
+.primary { color: var(--surface); background: var(--action); border-color: var(--action); padding: 12px 20px }
+.primary:enabled:hover, .primary:enabled:active { background: var(--pressed) }
+button:disabled { color: var(--secondary); background: var(--inset); cursor: default }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; box-shadow: 0 0 0 3px var(--paper) }
+::selection { background: var(--selected); color: var(--ink) }
+[data-kind=error] { color: var(--error) }
+[data-kind=warning] { color: var(--warning) }
+[data-kind=success] { color: var(--success) }
+.choices { display: grid; gap: 16px; margin: 24px 0 }
+.choice {
+  display: grid; grid-template-columns: clamp(48px,12vw,88px) 1fr auto; gap: 16px;
+  padding: clamp(16px,4vw,32px); text-decoration: none; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; color: var(--ink)
+}
+.choice:hover { background: var(--selected) }
+.choice strong { display: block; font-size: 2rem; margin-bottom: 4px }
+.choice svg { width: 100%; stroke: var(--action); stroke-width: 2; fill: var(--selected); stroke-linejoin: round }
+.choice::after { content:'→'; font-size: 1.75rem; color: var(--action) }
+@media (max-width: 25rem) {
+  .choice { grid-template-columns: 44px 1fr auto; gap: 8px; padding: 16px 12px }
+  .choice::after { font-size: 1.25rem }
+}
+@media (max-width: 19rem) {
+  .choice { grid-template-columns: 1fr auto }
+  .choice svg { grid-column: 1/-1; width: 52px }
+}
+@media (forced-colors: active) { :focus-visible { outline-color: Highlight } }

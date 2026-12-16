@@ -1,0 +1,19 @@
+// Loopback only. Run from the repository root.
+const http = require('node:http')
+const fs = require('node:fs')
+const path = require('node:path')
+const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.svg':'image/svg+xml'}
+const server = http.createServer((req,res) => {
+  const url = new URL(req.url,'http://localhost')
+  if (/^\/sample-(large-image\.jpg|digitally-signed\.pdf)$/i.test(url.pathname)) return res.writeHead(404).end()
+  if (url.pathname === '/favicon.ico') return res.writeHead(204).end()
+  const filename = path.resolve('.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''))
+  if (!filename.startsWith(process.cwd()+path.sep) || url.pathname.includes('/.')) return res.writeHead(403).end()
+  fs.readFile(filename,(err,data) => {
+    if (err) return res.writeHead(404).end()
+    res.writeHead(200, {'Content-Type':types[path.extname(filename)] || 'application/octet-stream'})
+    res.end(data)
+  })
+})
+if (require.main === module) server.listen(8080,'127.0.0.1')
+module.exports = server
