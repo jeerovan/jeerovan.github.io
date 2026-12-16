@@ -1,6 +1,6 @@
 # PDF dependencies
 
-These files are served as static assets. Image editing does not load either package. The PDF editor dynamically imports the reader when a PDF is opened. Only the synthetic preservation test imports the writer.
+These files are served as static assets. Image editing does not load either package. The PDF editor loads the reader when a document is opened or verified. It loads the writer on demand for PDF export or scan inspection. Photo printing works without either package.
 
 | npm tarball | Copied files | Bytes on disk |
 | --- | --- | ---: |

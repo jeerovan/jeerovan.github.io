@@ -8,6 +8,20 @@ export async function detect(file) {
   const data = new DataView(await file.slice(0, 16).arrayBuffer())
   const unsupported = new Error('Choose a still JPEG, PNG or WebP image.')
   if (data.byteLength < 12) throw unsupported
+  if (data.getUint32(4) === 0x66747970) {
+    const brand = String.fromCharCode(...new Uint8Array(data.buffer,8,4))
+    if (!['heic','heix','mif1'].includes(brand)) throw unsupported
+    const type = brand === 'mif1' ? 'image/heif' : 'image/heic'
+    if (!window.ImageDecoder || !await ImageDecoder.isTypeSupported(type)) {
+      throw new Error('This browser cannot verify still HEIC/HEIF files. Convert the photo to JPEG or PNG first.')
+    }
+    const reader = new ImageDecoder({data:await file.arrayBuffer(),type})
+    try {
+      await reader.tracks.ready
+      if (reader.tracks.length !== 1 || reader.tracks.selectedTrack.frameCount !== 1) throw unsupported
+    } finally { reader.close() }
+    return type
+  }
   if (data.getUint16(0) === 0xffd8 && data.getUint8(2) === 255) {
     // Multi-picture JPEG has an MPF directory in an APP2 segment.
     const header = new DataView(await file.slice(0, 1024 * 1024).arrayBuffer())
@@ -93,12 +107,21 @@ export function geometry(source, options) {
   const w = turns % 2 ? source.height : source.width
   const h = turns % 2 ? source.width : source.height
   const ratio = edge ? Math.min(1, edge / Math.max(w,h)) : 1
-  const width = edge ? Math.max(1, Math.round(w * ratio)) : options.width
-  const height = edge ? Math.max(1, Math.round(h * ratio)) : options.height
+  let width = edge ? Math.max(1, Math.round(w * ratio)) : options.width
+  let height = edge ? Math.max(1, Math.round(h * ratio)) : options.height
+  // Rounding the shorter side can put an otherwise valid long edge just over the cap.
+  if (edge && width * height > maxPixels) {
+    width = Math.max(1,Math.floor(w*ratio))
+    height = Math.max(1,Math.floor(h*ratio))
+  }
   if (![width,height].every(n => Number.isInteger(n) && n > 0 && n <= maxSide) ||
       width * height > maxPixels) throw new Error('Use positive dimensions up to 16 megapixels and 16,384 pixels per side.')
-  const scale = (pad ? Math.min : Math.max)(width/w, height/h)
-  return {width, height, scale, turns, pad, w, h}
+  const scale = (pad ? Math.min : Math.max)(width/w, height/h) * (pad ? 1 : options.zoom || 1)
+  const travelX = Math.abs(w*scale-width)/2
+  const travelY = Math.abs(h*scale-height)/2
+  const dx = travelX * (options.x || 0)/100
+  const dy = travelY * (options.y || 0)/100
+  return {width, height, scale, turns, pad, w, h, travelX, travelY, dx, dy}
 }
 
 export function draw(canvas, image, frame, fill, preview = false) {
@@ -112,7 +135,7 @@ export function draw(canvas, image, frame, fill, preview = false) {
     ctx.fillStyle = fill
     ctx.fillRect(0, 0, width, height)
   }
-  ctx.translate(width / 2, height / 2)
+  ctx.translate(width / 2 + (frame.dx || 0), height / 2 + (frame.dy || 0))
   ctx.rotate(turns * Math.PI / 2)
   ctx.imageSmoothingQuality = 'high'
   ctx.drawImage(image, -image.width * scale / 2, -image.height * scale / 2,
@@ -120,6 +143,10 @@ export function draw(canvas, image, frame, fill, preview = false) {
 }
 
 export function encode(canvas, type, quality) {
+  if (canvas.convertToBlob) return canvas.convertToBlob({type,quality}).then(blob=>{
+    if (blob.type!==type) throw new Error('Unsupported encoder. Choose JPEG or PNG.')
+    return blob
+  })
   return new Promise((resolve,reject) => canvas.toBlob(blob => {
     if (!blob || blob.type !== type) reject(new Error('This encoder is unavailable. Try PNG or JPEG.'))
     else resolve(blob)
@@ -151,8 +178,34 @@ export async function fit(canvas, type, floor, limit, signal, progress) {
     if (type === 'image/png' || quality === floor) break
     previous = quality
   }
-  throw new Error('Smallest tested file was ' + bytes(smallest) +
-    '. Raise the limit, change format or reduce dimensions.')
+  throw Object.assign(new Error('Smallest tested file was ' + bytes(smallest) +
+    '. Raise the limit, change format or reduce dimensions.'),{smallest})
+}
+
+// Repaint from the original at each permitted size. Keep the requested crop.
+export async function fitImage(image, settings, floor, allowSmaller, signal, progress) {
+  const {frame, type, fill, limit} = settings
+  const canvas = globalThis.OffscreenCanvas?.prototype.convertToBlob
+    ? new OffscreenCanvas(1,1) : document.createElement('canvas')
+  let failure
+  try {
+    for (const ratio of allowSmaller ? [1,.9,.8,.7,.6,.5] : [1]) {
+      signal.throwIfAborted()
+      const width = Math.max(1, Math.round(frame.width*ratio))
+      const height = Math.max(1, Math.round(frame.height*ratio))
+      const scale = (frame.pad ? Math.min : Math.max)(width/frame.width,height/frame.height)
+      const target = {...frame,width,height,scale:frame.scale*scale,dx:frame.dx*scale,dy:frame.dy*scale}
+      draw(canvas,image,target,fill)
+      try {
+        const candidate = await fit(canvas,type,floor,limit,signal,q=>progress(q,target))
+        return {...candidate,frame:target}
+      } catch (error) {
+        if (!error.smallest) throw error
+        if (!failure || error.smallest < failure.smallest) failure = error
+      }
+    }
+    throw failure
+  } finally { canvas.width = 0 }
 }
 
 export async function verifyImage(draft, signal, source, candidate, type, frame, limit) {

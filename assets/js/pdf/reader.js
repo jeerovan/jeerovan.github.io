@@ -37,17 +37,18 @@ export async function openPdf(file, signal) {
   }
 }
 
-export async function renderPage(doc, page, signal, maxEdge = 1200) {
-  const pdfPage = await doc.getPage(page.number)
+export async function renderPage(doc, page, signal, maxEdge = 1200, forEncoding = false, maxScale = maxEdge>=4000 ? 4 : 2) {
+  const pdfPage = await doc.getPage(page.local || page.number)
   signal.throwIfAborted()
   const rotation = (pdfPage.rotate + page.turns * 90) % 360
   const view = pdfPage.getViewport({scale:1,rotation})
-  const scale = Math.min(2,maxEdge / Math.max(view.width,view.height))
+  const scale = Math.min(maxScale,maxEdge / Math.max(view.width,view.height))
   const viewport = pdfPage.getViewport({scale,rotation})
-  const canvas = document.createElement('canvas')
+  const canvas = forEncoding && globalThis.OffscreenCanvas?.prototype.convertToBlob
+    ? new OffscreenCanvas(1,1) : document.createElement('canvas')
   canvas.width = Math.ceil(viewport.width)
   canvas.height = Math.ceil(viewport.height)
-  const task = pdfPage.render({canvasContext:canvas.getContext('2d'),viewport,annotationMode:0})
+  const task = pdfPage.render({canvasContext:canvas.getContext('2d',{willReadFrequently:forEncoding || maxEdge<=600}),viewport,annotationMode:1})
   const cancel = () => task.cancel()
   signal.addEventListener('abort',cancel,{once:true})
   try {

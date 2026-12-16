@@ -1,12 +1,12 @@
 import {arrange,hit,paint} from './composition.js'
-import {decode,detect,encode,geometry,verifyImage} from './codec.js'
-import {Draft} from '../shared/rules.js'
+import {decode,detect,fit,geometry,verifyImage} from './codec.js'
+import {Draft,byteLimit} from '../shared/rules.js'
 import {bytes,download,message} from '../shared/controls.js'
 
 const defaults = {grayscale:0,sepia:0,brightness:100,contrast:100,saturation:100,blur:0}
 const presets = {'1:1':[1200,1200],'3:4':[1200,1600],'9:16':[1080,1920]}
 
-export function collageEditor(root) {
+export function collageEditor(root,sendPhotos) {
   const filters = Object.keys(defaults).map(name =>
     `<label>${name[0].toUpperCase()+name.slice(1)} ${name==='blur'?'(px)':'(%)'}
       <input type="number" data-layer="${name}" min="0" max="${name==='blur'?30:defaults[name]?200:100}">
@@ -18,7 +18,7 @@ export function collageEditor(root) {
       <button id="undo-btn">Undo</button><button id="redo-btn">Redo</button>
     </div>
     <p id="collage-info"></p>
-    <div class="preview composition">
+    <div class="preview checker composition">
       <canvas id="collage-canvas" tabindex="0" aria-label="Collage preview. Arrow keys move the selected layer."></canvas>
     </div>
     <p id="hint">Drop photos here or add text below.</p>
@@ -43,6 +43,19 @@ export function collageEditor(root) {
           <label><span id="layer-size">Width (px)</span><input type="number" min="1" max="32768" data-layer="width"></label>
           <label>Angle (°)<input type="number" data-layer="angle"></label>
         </div>
+        <details id="crop-layer"><summary>Crop and zoom</summary>
+          <div class="fields">
+            <label>Zoom (%)<input type="number" data-layer="zoom" min="100" max="800"></label>
+            <label>Horizontal (%)<input type="number" data-layer="cropX" min="0" max="100"></label>
+            <label>Vertical (%)<input type="number" data-layer="cropY" min="0" max="100"></label>
+          </div>
+          <div class="row">
+            <button id="zoom-out">Zoom out</button><button id="zoom-in">Zoom in</button>
+            <button id="crop-square">Square crop</button><button id="crop-reset">Restore full photo</button>
+          </div>
+          <div class="fields"><label>Swap positions with<select id="other-photo"></select></label></div>
+          <button id="swap">Swap</button>
+        </details>
         <details id="filters"><summary>Photo filters</summary>
           <div class="fields">${filters}</div>
           <button id="reset-filters">Reset filters</button>
@@ -50,20 +63,38 @@ export function collageEditor(root) {
       </div>
     </details>
     <details name="collage-tools">
-      <summary>Canvas</summary>
+      <summary>Canvas and spacing</summary>
       <div class="fields">
         <label>Layout<select id="template-select">
           <option value="1:1">Square 1:1</option><option value="3:4">Portrait 3:4</option>
           <option value="9:16">Vertical 9:16</option><option value="custom">Custom</option>
         </select></label>
         <label>Background<input type="color" id="bg-color-input"></label>
+        <label>Border color<input type="color" data-style="stroke"></label>
+        <label>Border (px)<input type="number" data-style="border" min="0" max="500"></label>
+        <label>Corner radius (px)<input type="number" data-style="radius" min="0" max="8192"></label>
       </div>
+      <label class="check"><input type="checkbox" id="transparent">Transparent background</label>
       <div id="custom-size-inputs" hidden>
         <div class="fields">
           <label>Width (px)<input type="number" min="1" id="custom-width"></label>
           <label>Height (px)<input type="number" min="1" id="custom-height"></label>
         </div>
         <button id="apply-custom-size">Apply size</button>
+      </div>
+      <p>Changing the grid rearranges photos. Drag any layer for free placement.</p>
+      <div class="fields">
+        <label>Columns (0 auto)<input type="number" data-grid="columns" min="0" max="50"></label>
+        <label>Gap (px)<input type="number" data-grid="gap" min="0" max="2000"></label>
+        <label>Margin (px)<input type="number" data-grid="margin" min="0" max="2000"></label>
+      </div>
+    </details>
+    <details><summary>File size limit</summary>
+      <div class="fields">
+        <label>Rule<select id="collage-rule"><option value="under">Under</option><option value="atMost">At most</option></select></label>
+        <label>Limit<input inputmode="decimal" id="collage-limit" placeholder="No limit"></label>
+        <label>Unit<select id="collage-unit"><option>KB</option><option>MB</option><option>B</option></select></label>
+        <label id="collage-floor">Minimum quality (%)<input id="collage-quality" type="number" min="1" max="100" value="65"></label>
       </div>
     </details>
     <div class="fields">
@@ -73,10 +104,11 @@ export function collageEditor(root) {
     </div>
     <div class="row">
       <button class="primary" id="save-collage">Download collage</button>
+      <button id="check-collage">Preview output</button><button id="collage-pdf">Use in PDF</button>
       <button id="copy-btn">Copy PNG</button><button id="clear-collage">Clear</button>
     </div>
     <p id="export-status" role="status"></p>
-    <a href="/collage-maker/legacy.html" target="_blank" rel="noopener">Open classic editor ↗</a>`
+    <div class="preview checker" id="composed" hidden><canvas aria-label="Encoded collage"></canvas></div>`
   const $ = selector => root.querySelector(selector)
   const canvas = $('canvas')
   const status = $('[role=status]')
@@ -84,7 +116,9 @@ export function collageEditor(root) {
   const draft = new Draft()
   const sources = new Map()
   const past = [], future = []
-  let scene = {width:1200,height:1200,background:'#ffffff',layers:[],active:null,preset:'1:1'}
+  const blank = () => ({width:1200,height:1200,background:'#ffffff',layers:[],active:null,
+    preset:'1:1',margin:0,gap:0,columns:0,transparent:false,border:0,stroke:'#29271f',radius:0})
+  let scene = blank()
   const active = () => scene.layers.find(layer=>layer.id===scene.active)
   const preview = () => paint(canvas,scene,sources,true)
   const controls = root.querySelectorAll('[data-layer]')
@@ -95,6 +129,8 @@ export function collageEditor(root) {
     $('#stop-collage').hidden = true
     message(status,'')
     message(output,'')
+    $('#composed').hidden = true
+    $('#composed canvas').width = 0
   }
   function sync() {
     const selected = active()
@@ -107,7 +143,10 @@ export function collageEditor(root) {
     $('#down').disabled = index <= 0
     $('#undo-btn').disabled = !past.length
     $('#redo-btn').disabled = !future.length
-    $('#save-collage').disabled = $('#copy-btn').disabled = !scene.layers.length
+    $('#save-collage').disabled = $('#copy-btn').disabled = $('#collage-pdf').disabled =
+      $('#check-collage').disabled = !scene.layers.length
+    $('#transparent').checked = scene.transparent
+    for (const input of root.querySelectorAll('[data-style],[data-grid]')) input.value = scene[input.dataset.style || input.dataset.grid]
     $('#hint').textContent = selected ? 'Select a layer to move it by dragging or entering its position.' : 'Drop photos here or add text below.'
     $('#collage-info').textContent = scene.width + ' × ' + scene.height + ' px · ' + scene.layers.length + ' layers'
     $('#bg-color-input').value = scene.background
@@ -116,6 +155,10 @@ export function collageEditor(root) {
     $('#custom-width').value = scene.width
     $('#custom-height').value = scene.height
     if (selected) {
+      $('#crop-layer').hidden = !selected.source
+      const others = scene.layers.filter(l=>l.source && l!==selected)
+      $('#other-photo').replaceChildren(...others.map(l=>new Option(l.name,l.id)))
+      $('#swap').disabled = !others.length
       $('#text-tools').hidden = !!selected.source
       $('#filters').hidden = !selected.source || !('filter' in canvas.getContext('2d'))
       $('#layer-size').textContent = selected.source ? 'Width (px)' : 'Font size (px)'
@@ -177,7 +220,7 @@ export function collageEditor(root) {
           sources.set(id,image)
           const scale = Math.min(scene.width/image.width,scene.height/image.height)
           scene.layers.push({id,source:id,name,x:Math.round(scene.width/2),y:Math.round(scene.height/2),
-            width:Math.max(1,Math.round(image.width*scale*(first?1:.5))),angle:0,...defaults})
+            width:Math.max(1,Math.round(image.width*scale*(first?1:.5))),angle:0,zoom:100,cropX:50,cropY:50,...defaults})
           scene.active = id
         }
         if (first) arrange(scene,sources)
@@ -226,6 +269,25 @@ export function collageEditor(root) {
     }
   }
   $('#reset-filters').onclick = () => change(()=>Object.assign(active(),defaults))
+  $('#crop-reset').onclick = () => change(()=>Object.assign(active(),{zoom:100,cropX:50,cropY:50,ratio:0}))
+  $('#crop-square').onclick = () => change(()=>{active().ratio=1})
+  $('#zoom-in').onclick = () => change(()=>{active().zoom=Math.min(800,active().zoom+10)})
+  $('#zoom-out').onclick = () => change(()=>{active().zoom=Math.max(100,active().zoom-10)})
+  $('#swap').onclick = () => change(()=>{
+    const other = scene.layers.find(l=>l.id===$('#other-photo').value)
+    const layer = active()
+    for (const key of ['x','y','width','ratio']) [other[key],layer[key]] = [layer[key],other[key]]
+  })
+  $('#transparent').onchange = e => change(()=>{scene.transparent=e.target.checked})
+  for (const input of root.querySelectorAll('[data-style],[data-grid]')) {
+    input.onchange = () => {
+      if (!input.value || !input.reportValidity()) return sync()
+      change(()=>{
+        scene[input.dataset.style || input.dataset.grid] = input.type==='color' ? input.value : input.valueAsNumber
+        if (input.dataset.grid) arrange(scene,sources)
+      })
+    }
+  }
   $('#bg-color-input').onchange = e => change(()=>{scene.background=e.target.value})
 
   function resize(width,height,preset) {
@@ -285,7 +347,8 @@ export function collageEditor(root) {
     change(()=>{active().x += delta[0]; active().y += delta[1]})
   }
 
-  async function save(copy) {
+  async function save(action) {
+    const copy = action==='copy'
     invalidate()
     const signal = draft.start()
     const type = copy ? 'image/png' : $('#collage-format').value
@@ -293,11 +356,25 @@ export function collageEditor(root) {
     message(output,'Preparing collage…')
     $('#stop-collage').hidden = false
     try {
-      paint(full,scene,sources)
-      const blob = await encode(full,type,.92)
+      if (type==='image/jpeg' && scene.transparent &&
+          !confirm('JPEG cannot keep transparency. Fill with ' + scene.background + '?')) return message(output,'Canceled.')
+      const limit = $('#collage-limit').value ? byteLimit($('#collage-limit').value,$('#collage-unit').value,$('#collage-rule').value) : Infinity
+      const floor = type==='image/png' ? 100 : $('#collage-quality').valueAsNumber
+      if (!Number.isInteger(floor) || floor<1 || floor>100) throw new Error('Choose a quality between 1 and 100.')
+      paint(full,type==='image/jpeg' ? {...scene,transparent:false} : scene,sources)
+      const {blob} = await fit(full,type,floor,limit,signal,q=>message(output,'Encoding ' + (type==='image/png'?'PNG':q+'%')+'…'))
       signal.throwIfAborted()
-      const verified = await verifyImage(draft,signal,{name:'collage'},{blob},type,scene,Infinity)
+      const verified = await verifyImage(draft,signal,{name:'collage'},{blob},type,scene,limit)
+      const result = $('#composed canvas')
+      const scale = Math.min(1,1200/Math.max(scene.width,scene.height))
+      result.width = Math.max(1,Math.round(scene.width*scale))
+      result.height = Math.max(1,Math.round(scene.height*scale))
+      result.getContext('2d').drawImage(verified,0,0,result.width,result.height)
       verified.close?.()
+      $('#composed').hidden = false
+      message(output,'✓ Verified ' + bytes(blob.size),'success')
+      if (action==='preview') return
+      if (action==='pdf') return sendPhotos([new File([blob],draft.result.name,{type})])
       if (copy) {
         await navigator.clipboard.write([new ClipboardItem({[type]:blob})])
         signal.throwIfAborted()
@@ -313,17 +390,22 @@ export function collageEditor(root) {
       if (!signal.aborted) $('#stop-collage').hidden = true
     }
   }
-  $('#save-collage').onclick = () => save(false)
-  $('#copy-btn').onclick = () => save(true)
-  $('#collage-format').onchange = invalidate
+  $('#save-collage').onclick = () => save('download')
+  $('#copy-btn').onclick = () => save('copy')
+  $('#check-collage').onclick = () => save('preview')
+  $('#collage-pdf').onclick = () => save('pdf')
+  $('#collage-floor').hidden = true
+  root.oninput = () => {
+    invalidate()
+    $('#collage-floor').hidden = $('#collage-format').value==='image/png'
+  }
   $('#clear-collage').onclick = () => {
     if (!confirm('Clear all layers and undo history?')) return
     invalidate()
     for (const image of sources.values()) image.close?.()
     sources.clear()
     past.length = future.length = 0
-    scene.layers = []
-    scene.active = null
+    scene = blank()
     sync()
   }
   function cancel() {

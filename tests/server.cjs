@@ -7,6 +7,9 @@ const server = http.createServer((req,res) => {
   const url = new URL(req.url,'http://localhost')
   if (/^\/sample-(large-image\.jpg|digitally-signed\.pdf)$/i.test(url.pathname)) return res.writeHead(404).end()
   if (url.pathname === '/favicon.ico') return res.writeHead(204).end()
+  if (['/image','/pdf','/collage-maker','/pdf-and-image-converter','/tests'].includes(url.pathname)) {
+    return res.writeHead(301,{Location:url.pathname+'/'}).end()
+  }
   const filename = path.resolve('.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''))
   if (!filename.startsWith(process.cwd()+path.sep) || url.pathname.includes('/.')) return res.writeHead(403).end()
   fs.readFile(filename,(err,data) => {

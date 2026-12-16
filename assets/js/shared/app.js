@@ -1,6 +1,7 @@
 import {imageEditor} from '../image/editor.js'
 import {pdfEditor} from '../pdf/editor.js'
 import {collageEditor} from '../image/collage.js'
+import {batchEditor} from '../image/batch.js'
 
 const icons = {
   collage: `<svg viewBox="0 0 88 80" aria-hidden="true">
@@ -36,14 +37,18 @@ sections.home.innerHTML = `
   <h1>Utilities</h1>
   <div class="choices">
     <a href="/image/" class="choice">${icons.image}<span><strong>Image</strong>Crop, resize and fit a photo.</span></a>
-    <a href="/pdf/" class="choice">${icons.pdf}<span><strong>PDF</strong>Review pages and plan splits.</span></a>
+    <a href="/pdf/" class="choice">${icons.pdf}<span><strong>PDF</strong>Split files or turn photos into PDFs.</span></a>
     <a href="/collage-maker/" class="choice">${icons.collage}<span><strong>Collage Maker</strong>Combine photos and text.</span></a>
   </div>
   <p>Your files stay on your device.</p>`
-sections.image.innerHTML = '<h1>Image</h1><div class="editor"></div>'
+sections.image.innerHTML = '<h1>Image</h1><div class="editor"></div><details id="batch"></details>'
 sections.collage.innerHTML = '<h1>Collage Maker</h1><div class="editor"></div>'
 
-const image = imageEditor(sections.image.querySelector('.editor'),icons.image)
+function sendPhotos(files,turns) {
+  if (pdf.load(files,true,turns)) navigate('/pdf/')
+}
+const image = imageEditor(sections.image.querySelector('.editor'),icons.image,sendPhotos)
+const batch = batchEditor(sections.image.querySelector('#batch'),sendPhotos)
 let collage
 const pdf = pdfEditor(sections.pdf,icons.pdf,async (file,signal) => {
   signal.addEventListener('abort', image.cancel, {once:true})
@@ -68,10 +73,13 @@ function display() {
   }
   const next = routes.get(location.pathname) || 'home'
   if (current === next) return
-  if (next === 'collage' && !collage) collage = collageEditor(sections.collage.querySelector('.editor'))
+  if (next === 'collage' && !collage) collage = collageEditor(sections.collage.querySelector('.editor'),sendPhotos)
   if (current) {
     positions[current] = {y:scrollY,focus:document.activeElement}
-    if (current === 'image') image.cancel()
+    if (current === 'image') {
+      image.cancel()
+      batch.cancel()
+    }
     if (current === 'pdf') pdf.cancel()
     if (current === 'collage') collage.cancel()
   }

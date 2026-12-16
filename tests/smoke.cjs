@@ -13,7 +13,7 @@ async function test(browser) {
   const page = await context.newPage()
   const errors = [], requests = []
   page.on('pageerror', e => { console.error(e.message); errors.push(e.message) })
-  page.on('console', m => { if (/error|warning/i.test(m.type())) console.log(m.text().slice(0,200)) })
+  page.on('console', m => { if (/error|warning/i.test(m.type()) && !m.text().startsWith('Canvas2D:')) console.log(m.text().slice(0,200)) })
   page.on('request', r => requests.push(r))
   page.on('dialog', d => d.accept())
   page.setDefaultTimeout(6000)
@@ -130,7 +130,10 @@ async function test(browser) {
   await check('#group','Group 2 of 2')
   await layout('review')
   await click('#send')
-  await check('#filename','page-2.png')
+  await page.locator('#filename:visible').filter({hasText:'page-2.png'}).waitFor({timeout:15000}).catch(async error=>{
+    console.error('Handoff',page.url(),await page.locator('[role=alert],[role=status]').allTextContents())
+    throw error
+  })
   const fresh = await page.context().newPage()
   for (const [route,heading] of [['image','Choose a photo'],['pdf','Review a document']]) {
     await fresh.goto(base+'/'+route+'/')
@@ -177,6 +180,10 @@ async function test(browser) {
   await click('#remove-layer')
   await check('#collage-info','3 layers')
   await click('#undo-btn')
+  await check('#collage-info','4 layers')
+  await page.evaluate(()=>Object.defineProperty(navigator.clipboard,'write',{value:async()=>{throw new Error('Clipboard denied')}}))
+  await click('#copy-btn')
+  await check('#export-status','Unable to copy')
   await check('#collage-info','4 layers')
   await click('.back')
   await check('h1','Utilities')
@@ -241,6 +248,11 @@ async function test(browser) {
   await page.goto(base+'/pdf/')
   await pick(sample('review.pdf'),'application/pdf')
   await check('[role=alert]','PDF.js could not load')
+  await click('#reader-fallback summary')
+  await page.fill('#offline-count','12')
+  await page.fill('#offline-ranges','1-3,4-12')
+  await click('#offline-check')
+  await check('#offline-result','2 groups cover 12 pages')
   await page.click('nav a[href="/image/"]')
   await pick(photos[0])
   await check('#metadata','1200 × 800')
