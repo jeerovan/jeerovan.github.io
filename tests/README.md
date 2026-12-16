@@ -32,9 +32,13 @@ Use Node with Edge installed. These PowerShell commands keep test dependencies a
 $work = Join-Path $env:TEMP 'jeerovan-p0-tools'
 npm.cmd install --prefix $work --ignore-scripts --no-audit --no-fund playwright-core@1.66.0 pdf-lib@1.17.1 mupdf@1.28.6
 $env:NODE_PATH = Join-Path $work 'node_modules'
+node scripts/render-pages.mjs --check
+node tests/search.cjs
 node tests/smoke.cjs $work
 node tests/workflows.cjs $work
 ```
+
+GitHub Pages serves the four public HTML files and `sitemap.xml` directly. Edit page names, descriptions and paths in `assets/js/shared/pages.mjs`, then run `node scripts/render-pages.mjs` and commit the updated output with the source. The `--check` option compares these files without writing them. The search test checks the public links and metadata with JavaScript disabled, then verifies in-tab navigation and browser history in Edge.
 
 The smoke suite builds a synthetic JPEG with an MPF index and an Apple HDR gain map marker. It checks that the primary photo opens and resizes, then verifies that a second independent photo or truncated auxiliary image cannot replace the draft. On iPhone Safari, select an HDR photo from Photo Library and check that it opens and exports at the requested dimensions. The picker may deliver a JPEG even when the original is HEIC.
 

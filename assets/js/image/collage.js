@@ -1,3 +1,4 @@
+import {pages} from '../shared/pages.mjs'
 import {arrange,hit,paint} from './composition.js'
 import {decode,detect,fit,geometry,verifyImage,imageAccept} from './codec.js'
 import {Draft,byteLimit} from '../shared/rules.js'
@@ -12,6 +13,7 @@ export function collageEditor(root,sendPhotos) {
       <input type="number" data-layer="${name}" min="0" max="${name==='blur'?30:defaults[name]?200:100}">
     </label>`).join('')
   root.innerHTML = `
+    <p id="collage-intro">${pages.collage.description}</p>
     <div class="row">
       <input type="file" id="image-upload" multiple accept="${imageAccept}" hidden>
       <button id="photos" class="primary">Add photos</button>
@@ -137,6 +139,7 @@ export function collageEditor(root,sendPhotos) {
     const index = scene.layers.indexOf(selected)
     $('#layers-panel').replaceChildren(...scene.layers.map((layer,i)=>
       new Option((i+1) + ' · ' + (layer.source ? layer.name : layer.text),layer.id,false,layer===selected)))
+    $('#collage-intro').hidden = scene.layers.length > 0
     $('#selection').hidden = !selected
     $('#grid').disabled = !scene.layers.some(layer=>layer.source)
     $('#up').disabled = index === scene.layers.length-1

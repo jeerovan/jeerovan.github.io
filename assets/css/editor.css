@@ -1,6 +1,7 @@
 .empty { text-align: center; margin: 24px 0; padding: 40px 16px; background: var(--surface); border: 1px dashed var(--line); border-radius: 8px }
 .empty svg { width: 96px; display: block; margin: 0 auto 20px; fill: var(--selected); stroke: var(--action); stroke-width: 2; stroke-linejoin: round }
 .empty .primary { margin: 16px 0 8px }
+.empty p { margin-inline: auto; text-wrap: pretty }
 .loaded { margin-top: 16px }
 .preview { display: grid; place-items: center; padding: 12px; margin: 12px 0; background: var(--inset); border-radius: 6px }
 .preview canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 44svh; object-fit: contain }

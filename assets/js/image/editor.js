@@ -1,3 +1,4 @@
+import {pages} from '../shared/pages.mjs'
 import {Draft, byteLimit} from '../shared/rules.js'
 import {picker, message, bytes, exactBytes, download} from '../shared/controls.js'
 import {decode, detect, hasAlpha, initialSize, geometry, draw, fitImage, verifyImage, imageAccept} from './codec.js'
@@ -7,8 +8,7 @@ export function imageEditor(root, icon, sendPhotos) {
     <div class="empty">
       ${icon}
       <h2>Choose a photo</h2>
-      <p>Resize, crop or fit an image to a file limit.</p>
-      <p>JPEG, PNG, still WebP or HEIC</p>
+      <p>${pages.image.description}</p>
       <button class="primary" data-pick>Choose image</button>
       <p>Or drop an image here. Files stay in this tab.</p>
     </div>

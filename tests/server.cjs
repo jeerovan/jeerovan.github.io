@@ -3,6 +3,8 @@ const http = require('node:http')
 const fs = require('node:fs')
 const path = require('node:path')
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.svg':'image/svg+xml'}
+types['.xml'] = 'application/xml; charset=utf-8'
+types['.txt'] = 'text/plain; charset=utf-8'
 const server = http.createServer((req,res) => {
   const url = new URL(req.url,'http://localhost')
   if (/^\/(?:sample-large-image\.jpg|sample-digitally-signed\.pdf|[^/]*\.hei[cf])$/i.test(url.pathname)) return res.writeHead(404).end()

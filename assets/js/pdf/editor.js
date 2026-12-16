@@ -1,3 +1,4 @@
+import {pages} from '../shared/pages.mjs'
 import {bytes,exactBytes,download,message} from '../shared/controls.js'
 import {encode,imageAccept} from '../image/codec.js'
 import {groupPages} from './groups.js'
@@ -22,7 +23,7 @@ export function pdfEditor(root,icon,send) {
     <div class="empty">
       ${icon}
       <h2>Review a document</h2>
-      <p>Split PDFs or create a document from photos.</p>
+      <p>${pages.pdf.description}</p>
       <div class="row">
         <button class="primary" id="pick-pdf">Open PDF</button>
         <button id="pick-photos">Create PDF from photos</button>

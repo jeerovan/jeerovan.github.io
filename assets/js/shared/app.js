@@ -2,45 +2,17 @@ import {imageEditor} from '../image/editor.js'
 import {pdfEditor} from '../pdf/editor.js'
 import {collageEditor} from '../image/collage.js'
 import {batchEditor} from '../image/batch.js'
-
-const icons = {
-  collage: `<svg viewBox="0 0 88 80" aria-hidden="true">
-    <rect x="11" y="9" width="66" height="62" rx="3" fill="var(--surface)"/>
-    <path d="M16 14h29v52H16zM50 14h22v22H50zM50 41h22v25H50z"/>
-    <circle cx="36" cy="24" r="4" fill="var(--surface)"/>
-    <path d="M16 47 26 33 45 56V66H16ZM50 63l9-12 5 6 8-9v18H50Z" fill="var(--action)"/>
-  </svg>`,
-  image: `<svg viewBox="0 0 88 80" aria-hidden="true">
-    <rect x="17" y="14" width="54" height="52" rx="2"/>
-    <circle cx="54" cy="30" r="6" fill="var(--surface)"/>
-    <path d="M17 54 35 32 51 51 58 43 71 57V66H17Z" fill="var(--action)"/>
-    <path d="M8 14H80M8 66H80M17 5V75M71 5V75" fill="none"/>
-  </svg>`,
-  pdf: `<svg viewBox="0 0 88 80" aria-hidden="true">
-    <g transform="rotate(-9 34 34)"><rect x="12" y="8" width="42" height="55" rx="2"/>
-      <path d="M20 26H44M20 32H44M20 38H42M20 44H31M22 18l3-2v6" fill="none"/></g>
-    <g transform="rotate(7 55 45)"><rect x="34" y="17" width="42" height="55" rx="2" fill="var(--surface)"/>
-      <path d="M42 36H67M42 42H67M42 48H67M42 54H60M42 26c0-5 8-3 4 1l-4 4h6" fill="none"/></g>
-  </svg>`
-}
+import {pages,icons,metadata,homeContent} from './pages.mjs'
 
 const workspace = document.querySelector('#workspace')
 const nav = document.querySelector('nav')
 const sections = {}
-for (const key of ['home','image','collage','pdf']) {
+for (const key of Object.keys(pages)) {
   const section = document.createElement('section')
   section.hidden = true
   sections[key] = section
-  workspace.append(section)
 }
-sections.home.innerHTML = `
-  <h1>Utilities</h1>
-  <div class="choices">
-    <a href="/image/" class="choice">${icons.image}<span><strong>Image</strong>Crop, resize and fit a photo.</span></a>
-    <a href="/pdf/" class="choice">${icons.pdf}<span><strong>PDF</strong>Split files or turn photos into PDFs.</span></a>
-    <a href="/collage-maker/" class="choice">${icons.collage}<span><strong>Collage Maker</strong>Combine photos and text.</span></a>
-  </div>
-  <p>Your files stay on your device.</p>`
+sections.home.innerHTML = homeContent()
 sections.image.innerHTML = '<h1>Image</h1><div class="editor"></div><details id="batch"></details>'
 sections.collage.innerHTML = '<h1>Collage Maker</h1><div class="editor"></div>'
 
@@ -61,6 +33,8 @@ const pdf = pdfEditor(sections.pdf,icons.pdf,async (file,signal) => {
     signal.removeEventListener('abort',image.cancel)
   }
 })
+
+workspace.replaceChildren(...Object.values(sections))
 
 let current
 const positions = {}
@@ -90,7 +64,14 @@ function display() {
   }
   for (const [key,section] of Object.entries(sections)) section.hidden = next !== key
   const title = sections[next].querySelector('h1')
-  document.title = title.textContent + ' · Jeerovan'
+  const meta = metadata(next)
+  document.title = meta.title
+  const canonical = document.querySelector('link[rel=canonical]')
+  if (canonical) {
+    canonical.href = meta.url
+    document.querySelector('meta[name=description]').content = meta.description
+    document.querySelector('script[type="application/ld+json"]').textContent = JSON.stringify(meta.data)
+  }
   title.tabIndex = -1
   if (current) {
     const last = positions[next]
@@ -107,9 +88,8 @@ function navigate(url) {
   history.pushState(null,'',url)
   display()
 }
-const routes = new Map([
-  ['/','home'], ['/tests/home.html','home'], ['/image/','image'], ['/pdf/','pdf'], ['/collage-maker/','collage']
-])
+const routes = new Map(Object.entries(pages).map(([key,page]) => [page.path,key]))
+routes.set('/tests/home.html','home')
 document.addEventListener('click',event => {
   const link = event.target.closest('a')
   if (!link || link.target || link.hasAttribute('download') || event.button || event.defaultPrevented ||
