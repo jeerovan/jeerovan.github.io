@@ -1,5 +1,6 @@
 import {pages} from '../shared/pages.mjs'
 import {arrange,hit,paint} from './composition.js'
+import {textDefaults,styleControls} from './text-style.js'
 import {decode,detect,fit,geometry,verifyImage,imageAccept} from './codec.js'
 import {Draft,byteLimit} from '../shared/rules.js'
 import {bytes,download,message} from '../shared/controls.js'
@@ -32,17 +33,14 @@ export function collageEditor(root,sendPhotos) {
       <div id="selection">
         <label>Selected layer<select id="layers-panel"></select></label>
         <div class="row">
-          <button id="up">Move up</button><button id="down">Move down</button><button id="remove-layer">Delete</button>
+          <button id="up">Move up</button><button id="down">Move down</button>
+          <button id="copy-text-layer">Duplicate</button><button id="remove-layer">Delete</button>
         </div>
-        <div id="text-tools" class="fields">
-          <label>Text<input id="text-input" data-layer="text" autocomplete="off"></label>
-          <label>Font<select data-layer="font"><option>Georgia</option><option>Arial</option><option>Verdana</option><option>Courier New</option><option>Lucida Console</option></select></label>
-          <label>Color<input type="color" data-layer="color"></label>
-        </div>
-        <div class="fields">
+        <div id="text-tools" hidden></div>
+        <div class="fields" id="photo-geometry">
           <label>Center X<input type="number" data-layer="x"></label>
           <label>Center Y<input type="number" data-layer="y"></label>
-          <label><span id="layer-size">Width (px)</span><input type="number" min="1" max="32768" data-layer="width"></label>
+          <label>Width (px)<input type="number" min="1" max="32768" data-layer="width"></label>
           <label>Angle (°)<input type="number" data-layer="angle"></label>
         </div>
         <details id="crop-layer"><summary>Crop and zoom</summary>
@@ -122,9 +120,45 @@ export function collageEditor(root,sendPhotos) {
     preset:'1:1',margin:0,gap:0,columns:0,transparent:false,border:0,stroke:'#29271f',radius:0})
   let scene = blank()
   const active = () => scene.layers.find(layer=>layer.id===scene.active)
-  const preview = () => paint(canvas,scene,sources,true)
+  let bounds = []
+  const preview = () => {
+    bounds = paint(canvas,scene,sources,true)
+    const layer = active()
+    if (layer && !layer.source) style.showRadius(bounds.find(box=>box.layer===layer)?.arc)
+  }
   const controls = root.querySelectorAll('[data-layer]')
   let drag
+  // Store a single undo step per typing session or slider gesture.
+  let editing
+  const style = styleControls($('#text-tools'),{
+    active,size:()=>active().width,
+    edit(key,value) {
+      const layer = active()
+      const property = key==='size' ? 'width' : key
+      const continuing = editing && editing.layer===layer && editing.key===key && past.at(-1)===editing.before
+      const before = continuing ? editing.before : structuredClone(scene)
+      layer[property] = value
+      if (continuing) {
+        invalidate()
+        sync()
+      } else {
+        remember(before)
+        editing = {layer,key,before}
+      }
+    }
+  })
+  $('#text-tools textarea').id = 'text-input'
+  $('#text-tools').onchange = ()=>{ editing = null }
+  $('#text-tools [data-center]').onclick = ()=>change(()=>{
+    Object.assign(active(),{x:Math.round(scene.width/2),y:Math.round(scene.height/2)})
+  })
+  $('#text-tools [data-front]').onclick = ()=>move(scene.layers.length-1-scene.layers.indexOf(active()))
+  $('#copy-text-layer').onclick = ()=>change(()=>{
+    const copy = {...active(),id:crypto.randomUUID()}
+    copy.y += Math.round(scene.height*(copy.y>scene.height*.8 ? -.12 : .12))
+    scene.layers.push(copy)
+    scene.active = copy.id
+  })
 
   function invalidate() {
     draft.invalidate()
@@ -150,7 +184,7 @@ export function collageEditor(root,sendPhotos) {
       $('#check-collage').disabled = !scene.layers.length
     $('#transparent').checked = scene.transparent
     for (const input of root.querySelectorAll('[data-style],[data-grid]')) input.value = scene[input.dataset.style || input.dataset.grid]
-    $('#hint').textContent = selected ? 'Select a layer to move it by dragging or entering its position.' : 'Drop photos here or add text below.'
+    $('#hint').textContent = selected ? 'Drag a layer to move it.' : 'Drop photos here or add text below.'
     $('#collage-info').textContent = scene.width + ' × ' + scene.height + ' px · ' + scene.layers.length + ' layers'
     $('#bg-color-input').value = scene.background
     $('#template-select').value = scene.preset
@@ -163,8 +197,11 @@ export function collageEditor(root,sendPhotos) {
       $('#other-photo').replaceChildren(...others.map(l=>new Option(l.name,l.id)))
       $('#swap').disabled = !others.length
       $('#text-tools').hidden = !!selected.source
+      if (!selected.source) style.sync()
       $('#filters').hidden = !selected.source || !('filter' in canvas.getContext('2d'))
-      $('#layer-size').textContent = selected.source ? 'Width (px)' : 'Font size (px)'
+      $('#photo-geometry').hidden = !selected.source
+      $('#copy-text-layer').hidden = !!selected.source
+      $('#text-tools [data-front]').disabled = index===scene.layers.length-1
       for (const field of controls) {
         const key = field.dataset.layer
         if (key in selected) field.value = selected[key]
@@ -194,6 +231,7 @@ export function collageEditor(root,sendPhotos) {
   }
   function restore(from,to) {
     if (!from.length) return
+    editing = null
     invalidate()
     to.push(scene)
     scene = from.pop()
@@ -246,10 +284,11 @@ export function collageEditor(root,sendPhotos) {
   $('#add-text-btn').onclick = () => {
     change(()=>{
       scene.active = crypto.randomUUID()
-      scene.layers.push({id:scene.active,text:'Your text',font:'Georgia',color:'#29271f',
+      scene.layers.push({...textDefaults,id:scene.active,font:'Georgia, serif',weight:400,shadow:false,color:'#29271f',
         x:Math.round(scene.width/2),y:Math.round(scene.height/2),angle:0,width:Math.max(1,Math.round(scene.width/10))})
     })
-    $('#text-input').select()
+    style.tab('Font')
+    style.focus()
   }
   $('#layers-panel').onchange = e => {scene.active = e.target.value; sync()}
   function move(delta) {
@@ -319,20 +358,27 @@ export function collageEditor(root,sendPhotos) {
   canvas.onpointerdown = e => {
     if (drag || e.button !== 0) return
     const p = point(e)
-    const layer = hit(scene,sources,canvas,p.x,p.y)
+    const layer = hit(bounds,p.x,p.y)
     if (!layer) return
+    canvas.style.cursor = 'move'
     scene.active = layer.id
     drag = {pointer:e.pointerId,before:structuredClone(scene),x:p.x-layer.x,y:p.y-layer.y}
     canvas.setPointerCapture(e.pointerId)
     sync()
   }
   canvas.onpointermove = e => {
+    if (!drag && e.pointerType!=='touch') {
+      const {x,y} = point(e)
+      canvas.style.cursor = hit(bounds,x,y) ? 'move' : ''
+      return
+    }
     if (drag?.pointer !== e.pointerId) return
     const p = point(e)
     active().x = Math.round(p.x-drag.x)
     active().y = Math.round(p.y-drag.y)
     preview()
   }
+  canvas.onpointerleave = ()=>{ if (!drag) canvas.style.cursor = '' }
   canvas.onpointerup = e => {
     if (drag?.pointer !== e.pointerId) return
     const {before} = drag
@@ -407,6 +453,8 @@ export function collageEditor(root,sendPhotos) {
     invalidate()
     for (const image of sources.values()) image.close?.()
     sources.clear()
+    editing = null
+    style.reset()
     past.length = future.length = 0
     scene = blank()
     sync()

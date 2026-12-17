@@ -14,7 +14,7 @@ export const pages = {
     path:'/image/', label:'Image', name:'Jeerovan Image Editor',
     title:'Resize, Crop and Compress Images Online | Jeerovan',
     summary:'Crop, resize or compress photos.',
-    description:'Resize a photo to exact dimensions or compress it to a file size limit. Crop and convert HEIC, JPEG, PNG and WebP images in your browser.'
+    description:'Resize, crop or compress photos and add text with custom fonts, gradients and shadows. Edit HEIC, JPEG, PNG and WebP images in your browser.'
   },
   pdf: {
     heading:'PDF Tools',
@@ -33,7 +33,7 @@ export const pages = {
     path:'/collage-maker/', label:'Collage Maker', navLabel:'Collage', name:'Jeerovan Collage Maker',
     title:'Free Photo Collage Maker with Text and Filters | Jeerovan',
     summary:'Arrange photos in a grid and add text.',
-    description:'Arrange photos in a grid or drag them into place. Add text, adjust spacing and apply filters, then save your collage as a JPEG, PNG or WebP image.'
+    description:'Arrange photos in a grid or drag them into place. Add text with gradients, shadows and backgrounds, then save your collage as JPEG, PNG or WebP.'
   },
   favicon: {
     heading:'Favicon Generator',

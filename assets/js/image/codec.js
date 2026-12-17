@@ -246,8 +246,9 @@ export async function fit(canvas, type, floor, limit, signal, progress) {
 
 // Repaint from the original at each permitted size. Keep the requested crop.
 export async function fitImage(image, settings, floor, allowSmaller, signal, progress) {
-  const {frame, type, fill, limit} = settings
-  const canvas = globalThis.OffscreenCanvas?.prototype.convertToBlob
+  const {frame, type, fill, limit, paint} = settings
+  // Use the document font set for user-supplied fonts in text overlays.
+  const canvas = !paint && globalThis.OffscreenCanvas?.prototype.convertToBlob
     ? new OffscreenCanvas(1,1) : document.createElement('canvas')
   let failure
   try {
@@ -258,6 +259,7 @@ export async function fitImage(image, settings, floor, allowSmaller, signal, pro
       const scale = (frame.pad ? Math.min : Math.max)(width/frame.width,height/frame.height)
       const target = {...frame,width,height,scale:frame.scale*scale,dx:frame.dx*scale,dy:frame.dy*scale}
       draw(canvas,image,target,fill)
+      paint?.(canvas)
       try {
         const candidate = await fit(canvas,type,floor,limit,signal,q=>progress(q,target))
         return {...candidate,frame:target}

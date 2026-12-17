@@ -38,6 +38,7 @@ node tests/favicon.cjs $work
 node tests/qr.cjs $work
 node tests/words-qr.cjs $work
 node tests/qr-tools.cjs $work
+node tests/image-text.cjs $work
 node tests/smoke.cjs $work
 node tests/workflows.cjs $work
 ```
@@ -47,6 +48,8 @@ GitHub Pages serves the homepage, seven utilities and the standalone CSS Animati
 Run `node scripts/render-previews.cjs` with the Edge setup above after changing headings, summaries, icons or brand colors. Commit the 1200 × 630 PNGs in `assets/previews` alongside the generated HTML. The search test checks the sitemap, verification file, old converter redirect, internal links, headings, social previews and metadata with JavaScript disabled, then verifies in-tab navigation and browser history in Edge.
 
 After deployment check that the public sitemap and new tools return HTTP 200. Use URL Inspection in Google Search Console to check the indexed and live versions separately. A local Lighthouse SEO score covers technical checks only.
+
+The image text tests use a generated PNG. They check shared text controls, both arc directions, preview and download pixels, gradients, shadows, the move cursor, dragging, resizing, rotation, layer selection and collage history. The optional local font check uses Bahnschrift when installed on Windows.
 
 The word counter and QR generator checks use synthetic text, PDF and image fixtures. They check Unicode, text cleanup, file import, TXT export, grayscale artwork, and decoding both saved PNG and SVG outputs. Test the printed code with a phone at its intended size before distributing it.
 

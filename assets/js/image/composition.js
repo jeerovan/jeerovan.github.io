@@ -1,3 +1,5 @@
+import {textLayout,paintText} from './text-renderer.js'
+
 // History snapshots contain layer settings. Decoded sources stay in a separate map.
 export function arrange(scene, sources) {
   const photos = scene.layers.filter(layer => layer.source)
@@ -23,23 +25,23 @@ function box(ctx,layer,sources) {
     const image = sources.get(layer.source)
     return {width:layer.width,height:layer.width / (layer.ratio || image.width/image.height)}
   }
-  ctx.font = layer.width + 'px "' + layer.font + '"'
-  return {width:ctx.measureText(layer.text).width,height:layer.width * 1.2}
+  return textLayout(ctx,layer,layer.width)
 }
 
-export function hit(scene,sources,canvas,x,y) {
-  const ctx = canvas.getContext('2d')
-  return scene.layers.findLast(layer => {
-    const {width,height} = box(ctx,layer,sources)
+// Reuse the last preview bounds on hover. Measuring every glyph on each
+// pointer move would make long curved captions expensive to drag.
+export function hit(bounds,x,y) {
+  return bounds.findLast(({layer,width,height}) => {
     const angle = layer.angle * Math.PI / 180
     const dx = x - layer.x
     const dy = y - layer.y
     return Math.abs(dx*Math.cos(angle) + dy*Math.sin(angle)) <= width/2 &&
       Math.abs(dy*Math.cos(angle) - dx*Math.sin(angle)) <= height/2
-  })
+  })?.layer
 }
 
 export function paint(canvas,scene,sources,preview = false) {
+  const bounds = []
   const ratio = preview ? Math.min(1,1200 / Math.max(scene.width,scene.height)) : 1
   canvas.width = Math.max(1,Math.round(scene.width * ratio))
   canvas.height = Math.max(1,Math.round(scene.height * ratio))
@@ -54,7 +56,9 @@ export function paint(canvas,scene,sources,preview = false) {
     ctx.save()
     ctx.translate(layer.x,layer.y)
     ctx.rotate(layer.angle * Math.PI/180)
-    const {width,height} = box(ctx,layer,sources)
+    const layout = box(ctx,layer,sources)
+    const {width,height} = layout
+    if (preview) bounds.push({layer,width,height,arc:layout.arc})
     if (layer.source) {
       const image = sources.get(layer.source)
       const scale = Math.max(width/image.width,height/image.height)*layer.zoom/100
@@ -76,12 +80,7 @@ export function paint(canvas,scene,sources,preview = false) {
         ctx.stroke()
       }
       ctx.restore()
-    } else {
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-      ctx.fillStyle = layer.color
-      ctx.fillText(layer.text,0,0)
-    }
+    } else if (layer.text.trim()) paintText(ctx,layer,layout,ratio)
     if (preview && layer.id === scene.active) {
       ctx.strokeStyle = getComputedStyle(canvas).getPropertyValue('--focus')
       ctx.lineWidth = 5/ratio
@@ -90,4 +89,5 @@ export function paint(canvas,scene,sources,preview = false) {
     }
     ctx.restore()
   }
+  return bounds
 }

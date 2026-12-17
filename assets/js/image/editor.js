@@ -1,4 +1,5 @@
 import {pages} from '../shared/pages.mjs'
+import {textTools} from './text-tools.js'
 import {Draft, byteLimit} from '../shared/rules.js'
 import {picker, message, bytes, exactBytes, download} from '../shared/controls.js'
 import {decode, detect, hasAlpha, initialSize, geometry, draw, fitImage, verifyImage, imageAccept} from './codec.js'
@@ -24,7 +25,9 @@ export function imageEditor(root, icon, sendPhotos) {
         <button id="rotate-left" aria-label="Rotate left 90 degrees">↶ 90°</button>
         <button id="rotate" aria-label="Rotate right 90 degrees">↷ 90°</button>
         <button id="pixels" aria-pressed="false">100%</button>
+        <button id="image-add-text">Add text</button>
       </div>
+      <details id="image-text" name="image-tools" hidden></details>
       <p id="frame"></p>
       <form autocomplete="off">
         <details name="image-tools" open>
@@ -100,6 +103,7 @@ export function imageEditor(root, icon, sendPhotos) {
   const draft = new Draft()
   let source, encoded, turns, original, settings
   const canvas = $('canvas')
+  const text = textTools($('#image-text'),canvas,$('#image-add-text'),update)
   let pixels = false
 
   function idle() {
@@ -128,10 +132,15 @@ export function imageEditor(root, icon, sendPhotos) {
     const {scrollLeft,scrollTop} = view
     view.classList.toggle('actual',pixels)
     canvas.classList.toggle('movable', !original && !pixels)
+    let boxes
     if (image) {
       draw(canvas,image,{...imageSize(image),turns:0,scale:1},null,!pixels)
-    } else if (settings) draw(canvas,source.image,settings.frame,settings.fill,!pixels)
-    else canvas.width = 0
+    } else if (settings) {
+      draw(canvas,source.image,settings.frame,settings.fill,!pixels)
+      boxes = settings.paint?.(canvas) || []
+    } else canvas.width = 0
+    text.preview(boxes,!original && !pixels && !!settings)
+    $('#image-add-text').disabled = !settings
     view.scrollTo(scrollLeft,scrollTop)
   }
 
@@ -177,7 +186,7 @@ export function imageEditor(root, icon, sendPhotos) {
         : 'No file limit'
       $('#maximum').textContent = Number.isFinite(limit) ? maximum + ' · ' + exactBytes(limit) + ' maximum' : maximum
       $('#frame').textContent = width + ' × ' + height + ' px · ' + f.format.selectedOptions[0].text + ' · ' + maximum
-      settings = {type, frame, limit, fill:needsFill ? f.fill.value : null}
+      settings = {type, frame, limit, fill:needsFill ? f.fill.value : null,paint:text.prepare(frame)}
       const floor = Number(f.quality.value)
       if (type !== 'image/png' && (!Number.isInteger(floor) || floor < 1 || floor > 100)) {
         throw new Error('Enter a minimum quality between 1 and 100.')
@@ -192,6 +201,7 @@ export function imageEditor(root, icon, sendPhotos) {
   }
 
   function reset() {
+    text.reset()
     turns = 0
     pixels = false
     $('#pixels').setAttribute('aria-pressed','false')
@@ -201,7 +211,7 @@ export function imageEditor(root, icon, sendPhotos) {
     f.width.value = width
     f.height.value = height
     f.edge.value = Math.max(width, height)
-    $('details').open = true
+    form.querySelector('details').open = true
     update()
   }
 
@@ -248,21 +258,30 @@ export function imageEditor(root, icon, sendPhotos) {
   let drag
   canvas.onpointerdown = e => {
     if (original || pixels || !settings || e.button!==0 || drag) return
-    drag = {id:e.pointerId,x:e.clientX,y:e.clientY,left:+f.offsetX.value,top:+f.offsetY.value}
+    const moveText = text.pointer(e)
+    if (!moveText && $('#image-text').open) return
+    drag = {id:e.pointerId,x:e.clientX,y:e.clientY,left:+f.offsetX.value,top:+f.offsetY.value,moveText}
     canvas.setPointerCapture(e.pointerId)
   }
   canvas.onpointermove = e => {
     if (drag?.id!==e.pointerId || !settings) return
+    if (drag.moveText) return drag.moveText(e.clientX-drag.x,e.clientY-drag.y)
     const {width,height,travelX,travelY} = settings.frame
     position(travelX ? drag.left + (e.clientX-drag.x)*100*width/canvas.clientWidth/travelX : 0,
       travelY ? drag.top + (e.clientY-drag.y)*100*height/canvas.clientHeight/travelY : 0)
   }
-  canvas.onpointercancel = e => {if (drag?.id===e.pointerId) position(drag.left,drag.top)}
+  canvas.onpointercancel = e => {
+    if (drag?.id===e.pointerId) {
+      if (drag.moveText) drag.moveText(0,0)
+      else position(drag.left,drag.top)
+    }
+  }
   canvas.onlostpointercapture = () => {drag=null}
   canvas.onkeydown = e => {
     const step = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
     if (!step || original || pixels) return
     e.preventDefault()
+    if (text.nudge(...step)) return
     position(+f.offsetX.value+step[0],+f.offsetY.value+step[1])
   }
   $('#reset').onclick = reset
@@ -270,6 +289,7 @@ export function imageEditor(root, icon, sendPhotos) {
   $('#clear').onclick = () => {
     if (!confirm('Discard this image and its edits?')) return
     invalidate()
+    text.reset()
     source.image.close?.()
     source = null
     canvas.width = 0
@@ -322,7 +342,7 @@ export function imageEditor(root, icon, sendPhotos) {
     $('#fit').disabled = true
     try {
       let candidate
-      if (!turns && frame.scale===1 && type === source.type && source.file.type === type && source.file.size <= limit &&
+      if (!settings.paint && !turns && frame.scale===1 && type === source.type && source.file.type === type && source.file.size <= limit &&
           width === source.image.width && height === source.image.height) {
         candidate = {blob:source.file}
       } else {
