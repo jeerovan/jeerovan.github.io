@@ -43,6 +43,7 @@ node tests/colors.cjs $work
 # GIF tests use ffmpeg on PATH to create local MP4 fixtures.
 node tests/gif.cjs $work
 node tests/gif-templates.cjs $work
+node tests/signature.cjs $work
 node tests/smoke.cjs $work
 node tests/workflows.cjs $work
 ```

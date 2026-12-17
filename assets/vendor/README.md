@@ -1,5 +1,9 @@
 # Local browser dependencies
 
+## Signature fonts
+
+Signature Maker loads the Latin 400 normal WOFF2 files locally when typing. For each of `great-vibes`, `dancing-script`, `caveat` and `sacramento`, run `npm pack --ignore-scripts @fontsource/<family>@5.3.1`. Copy `package/files/<family>-latin-400-normal.woff2` and `package/LICENSE` to `signature-fonts/<family>/`. All four fonts use the SIL Open Font License 1.1.
+
 ## Imported GIF templates
 
 Vector Lottie previews use the expressions-free canvas module from [lottie-web 5.13.0](https://www.npmjs.com/package/lottie-web/v/5.13.0) with its [MIT license](lottie-web-5.13.0/LICENSE.md). Run `npm pack lottie-web@5.13.0 --ignore-scripts` in a scratch directory and verify SHA-256 `00f306a9b5669abf9622c418b549681d1b858e0b7fa7ea6adc0772ca57c3fd4f`. Copy `build/player/esm/lottie_light_canvas.min.js` and `LICENSE.md` into `assets/vendor/lottie-web-5.13.0/`. The player loads on demand after inspecting the vector data. Run the template import tests after changes.

@@ -10,7 +10,7 @@ const icons = {
   '/apple-touch-icon.png':'apple-touch-icon',
   '/safari-pinned-tab.svg':'mask-icon'
 }
-const paths = ['/','/image/','/pdf/','/collage-maker/','/favicon/','/qr-scanner/','/qr-generator/','/word-counter/','/color-picker/','/gif-maker/']
+const paths = ['/','/image/','/pdf/','/collage-maker/','/favicon/','/qr-scanner/','/qr-generator/','/word-counter/','/color-picker/','/gif-maker/','/signature-maker/']
 const standalone = '/css-animations.html'
 
 async function inspect(page,path) {
@@ -130,6 +130,8 @@ async function run(browser) {
   await verify('/color-picker/')
   await page.click('nav a[href="/gif-maker/"]')
   await verify('/gif-maker/')
+  await page.click('nav a[href="/signature-maker/"]')
+  await verify('/signature-maker/')
   await page.click('.back')
   await verify('/')
   assert.deepEqual(errors,[])

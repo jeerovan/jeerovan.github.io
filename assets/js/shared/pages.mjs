@@ -4,7 +4,7 @@ export const pages = {
   home: {
     path:'/', label:'Utilities', name:'Jeerovan',
     title:'Free Image, PDF, QR and Text Tools | Jeerovan',
-    description:'Edit photos and PDFs, make GIFs, collages and favicons, pick colors, scan or create QR codes and count words in your browser. Files stay on your device.'
+    description:'Edit photos and PDFs, make GIFs, signatures, collages and favicons, pick colors, scan or create QR codes and count words. Files stay on your device.'
   },
   image: {
     heading:'Image Editor',
@@ -94,6 +94,16 @@ export const pages = {
     title:'GIF Maker from Images or Video | Jeerovan',
     summary:'Animate photos or turn a video clip into a GIF.',
     description:'Make or edit GIFs from photos, video or animated templates. Add timed text, images and effects, then preview and download your GIF in the browser.'
+  },
+  signature: {
+    heading:'Signature Maker',
+    guide:['How to make a transparent signature',
+      'Draw with a mouse, finger or pen, or type your name and choose a handwriting style. For a photo, use dark ink on plain paper, crop around the signature and adjust the paper removal slider.',
+      'Choose transparent PNG for documents or white JPEG for forms. Drawn signatures can also be saved as scalable SVG files. Use Resize in Image for exact dimensions and file size limits. This tool creates a signature image and does not digitally sign a document.'],
+    path:'/signature-maker/', label:'Signature Maker', navLabel:'Sign', name:'Jeerovan Signature Maker',
+    title:'Free Signature Maker | Draw or Type Your Signature | Jeerovan',
+    summary:'Draw, type or clean up a signature from a photo.',
+    description:'Draw, type or import a signature from a photo. Download a transparent PNG or a white JPEG. Your signature stays on your device.'
   }
 }
 
@@ -133,6 +143,10 @@ export function metadata(key) {
 }
 
 export const icons = {
+  signature: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <path d="M10 68h68M11 58c28-14 32-52 22-46S8 67 28 54s10-22 5-13 1 24 14 7c-4 13 9-4 12 3s10 3 16-1" fill="none" stroke-linecap="round" stroke-width="3"/>
+    <path d="m49 32 4-12L69 4l10 10-16 16-14 2ZM53 20l10 10M65 8l10 10M49 32l8-8"/>
+  </svg>`,
   gif: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <rect x="9" y="9" width="58" height="47" rx="5"/>
     <rect x="16" y="16" width="58" height="47" rx="5" fill="var(--surface)"/>
