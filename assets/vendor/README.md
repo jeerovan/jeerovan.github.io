@@ -1,5 +1,15 @@
 # Local browser dependencies
 
+## QR generation
+
+The generator loads a local browser bundle of [qrcode 1.5.4](https://www.npmjs.com/package/qrcode/v/1.5.4) and dijkstrajs 1.0.3 on demand. The [encoder license](qrcode-1.5.4/LICENSE) and [dijkstrajs license](qrcode-1.5.4/LICENSE-dijkstrajs.md) accompany it. To rebuild in a scratch directory, install these exact versions with esbuild 0.25.12 and run `esbuild node_modules/qrcode/lib/core/qrcode.js --bundle --format=esm --platform=browser --minify --outfile=encoder.mjs`. Copy the output into `assets/vendor/qrcode-1.5.4/` and rerun the round-trip tests.
+
+## QR decoding
+
+The QR scanner loads [jsQR 1.4.0](https://github.com/cozmo/jsQR) in a same-origin worker for each scan. The unmodified `dist/jsQR.js` and [Apache 2.0 license](jsqr-1.4.0/LICENSE) are copied from the [npm package](https://registry.npmjs.org/jsqr/-/jsqr-1.4.0.tgz). No decoder runs on page load.
+
+Package integrity: `sha512-dxLob7q65Xg2DvstYkRpkYtmKm2sPJ9oFhrhmudT1dZvNFFTlroai3AWSpLey/w5vMcLBXRgOJsbXpdN9HzU/A==`
+
 ## HEIC and HEIF
 
 The browser tries a native image element and bitmap decoder first. Only if both fail for a validated still HEIF container does a local module worker import [libheif-js 1.23.7](https://registry.npmjs.org/libheif-js/-/libheif-js-1.23.7.tgz). It uses libheif 1.23.7 and releases the worker after each decode. It never fetches a remote codec.

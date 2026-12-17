@@ -1,4 +1,4 @@
-# Image, PDF and Collage Maker
+# Browser utility checks
 
 Run `node tests/server.cjs` from the repository root. Open [the homepage](http://127.0.0.1:8080/) or [the browser checks](http://127.0.0.1:8080/tests/). Both use static files over HTTP. The test page uses only [review.pdf](baseline/review.pdf), a generated document. Back to home and the utility links preserve drafts in this tab. Refreshing discards all drafts.
 
@@ -30,15 +30,31 @@ Use Node with Edge installed. These PowerShell commands keep test dependencies a
 
 ```powershell
 $work = Join-Path $env:TEMP 'jeerovan-p0-tools'
-npm.cmd install --prefix $work --ignore-scripts --no-audit --no-fund playwright-core@1.66.0 pdf-lib@1.17.1 mupdf@1.28.6
+npm.cmd install --prefix $work --ignore-scripts --no-audit --no-fund playwright-core@1.66.0 pdf-lib@1.17.1 mupdf@1.28.6 qrcode@1.5.4
 $env:NODE_PATH = Join-Path $work 'node_modules'
 node scripts/render-pages.mjs --check
 node tests/search.cjs
+node tests/favicon.cjs $work
+node tests/qr.cjs $work
+node tests/words-qr.cjs $work
+node tests/qr-tools.cjs $work
 node tests/smoke.cjs $work
 node tests/workflows.cjs $work
 ```
 
-GitHub Pages serves the four public HTML files and `sitemap.xml` directly. Edit page names, descriptions and paths in `assets/js/shared/pages.mjs`, then run `node scripts/render-pages.mjs` and commit the updated output with the source. The `--check` option compares these files without writing them. The search test checks the public links and metadata with JavaScript disabled, then verifies in-tab navigation and browser history in Edge.
+GitHub Pages serves the homepage, seven utilities and the standalone CSS Animation Sequencer. Edit the shared page copy and paths in `assets/js/shared/pages.mjs`, then run `node scripts/render-pages.mjs` to refresh the eight generated pages and the nine URLs in `sitemap.xml`. The sequencer has its own HTML. The `--check` option compares the generated files without writing them.
+
+Run `node scripts/render-previews.cjs` with the Edge setup above after changing headings, summaries, icons or brand colors. Commit the 1200 × 630 PNGs in `assets/previews` alongside the generated HTML. The search test checks the sitemap, verification file, old converter redirect, internal links, headings, social previews and metadata with JavaScript disabled, then verifies in-tab navigation and browser history in Edge.
+
+After deployment check that the public sitemap and new tools return HTTP 200. Use URL Inspection in Google Search Console to check the indexed and live versions separately. A local Lighthouse SEO score covers technical checks only.
+
+The word counter and QR generator checks use synthetic text, PDF and image fixtures. They check Unicode, text cleanup, file import, TXT export, grayscale artwork, and decoding both saved PNG and SVG outputs. Test the printed code with a phone at its intended size before distributing it.
+
+The QR scanner test generates local fixtures with the `qrcode` package. It covers the gallery, touch screens, unavailable cameras, a rotated JPEG, inverted Unicode text, copy and recovery. It uses a canvas video stream in place of a real webcam and checks that tracks stop on capture or navigation. Live camera preview requires HTTPS or localhost. On a physical phone, try both Take photo and Choose image with a QR screenshot.
+
+The QR tools suite exercises logo and photo styling, both redesign paths, structured data, CSV parsing, ZIP exports, cancellation and A4 pagination. UPI tests only check syntax with synthetic data. Before relying on payment codes, scan a test code in supported payment apps and check the recipient, amount and note without submitting a payment.
+
+The Favicon test uses Node 22.2 or newer for CRC checks. It downloads a ZIP made from the site's SVG, reads its directory, checks each entry, decodes the icons in Edge and checks the deployment paths. It also exercises transparent PNGs, rectangular JPEGs, crop and fit, failed replacements and navigation. Inspect the monochrome Safari preview with your own artwork before deploying the icons.
 
 The smoke suite builds a synthetic JPEG with an MPF index and an Apple HDR gain map marker. It checks that the primary photo opens and resizes, then verifies that a second independent photo or truncated auxiliary image cannot replace the draft. On iPhone Safari, select an HDR photo from Photo Library and check that it opens and exports at the requested dimensions. The picker may deliver a JPEG even when the original is HEIC.
 

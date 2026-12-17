@@ -1,6 +1,6 @@
 // Run with Node after changing the public page copy. GitHub Pages serves the checked-in output.
-import {readFile,writeFile} from 'node:fs/promises'
-import {pages,tools,metadata,homeContent} from '../assets/js/shared/pages.mjs'
+import {mkdir,readFile,writeFile} from 'node:fs/promises'
+import {site,pages,tools,metadata,homeContent,guideContent} from '../assets/js/shared/pages.mjs'
 
 async function publish(path,contents) {
   const file = new URL('..'+path,import.meta.url)
@@ -8,19 +8,22 @@ async function publish(path,contents) {
     if ((await readFile(file,'utf8')).replaceAll('\r\n','\n') !== contents) {
       throw new Error('Refresh '+path+' with node scripts/render-pages.mjs')
     }
-  } else await writeFile(file,contents)
+  } else {
+    await mkdir(new URL('.',file),{recursive:true})
+    await writeFile(file,contents)
+  }
 }
 
 const locations = []
 for (const [key,page] of Object.entries(pages)) {
-  const {title,description,url,data} = metadata(key)
+  const {title,description,url,data,social} = metadata(key)
   locations.push(`  <url><loc>${url}</loc></url>`)
   const links = tools.map(tool => {
-    const {path,label} = pages[tool]
-    return `<a href="${path}"${key===tool ? ' aria-current="page"' : ''}>${label}</a>`
+    const {path,label,navLabel} = pages[tool]
+    return `<a href="${path}"${key===tool ? ' aria-current="page"' : ''}>${navLabel || label}</a>`
   })
   const content = key==='home' ? homeContent() :
-    `<h1>${page.label}</h1>
+    `<h1>${page.heading || page.label}</h1>
       <p>${description}</p>
       <p>Your files stay on your device.</p>`
   await publish(page.path+'index.html',`<!doctype html>
@@ -33,6 +36,13 @@ for (const [key,page] of Object.entries(pages)) {
   <title>${title}</title>
   <meta name="description" content="${description}">
   <link rel="canonical" href="${url}">
+  <meta name="twitter:card" content="summary_large_image">
+${Object.entries(social).map(([property,value])=>`  <meta property="${property}" content="${value}">`).join('\n')}
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#205448">
   <script type="application/ld+json">
 ${JSON.stringify(data,null,2)}
   </script>
@@ -55,12 +65,15 @@ ${JSON.stringify(data,null,2)}
     <div id="workspace">
       ${content}
     </div>
+    <div id="guide">${guideContent(key)}</div>
   </main>
   <footer>© 2026 Jeerovan. Built for the web.</footer>
 </body>
 </html>
 `)
 }
+// Standalone utility with its own HTML and navigation.
+locations.push(`  <url><loc>${site}css-animations.html</loc></url>`)
 await publish('/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${locations.join('\n')}

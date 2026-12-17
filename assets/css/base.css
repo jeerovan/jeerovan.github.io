@@ -56,6 +56,11 @@ button:disabled { color: var(--secondary); background: var(--inset); cursor: def
 .choice strong { display: block; font-size: 2rem; margin-bottom: 4px }
 .choice svg { width: 100%; stroke: var(--action); stroke-width: 2; fill: var(--selected); stroke-linejoin: round }
 .choice::after { content:'→'; font-size: 1.75rem; color: var(--action) }
+@media (min-width: 42rem) {
+  .choices { grid-template-columns: 1fr 1fr }
+  .choice { grid-template-columns: 52px 1fr auto; padding: 20px 16px; gap: 12px }
+  .choice:last-child:nth-child(odd) { grid-column: 1 / -1 }
+}
 @media (max-width: 25rem) {
   .choice { grid-template-columns: 44px 1fr auto; gap: 8px; padding: 16px 12px }
   .choice::after { font-size: 1.25rem }

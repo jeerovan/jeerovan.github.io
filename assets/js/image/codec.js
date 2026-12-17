@@ -7,6 +7,15 @@ const heifTypes = new WeakMap()
 const extensions = {'image/jpeg':'jpg', 'image/png':'png', 'image/webp':'webp'}
 export const formats = Object.keys(extensions)
 export const imageAccept = [...formats,'image/heic','image/heif','.heic','.heif'].join(',')
+export const artworkAccept = imageAccept+',image/svg+xml,.svg'
+
+// SVGs are decoded only as images. Never insert or distribute the source markup.
+export async function decodeArtwork(file,signal) {
+  const svg = file.type==='image/svg+xml' || /\.svg$/i.test(file.name)
+  if (!svg) await detect(file)
+  signal.throwIfAborted()
+  return decode(svg ? file.slice(0,file.size,'image/svg+xml') : file,signal)
+}
 
 // iPhone Photos can deliver one still as a JPEG plus an HDR gain map.
 // Read the MPF index so only the linked auxiliary JPEG can identify itself as a gain map.

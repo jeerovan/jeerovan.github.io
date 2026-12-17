@@ -3,50 +3,139 @@ export const site = 'https://jeerovan.github.io/'
 export const pages = {
   home: {
     path:'/', label:'Utilities', name:'Jeerovan',
-    title:'Free Image Editor, PDF Tools and Collage Maker | Jeerovan',
-    description:'Resize photos, split and merge PDFs, or make a photo collage for free in your browser. Your files stay on your device.'
+    title:'Free Image, PDF, QR and Text Tools | Jeerovan',
+    description:'Resize images, edit PDFs, make collages and favicons, scan or create QR codes and count words in your browser. Your files stay on your device.'
   },
   image: {
+    heading:'Image Editor',
+    guide:['How to resize a photo for an application',
+      'Set the required width and height in pixels. If the original photo has a different shape, move the crop to keep the important part in view.',
+      'For a maximum file size, open File size limit and enter the limit shown on the form. Choose Fit and verify, then check the dimensions and size before downloading.'],
     path:'/image/', label:'Image', name:'Jeerovan Image Editor',
     title:'Resize, Crop and Compress Images Online | Jeerovan',
     summary:'Crop, resize or compress photos.',
     description:'Resize a photo to exact dimensions or compress it to a file size limit. Crop and convert HEIC, JPEG, PNG and WebP images in your browser.'
   },
   pdf: {
+    heading:'PDF Tools',
+    guide:['How to split, merge and export PDFs',
+      'To merge files, open them together and check the page order. To start a separate PDF, select the first page of the new document and choose Split before page.',
+      'Review the groups, then choose Verify PDFs under Prepare files. Each verified group has its own Download PDF button.'],
     path:'/pdf/', label:'PDF', name:'Jeerovan PDF Tools',
     title:'Split and Merge PDFs or Convert Photos to PDF | Jeerovan',
     summary:'Split or merge PDFs and turn photos into a PDF.',
     description:'Split a PDF into separate files, merge documents or turn photos into a PDF. Rotate pages, remove unwanted pages and review the result before saving.'
   },
   collage: {
-    path:'/collage-maker/', label:'Collage Maker', name:'Jeerovan Collage Maker',
+    guide:['How to make a photo collage',
+      'Choose Add photos and arrange the pictures in a grid or move them individually. Adjust the crop, spacing and background before adding text.',
+      'Choose the image format and select Preview output to check the result. To include the collage in a document, select Use in PDF.'],
+    path:'/collage-maker/', label:'Collage Maker', navLabel:'Collage', name:'Jeerovan Collage Maker',
     title:'Free Photo Collage Maker with Text and Filters | Jeerovan',
     summary:'Arrange photos in a grid and add text.',
     description:'Arrange photos in a grid or drag them into place. Add text, adjust spacing and apply filters, then save your collage as a JPEG, PNG or WebP image.'
+  },
+  favicon: {
+    heading:'Favicon Generator',
+    guide:['How to install your favicon',
+      'Start with a square logo at least 512 pixels wide. Check the small browser tab preview and the icon for the Home Screen before downloading the ZIP.',
+      'Extract the icons into your site, copy the link tags from the included instructions into the page head and adjust the paths if your site runs in a subfolder.'],
+    path:'/favicon/', label:'Favicon', name:'Jeerovan Favicon Generator',
+    title:'Free Favicon Generator for Browsers, iOS and Android | Jeerovan',
+    summary:'Turn a logo or photo into a set of site icons.',
+    description:'Create favicons for browser tabs, Safari, iPhone and Android from one image. Download a ZIP with the icons, web manifest and installation instructions.'
+  },
+  qr: {
+    heading:'QR Code Scanner',
+    guide:['How to scan a QR code on the same phone',
+      'Save a screenshot with the entire QR code and its white border. Select Choose image to read it from your gallery. On a computer, you can also paste the screenshot.',
+      'Check the destination before opening a link. To scan a printed code, use Take photo on a secure HTTPS page and allow camera access.'],
+    path:'/qr-scanner/', label:'QR Scanner', navLabel:'Scan QR', name:'Jeerovan QR Scanner',
+    title:'Scan a QR Code from a Photo or Screenshot | Jeerovan',
+    summary:'Read a QR code from a photo or screenshot.',
+    description:'Use your camera or choose an image to read a QR code. Check the link, copy the text or restyle the code without uploading your image.'
+  },
+  generator: {
+    heading:'QR Code Generator',
+    guide:['How to create and print QR codes',
+      'Choose a link, Wi-Fi network, contact card or another content type. Add a logo or a grayscale photo and check the encoded text. A photo decorates the code. Scanning returns the content you entered.',
+      'For labels, select Batch list or CSV and use one link per line. Download a ZIP or prepare an A4 PDF. Test a printed copy with a phone at the intended size.'],
+    path:'/qr-generator/', label:'QR Generator', navLabel:'Make QR', name:'Jeerovan QR Generator',
+    title:'QR Code Generator for Wi-Fi, Contacts and Logos | Jeerovan',
+    summary:'Design QR codes with logos and photos, or print labels in bulk.',
+    description:'Create or restyle QR codes for links, Wi-Fi, contacts and more. Add a logo or photo, then save a PNG, SVG or printable PDF.'
+  },
+  words: {
+    heading:'Word and Character Counter',
+    guide:['How to check a word or character limit',
+      'Paste a draft or open a TXT file or PDF with selectable text. Scanned pages need text recognition before they can be counted.',
+      'Enter a character limit. Spaces and line breaks count by default. Choose Exclude spaces if the form ignores whitespace. The remaining count updates as you edit.'],
+    path:'/word-counter/', label:'Word Counter', navLabel:'Words', name:'Jeerovan Word and Character Counter',
+    title:'Word and Character Counter with Reading Time | Jeerovan',
+    summary:'Count words and characters, check limits and clean up text.',
+    description:'Count words and characters with or without spaces in pasted text, TXT files and PDFs. Check character limits and estimate reading and speaking time.'
   }
 }
 
 export const tools = Object.keys(pages).filter(key => key !== 'home')
 
+export function guideContent(key) {
+  const guide = pages[key].guide
+  if (!guide) return ''
+  const [question,...steps] = guide
+  const related = key==='image' ? '<a href="/css-animations.html" target="_blank" rel="noopener">Animate an image with the CSS Animation Sequencer ↗</a>' : ''
+  return `<details><summary>${question}</summary>${steps.map(step=>`<p>${step}</p>`).join('')}${related}</details>`
+}
+
 export function metadata(key) {
   const {title,description,name,path} = pages[key]
   const url = new URL(path,site).href
+  const image = new URL('assets/previews/'+key+'.png',site).href
+  const social = {
+    'og:type':'website', 'og:site_name':pages.home.name, 'og:title':title,
+    'og:description':description, 'og:url':url, 'og:image':image,
+    'og:image:width':'1200', 'og:image:height':'630', 'og:image:alt':name
+  }
   const data = {
     '@context':'https://schema.org',
     '@type':key === 'home' ? 'WebSite' : 'WebApplication',
-    name, url, description, inLanguage:'en'
+    name, url, description, image, inLanguage:'en'
   }
   if (key !== 'home') Object.assign(data,{
     applicationCategory:'UtilitiesApplication',
     operatingSystem:'Any',
     browserRequirements:'Requires JavaScript',
     isAccessibleForFree:true,
+    offers:{'@type':'Offer',price:0},
     isPartOf:{'@type':'WebSite',name:pages.home.name,url:site}
   })
-  return {title,description,url,data}
+  return {title,description,url,data,social}
 }
 
 export const icons = {
+  generator: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <rect x="13" y="9" width="62" height="62" rx="5" fill="var(--surface)"/>
+    <path d="M21 17h18v18H21zM49 17h18v18H49zM21 45h18v18H21z"/>
+    <g fill="var(--action)" stroke="none"><circle cx="30" cy="26" r="5"/><circle cx="58" cy="26" r="5"/>
+    <circle cx="30" cy="54" r="5"/><path d="M48 44h12l-6 10zM55 63l6-10 6 10z"/>
+    <circle cx="65" cy="46" r="3"/><circle cx="49" cy="60" r="3"/></g>
+  </svg>`,
+  words: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <rect x="17" y="7" width="54" height="66" rx="3" fill="var(--surface)"/>
+    <path d="M26 29V18h24v11M38 18v22m-7 0h14M26 50h36M26 59h26" fill="none" stroke-width="3"/>
+    <path d="M57 18h4v23h-4z" stroke="none"/>
+  </svg>`,
+  qr: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <path d="M10 26V8h18M60 8h18v18M78 54v18H60M28 72H10V54" fill="none"/>
+    <path d="M20 16h19v19H20zM49 16h19v19H49zM20 45h19v19H20z"/>
+    <path fill="var(--action)" stroke="none" d="M26 22h7v7h-7zM55 22h7v7h-7zM26 51h7v7h-7zM48 44h8v8h-8zM61 44h8v13H56v8h-8v-8h8v-5h5zM62 60h7v5h-7z"/>
+  </svg>`,
+  favicon: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <rect x="7" y="10" width="74" height="60" rx="5" fill="var(--surface)"/>
+    <path d="M7 27h74M14 27V16h28v11"/>
+    <path d="M44 34v29M29.5 48.5h29M34 38.5l20 20M34 58.5l20-20" stroke-width="5"/>
+    <circle cx="21" cy="21.5" r="2" fill="var(--action)"/>
+  </svg>`,
   collage: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <rect x="11" y="9" width="66" height="62" rx="3" fill="var(--surface)"/>
     <path d="M16 14h29v52H16zM50 14h22v22H50zM50 41h22v25H50z"/>

@@ -2,7 +2,11 @@ import {imageEditor} from '../image/editor.js'
 import {pdfEditor} from '../pdf/editor.js'
 import {collageEditor} from '../image/collage.js'
 import {batchEditor} from '../image/batch.js'
-import {pages,icons,metadata,homeContent} from './pages.mjs'
+import {wordCounter} from '../text/counter.js'
+import {qrGenerator} from '../qr/generator.js'
+import {qrReader} from '../qr/reader.js'
+import {faviconEditor} from '../favicon/editor.js'
+import {pages,icons,metadata,homeContent,guideContent} from './pages.mjs'
 
 const workspace = document.querySelector('#workspace')
 const nav = document.querySelector('nav')
@@ -13,7 +17,7 @@ for (const key of Object.keys(pages)) {
   sections[key] = section
 }
 sections.home.innerHTML = homeContent()
-sections.image.innerHTML = '<h1>Image</h1><div class="editor"></div><details id="batch"></details>'
+sections.image.innerHTML = `<h1>${pages.image.heading}</h1><div class="editor"></div><details id="batch"></details>`
 sections.collage.innerHTML = '<h1>Collage Maker</h1><div class="editor"></div>'
 
 function sendPhotos(files,turns) {
@@ -21,7 +25,7 @@ function sendPhotos(files,turns) {
 }
 const image = imageEditor(sections.image.querySelector('.editor'),icons.image,sendPhotos)
 const batch = batchEditor(sections.image.querySelector('#batch'),sendPhotos)
-let collage
+let collage, favicon, qr, words, generator
 const pdf = pdfEditor(sections.pdf,icons.pdf,async (file,signal) => {
   signal.addEventListener('abort', image.cancel, {once:true})
   try {
@@ -47,6 +51,16 @@ function display() {
   }
   const next = routes.get(location.pathname) || 'home'
   if (current === next) return
+  if (next === 'words' && !words) words = wordCounter(sections.words)
+  if (next === 'generator') {
+    if (!generator) generator = qrGenerator(sections.generator)
+    else generator.resume()
+  }
+  if (next === 'qr' && !qr) qr = qrReader(sections.qr,icons.qr,text=>{
+    navigate('/qr-generator/')
+    generator.restyle(text)
+  })
+  if (next === 'favicon' && !favicon) favicon = faviconEditor(sections.favicon,icons.favicon)
   if (next === 'collage' && !collage) collage = collageEditor(sections.collage.querySelector('.editor'),sendPhotos)
   if (current) {
     positions[current] = {y:scrollY,focus:document.activeElement}
@@ -56,6 +70,10 @@ function display() {
     }
     if (current === 'pdf') pdf.cancel()
     if (current === 'collage') collage.cancel()
+    if (current === 'favicon') favicon.cancel()
+    if (current === 'qr') qr.cancel()
+    if (current === 'generator') generator.cancel()
+    if (current === 'words') words.cancel()
   }
   nav.hidden = next === 'home'
   for (const link of nav.querySelectorAll('a')) {
@@ -70,6 +88,11 @@ function display() {
   if (canonical) {
     canonical.href = meta.url
     document.querySelector('meta[name=description]').content = meta.description
+    for (const [property,value] of Object.entries(meta.social)) {
+      document.querySelector(`meta[property="${property}"]`)?.setAttribute('content',value)
+    }
+    const guide = document.querySelector('#guide')
+    if (guide) guide.innerHTML = guideContent(next)
     document.querySelector('script[type="application/ld+json"]').textContent = JSON.stringify(meta.data)
   }
   title.tabIndex = -1

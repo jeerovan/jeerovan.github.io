@@ -1,7 +1,7 @@
 const base = new URL('../../vendor/pdfjs-6.5.438/',import.meta.url)
 const asset = path => new URL(path,base).href
 
-export async function openPdf(file, signal) {
+export async function openPdf(file, signal, {textOnly=false}={}) {
   let pdf
   try {
     pdf = await import(asset('pdf.min.mjs'))
@@ -20,6 +20,8 @@ export async function openPdf(file, signal) {
   signal.addEventListener('abort',stop,{once:true})
   try {
     const doc = await task.promise
+    // Text extraction reads the existing page content without rewriting the document.
+    if (textOnly) return doc
     const {info} = await doc.getMetadata()
     if (info.IsSignaturesPresent) throw new Error('This PDF contains a digital signature. Editing could invalidate it. Choose an unsigned copy.')
     if (info.EncryptFilterName) throw new Error('This PDF is encrypted. Choose an unprotected copy.')

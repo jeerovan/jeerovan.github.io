@@ -7,7 +7,7 @@ import {outputPanel} from './outputs.js'
 
 export function pdfEditor(root,icon,send) {
   root.innerHTML = `
-    <h1>PDF</h1>
+    <h1>${pages.pdf.heading}</h1>
     <p class="pdf-error" role="alert" tabindex="-1" hidden></p>
     <div id="reader-fallback" hidden>
       <p id="offline-size"></p>

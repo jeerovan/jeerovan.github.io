@@ -5,16 +5,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F5EEDC">
-  <title>Free Image Editor, PDF Tools and Collage Maker | Jeerovan</title>
-  <meta name="description" content="Resize photos, split and merge PDFs, or make a photo collage for free in your browser. Your files stay on your device.">
+  <title>Free Image, PDF, QR and Text Tools | Jeerovan</title>
+  <meta name="description" content="Resize images, edit PDFs, make collages and favicons, scan or create QR codes and count words in your browser. Your files stay on your device.">
   <link rel="canonical" href="https://jeerovan.github.io/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jeerovan">
+  <meta property="og:title" content="Free Image, PDF, QR and Text Tools | Jeerovan">
+  <meta property="og:description" content="Resize images, edit PDFs, make collages and favicons, scan or create QR codes and count words in your browser. Your files stay on your device.">
+  <meta property="og:url" content="https://jeerovan.github.io/">
+  <meta property="og:image" content="https://jeerovan.github.io/assets/previews/home.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jeerovan">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#205448">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "Jeerovan",
   "url": "https://jeerovan.github.io/",
-  "description": "Resize photos, split and merge PDFs, or make a photo collage for free in your browser. Your files stay on your device.",
+  "description": "Resize images, edit PDFs, make collages and favicons, scan or create QR codes and count words in your browser. Your files stay on your device.",
+  "image": "https://jeerovan.github.io/assets/previews/home.png",
   "inLanguage": "en"
 }
   </script>
@@ -34,7 +50,11 @@
       <a class="back" href="/" aria-label="Back to home">←</a>
       <a href="/image/">Image</a>
       <a href="/pdf/">PDF</a>
-      <a href="/collage-maker/">Collage Maker</a>
+      <a href="/collage-maker/">Collage</a>
+      <a href="/favicon/">Favicon</a>
+      <a href="/qr-scanner/">Scan QR</a>
+      <a href="/qr-generator/">Make QR</a>
+      <a href="/word-counter/">Words</a>
     </nav>
     <div id="workspace">
       <h1>Utilities</h1>
@@ -57,9 +77,33 @@
     <circle cx="36" cy="24" r="4" fill="var(--surface)"/>
     <path d="M16 47 26 33 45 56V66H16ZM50 63l9-12 5 6 8-9v18H50Z" fill="var(--action)"/>
   </svg><span><strong>Collage Maker</strong>Arrange photos in a grid and add text.</span></a>
+        <a href="/favicon/" class="choice"><svg viewBox="0 0 88 80" aria-hidden="true">
+    <rect x="7" y="10" width="74" height="60" rx="5" fill="var(--surface)"/>
+    <path d="M7 27h74M14 27V16h28v11"/>
+    <path d="M44 34v29M29.5 48.5h29M34 38.5l20 20M34 58.5l20-20" stroke-width="5"/>
+    <circle cx="21" cy="21.5" r="2" fill="var(--action)"/>
+  </svg><span><strong>Favicon</strong>Turn a logo or photo into a set of site icons.</span></a>
+        <a href="/qr-scanner/" class="choice"><svg viewBox="0 0 88 80" aria-hidden="true">
+    <path d="M10 26V8h18M60 8h18v18M78 54v18H60M28 72H10V54" fill="none"/>
+    <path d="M20 16h19v19H20zM49 16h19v19H49zM20 45h19v19H20z"/>
+    <path fill="var(--action)" stroke="none" d="M26 22h7v7h-7zM55 22h7v7h-7zM26 51h7v7h-7zM48 44h8v8h-8zM61 44h8v13H56v8h-8v-8h8v-5h5zM62 60h7v5h-7z"/>
+  </svg><span><strong>QR Scanner</strong>Read a QR code from a photo or screenshot.</span></a>
+        <a href="/qr-generator/" class="choice"><svg viewBox="0 0 88 80" aria-hidden="true">
+    <rect x="13" y="9" width="62" height="62" rx="5" fill="var(--surface)"/>
+    <path d="M21 17h18v18H21zM49 17h18v18H49zM21 45h18v18H21z"/>
+    <g fill="var(--action)" stroke="none"><circle cx="30" cy="26" r="5"/><circle cx="58" cy="26" r="5"/>
+    <circle cx="30" cy="54" r="5"/><path d="M48 44h12l-6 10zM55 63l6-10 6 10z"/>
+    <circle cx="65" cy="46" r="3"/><circle cx="49" cy="60" r="3"/></g>
+  </svg><span><strong>QR Generator</strong>Design QR codes with logos and photos, or print labels in bulk.</span></a>
+        <a href="/word-counter/" class="choice"><svg viewBox="0 0 88 80" aria-hidden="true">
+    <rect x="17" y="7" width="54" height="66" rx="3" fill="var(--surface)"/>
+    <path d="M26 29V18h24v11M38 18v22m-7 0h14M26 50h36M26 59h26" fill="none" stroke-width="3"/>
+    <path d="M57 18h4v23h-4z" stroke="none"/>
+  </svg><span><strong>Word Counter</strong>Count words and characters, check limits and clean up text.</span></a>
       </div>
       <p>Free to use in your browser. Your files stay on your device.</p>
     </div>
+    <div id="guide"></div>
   </main>
   <footer>© 2026 Jeerovan. Built for the web.</footer>
 </body>

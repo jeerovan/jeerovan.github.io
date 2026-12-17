@@ -13,7 +13,11 @@ async function test(browser) {
   const page=await browser.newPage({viewport:{width:360,height:780},hasTouch:true,reducedMotion:'reduce'})
   const errors=[]
   page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)})
-  page.on('request',r=>{if (!r.url().startsWith(base+'/') || r.method()!=='GET') errors.push('Unexpected network request')})
+  page.on('request',r=>{
+    // The QR preview decodes its SVG through a same-origin blob URL.
+    const url = new URL(r.url())
+    if (url.origin!==base || r.method()!=='GET') errors.push(r.method()+' '+url.protocol+' '+url.origin)
+  })
   page.on('dialog',d=>d.accept())
   page.setDefaultTimeout(12000)
   const click=s=>page.click(s)
@@ -24,7 +28,7 @@ async function test(browser) {
     await page.waitForURL(base+'/pdf/')
     await wait('h1','PDF')
   }
-  for (const route of ['image','pdf','collage-maker']) {
+  for (const route of ['image','pdf','collage-maker','favicon','qr-scanner','qr-generator','word-counter']) {
     await page.goto(base+'/'+route)
     await page.waitForURL(base+'/'+route+'/')
     await click('.back')
