@@ -6,6 +6,7 @@ import {wordCounter} from '../text/counter.js'
 import {qrGenerator} from '../qr/generator.js'
 import {qrReader} from '../qr/reader.js'
 import {faviconEditor} from '../favicon/editor.js'
+import {colorPicker,showPalette} from '../colors/picker.js'
 import {pages,icons,metadata,homeContent,guideContent} from './pages.mjs'
 
 const workspace = document.querySelector('#workspace')
@@ -25,7 +26,7 @@ function sendPhotos(files,turns) {
 }
 const image = imageEditor(sections.image.querySelector('.editor'),icons.image,sendPhotos)
 const batch = batchEditor(sections.image.querySelector('#batch'),sendPhotos)
-let collage, favicon, qr, words, generator
+let collage, favicon, qr, words, generator, colors
 const pdf = pdfEditor(sections.pdf,icons.pdf,async (file,signal) => {
   signal.addEventListener('abort', image.cancel, {once:true})
   try {
@@ -51,6 +52,7 @@ function display() {
   }
   const next = routes.get(location.pathname) || 'home'
   if (current === next) return
+  if (next === 'colors' && !colors) colors = colorPicker(sections.colors)
   if (next === 'words' && !words) words = wordCounter(sections.words)
   if (next === 'generator') {
     if (!generator) generator = qrGenerator(sections.generator)
@@ -74,7 +76,9 @@ function display() {
     if (current === 'qr') qr.cancel()
     if (current === 'generator') generator.cancel()
     if (current === 'words') words.cancel()
+    if (current === 'colors') colors.cancel()
   }
+  if (colors && ['image','collage','generator'].includes(next)) showPalette(sections[next],colors.palette())
   nav.hidden = next === 'home'
   for (const link of nav.querySelectorAll('a')) {
     if (link.pathname === location.pathname) link.setAttribute('aria-current','page')

@@ -39,6 +39,7 @@ node tests/qr.cjs $work
 node tests/words-qr.cjs $work
 node tests/qr-tools.cjs $work
 node tests/image-text.cjs $work
+node tests/colors.cjs $work
 node tests/smoke.cjs $work
 node tests/workflows.cjs $work
 ```

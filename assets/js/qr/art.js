@@ -1,6 +1,7 @@
 import {scan} from './reader.js'
 import {encode} from '../image/codec.js'
 import {square} from '../favicon/art.js'
+import {luminance} from '../shared/color.js'
 
 // Keep only a cropped grayscale bitmap. Never put original metadata or SVG
 // markup from a selected file into the downloadable SVG.
@@ -30,14 +31,6 @@ function mark(shape,x,y,r) {
   if (shape==='round') return `M${x-r} ${y-r/2}q0 -${r/2} ${r/2} -${r/2}h${r}q${r/2} 0 ${r/2} ${r/2}v${r}q0 ${r/2} -${r/2} ${r/2}h-${r}q-${r/2} 0 -${r/2} -${r/2}Z`
   if (shape==='triangle') return `M${x} ${y-r}l${r} ${2*r}h-${2*r}Z`
   return `M${x-r} ${y-r}h${2*r}v${2*r}h-${2*r}Z`
-}
-
-function luminance(hex) {
-  const [r,g,b] = hex.slice(1).match(/../g).map(pair=>{
-    const v = parseInt(pair,16)/255
-    return v<=.04045 ? v/12.92 : ((v+.055)/1.055)**2.4
-  })
-  return .2126*r+.7152*g+.0722*b
 }
 
 function label(text,side,dark) {

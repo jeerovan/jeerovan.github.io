@@ -4,7 +4,7 @@ export const pages = {
   home: {
     path:'/', label:'Utilities', name:'Jeerovan',
     title:'Free Image, PDF, QR and Text Tools | Jeerovan',
-    description:'Resize images, edit PDFs, make collages and favicons, scan or create QR codes and count words in your browser. Your files stay on your device.'
+    description:'Edit photos and PDFs, pick colors, make collages and favicons, scan or create QR codes and count words in your browser. Files stay on your device.'
   },
   image: {
     heading:'Image Editor',
@@ -74,6 +74,16 @@ export const pages = {
     title:'Word and Character Counter with Reading Time | Jeerovan',
     summary:'Count words and characters, check limits and clean up text.',
     description:'Count words and characters with or without spaces in pasted text, TXT files and PDFs. Check character limits and estimate reading and speaking time.'
+  },
+  colors: {
+    heading:'Color Picker',
+    guide:['How to get a color palette from a photo',
+      'Choose an image, paste a screenshot or take a photo. Drag to magnify a pixel. Use the arrow keys to move one pixel at a time. Transparent pixels are shown over white.',
+      'Select a swatch to copy its values, or save colors from several images to build a palette. Your current colors are available in the Image, Collage and QR editors in this tab.'],
+    path:'/color-picker/', label:'Color Picker', navLabel:'Colors', name:'Jeerovan Color Picker and Palette Generator',
+    title:'Image Color Picker and Palette Generator | Jeerovan',
+    summary:'Pick colors from photos, build palettes and check contrast.',
+    description:'Pick a color from an image or screenshot, copy HEX, RGB, HSL and CMYK values, check contrast and download a palette as PNG, SVG, CSS or JSON.'
   }
 }
 
@@ -113,6 +123,15 @@ export function metadata(key) {
 }
 
 export const icons = {
+  colors: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <g transform="rotate(60 24 62)"><rect x="12" y="6" width="24" height="68" rx="5" fill="var(--surface)"/>
+    <path stroke="none" fill="#de8c56" d="M15 10h18v17H15z"/><path stroke="none" fill="#edbc67" d="M15 29h18v17H15z"/></g>
+    <g transform="rotate(30 24 62)"><rect x="12" y="6" width="24" height="68" rx="5" fill="var(--surface)"/>
+    <path stroke="none" fill="#b85453" d="M15 10h18v17H15z"/><path stroke="none" fill="#da8880" d="M15 29h18v17H15z"/></g>
+    <rect x="12" y="6" width="24" height="68" rx="5" fill="var(--surface)"/>
+    <path stroke="none" fill="#256458" d="M15 10h18v17H15z"/><path stroke="none" fill="#6faa93" d="M15 29h18v17H15z"/>
+    <circle cx="24" cy="62" r="3"/>
+  </svg>`,
   generator: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <rect x="13" y="9" width="62" height="62" rx="5" fill="var(--surface)"/>
     <path d="M21 17h18v18H21zM49 17h18v18H49zM21 45h18v18H21z"/>

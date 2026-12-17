@@ -40,6 +40,10 @@ export function message(node, text, kind = '') {
 export function download(draft, status) {
   const result = draft.result
   if (!result || result.revision !== draft.revision) return
+  downloadFile(result,status)
+}
+
+export function downloadFile(result,status) {
   const a = document.createElement('a')
   try {
     a.download = result.name
