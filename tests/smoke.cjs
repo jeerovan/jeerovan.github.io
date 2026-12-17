@@ -68,7 +68,7 @@ async function test(browser) {
     await page.setViewportSize({width:360,height:800})
   }
   await page.goto(base+'/')
-  assert.deepEqual(await page.locator('.choice strong').allTextContents(),['Image','PDF','Collage Maker','Favicon','QR Scanner','QR Generator','Word Counter','Color Picker','GIF Maker','Signature Maker'])
+  assert.deepEqual(await page.locator('.choice strong').allTextContents(),['Image','PDF','Collage Maker','Favicon','QR Scanner','QR Generator','Word Counter','Color Picker','GIF Maker','Signature Maker','Invoice & Estimate Maker'])
   await layout('candidate')
   await page.click('.choice[href="/image/"]')
   assert.equal(await page.getByRole('link',{name:'Back to home'}).innerText(),'←')

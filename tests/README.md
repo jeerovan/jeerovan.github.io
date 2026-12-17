@@ -44,6 +44,8 @@ node tests/colors.cjs $work
 node tests/gif.cjs $work
 node tests/gif-templates.cjs $work
 node tests/signature.cjs $work
+node tests/invoice-model.mjs
+node tests/invoice.cjs $work
 node tests/smoke.cjs $work
 node tests/workflows.cjs $work
 ```
@@ -57,6 +59,8 @@ After deployment check that the public sitemap and new tools return HTTP 200. Us
 The image text tests use a generated PNG. They check shared text controls, both arc directions, preview and download pixels, gradients, shadows, the move cursor, dragging, resizing, rotation, layer selection and collage history. The optional local font check uses Bahnschrift when installed on Windows.
 
 The GIF tests decode the downloads in Edge. They verify inclusive layer timing, all ten animated presets, timeline dragging, project reload, frame extraction, transparent GIF imports, shape tools, transitions, photo ordering, video trimming and size limits. For device checks, try dragging the timeline handles and project download and reopening on a phone.
+
+The billing checks use synthetic records in a temporary browser profile. They test discounts, currency precision, tax, balances, conversions and all seven document types, read exported PDFs with PDF.js, scan the payment QR locally, and check ZIP, CSV, print layout, backup and restore. The print test intercepts the print dialog. No payment is attempted.
 
 The word counter and QR generator checks use synthetic text, PDF and image fixtures. They check Unicode, text cleanup, file import, TXT export, grayscale artwork, and decoding both saved PNG and SVG outputs. Test the printed code with a phone at its intended size before distributing it.
 

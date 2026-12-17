@@ -9,6 +9,8 @@ import {faviconEditor} from '../favicon/editor.js'
 import {colorPicker,showPalette} from '../colors/picker.js'
 import {gifMaker} from '../gif/editor.js'
 import {signatureMaker} from '../signature/editor.js'
+import {invoiceMaker} from '../invoice/editor.js'
+import {signatureFile} from '../invoice/files.js'
 import {pages,icons,metadata,homeContent,guideContent} from './pages.mjs'
 
 const workspace = document.querySelector('#workspace')
@@ -28,7 +30,7 @@ function sendPhotos(files,turns) {
 }
 const image = imageEditor(sections.image.querySelector('.editor'),icons.image,sendPhotos)
 const batch = batchEditor(sections.image.querySelector('#batch'),sendPhotos)
-let collage, favicon, qr, words, generator, colors, gif, signature
+let collage, favicon, qr, words, generator, colors, gif, signature, billing
 async function editImage(file,signal) {
   signal.addEventListener('abort', image.cancel, {once:true})
   try {
@@ -58,6 +60,13 @@ function display() {
   if (next === 'colors' && !colors) colors = colorPicker(sections.colors)
   if (next === 'gif' && !gif) gif = gifMaker(sections.gif,icons.gif)
   if (next === 'signature' && !signature) signature = signatureMaker(sections.signature,editImage)
+  if (next === 'invoice' && !billing) billing=invoiceMaker(sections.invoice,{
+    getSignature() {
+      const canvas=signature?.currentImage()
+      return canvas && signatureFile(canvas)
+    },
+    openPDF(file) { if (pdf.load([file])) navigate('/pdf/') }
+  })
   if (next === 'words' && !words) words = wordCounter(sections.words)
   if (next === 'generator') {
     if (!generator) generator = qrGenerator(sections.generator)
@@ -84,6 +93,7 @@ function display() {
     if (current === 'colors') colors.cancel()
     if (current === 'gif') gif.cancel()
     if (current === 'signature') signature.cancel()
+    if (current === 'invoice') billing.cancel()
   }
   if (colors && ['image','collage','generator','gif'].includes(next)) showPalette(sections[next],colors.palette())
   nav.hidden = next === 'home'

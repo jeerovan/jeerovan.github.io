@@ -1,0 +1,80 @@
+main:has(.billing:not([hidden])) { max-width: 64rem; margin-top: 24px }
+nav { gap: 0 8px }
+@media (max-width: 46rem) {
+  nav { display:grid; grid-template-columns:repeat(4,1fr); gap:0 4px }
+  nav .back { grid-row:auto }
+  nav a { text-align:center }
+}
+@media (max-width: 22rem) {
+  nav { font-size:.875rem }
+}
+.bill-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); gap:30px; align-items:start }
+.billing h1 { font-size:clamp(2rem,5vw,3.2rem) }
+.billing > p { max-width:76ch }
+.bill-bar { margin:18px 0; border-block:1px solid var(--line); padding-block:12px }
+.bill-bar [data-act=library] { margin-left:auto }
+.billing :is(input,select,textarea) { background:var(--surface); padding-inline:9px }
+.billing input[type=color] { padding:4px }
+.billing textarea { display:block; margin-top:4px; width:100%; min-height:50px; padding:9px; color:var(--ink); font:inherit; border:1px solid var(--line); border-radius:6px; resize:vertical }
+.billing label { margin-bottom:10px; font-size:.93rem }
+.billing label :is(select,input,textarea) { font-size:1rem }
+.bill-fields { display:flex; gap:10px; flex-wrap:wrap }
+.bill-fields label { flex:1 1 7rem }
+.bill-setup [data-label=date], .bill-setup [data-label=due] { flex:1.3 1 9.5rem }
+.bill-setup [data-label=currency] { flex:1 1 5.5rem }
+.bill-setup [data-act=convert] { margin-block:0 6px }
+.billing summary { color:var(--action); font-size:1.1rem }
+.billing summary::marker { font-size:.8rem }
+.billing details { margin-top:10px; padding-top:3px }
+.billing details[open] > summary { padding-bottom:16px }
+.bill-item { margin:0 0 12px; padding:12px; border-radius:6px; background:var(--inset) }
+.bill-item > .row:first-child { margin-bottom:8px }
+.bill-item details { border-top:0; margin-top:0; padding:0 }
+.bill-item summary, .bill-totals summary { font-size:1rem; padding-block:8px }
+.bill-sub { margin:12px 0 }
+.bill-file { margin:4px 0 12px }
+#bill-palette:not(:empty) { margin-bottom:14px }
+#bill-palette button { border-radius:50% }
+#bill-preview { position:sticky; top:10px; max-height:calc(100svh - 18px); overflow:auto; padding:0 5px 7px; scrollbar-width:thin }
+#bill-preview h2 { margin-top:0 }
+#bill-state { color:var(--action) }
+#bill-zoom { padding:10px; width:min(95vw,54rem); max-height:96svh; background:var(--paper); border:1px solid var(--line); border-radius:8px }
+#bill-zoom::backdrop { background:#18171399 }
+#bill-zoom .bill-zoom-stage { margin:8px 0; max-height:calc(94svh - 138px); overflow:auto }
+#bill-zoom canvas { display:block; max-width:none }
+#bill-zoom [data-act=close] { margin-left:auto }
+.bill-stage { background:var(--inset); padding:14px; border-radius:7px; min-height:8rem }
+.bill-stage canvas { display:block; max-width:100%; max-height:54svh; margin:auto; box-shadow:0 2px 8px #29271f22 }
+.bill-pages { margin-top:8px }
+.bill-balance { margin:12px 0 0 }
+.bill-balance strong { color:var(--action); font-size:1.38rem }
+.bill-totals { margin-top:4px; padding-bottom:0 }
+.bill-totals .row { padding-block:4px }
+.bill-exports { padding-top:6px }
+.bill-exports button { padding-inline:10px }
+.bill-exports .primary { flex-grow:1 }
+#bill-library { margin:0 0 20px; padding:12px; border:1px solid var(--line); border-radius:6px }
+.bill-record { margin-top:10px; padding-top:8px; border-top:1px solid var(--line) }
+.bill-record span { flex:1 1 12rem }
+#bill-records:not(:empty) { margin-top:12px }
+#bill-status:not(:empty) { position:fixed; bottom:12px; left:50%; transform:translateX(-50%); z-index:5; width:min(92vw,32rem); margin:0; border:1px solid currentColor; border-radius:6px; padding:12px; background:var(--surface); box-shadow:0 2px 14px #29271f22 }
+#bill-status:not([data-kind=error]) { pointer-events:none }
+#bill-status[data-kind=error] { cursor:pointer }
+.billing :is([data-act=jump],[data-act=back]) { display:none }
+@media (max-width:54rem) {
+  .bill-grid { display:block }
+  #bill-preview { position:static; max-height:none; margin-top:18px; padding:0 }
+  .billing :is([data-act=jump],[data-act=back]) { display:block }
+  .bill-bar [data-act=library] { margin-left:0 }
+  .bill-bar button { flex:1 1 26%; padding-inline:4px }
+  [data-act=back] { margin-top:12px }
+  .bill-stage canvas { max-height:75svh }
+  .bill-exports button { flex:auto }
+  .bill-exports .primary { flex-basis:100% }
+  .bill-item .bill-fields label { flex-basis:5rem }
+}
+@media (max-width:25rem) {
+  .bill-setup [data-label=date], .bill-setup [data-label=due] { flex-basis:45% }
+  .bill-item .bill-fields label { flex-basis:4.5rem }
+  #bill-zoom button { font-size:.9rem; padding-inline:7px }
+}

@@ -152,7 +152,7 @@ export function signatureMaker(root,editImage) {
     await editImage(new File([blob],'signature.png',{type:blob.type}),signal)
   })
   choose('draw')
-  return {cancel(){
+  return {currentImage:()=>box ? output : null,cancel(){
     job?.abort()
     job=null
     field('controls').inert=false

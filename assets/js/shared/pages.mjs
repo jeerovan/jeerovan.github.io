@@ -104,6 +104,16 @@ export const pages = {
     title:'Free Signature Maker | Draw or Type Your Signature | Jeerovan',
     summary:'Draw, type or clean up a signature from a photo.',
     description:'Draw, type or import a signature from a photo. Download a transparent PNG or a white JPEG. Your signature stays on your device.'
+  },
+  invoice: {
+    heading:'Invoice & Estimate Maker',
+    guide:['How to make an invoice or estimate',
+      'Choose the document type, enter your business and customer details, then add a quantity and unit price for each item. Choose the currency before entering prices. Changing currency does not convert amounts.',
+      'Check the tax, discounts and payment details in Preview. Download a PDF to share, or choose Save file to keep an editable copy. Library saves records only in this browser. Use Back up before clearing site data.'],
+    path:'/invoice-generator/',label:'Invoice & Estimate Maker',navLabel:'Invoices',name:'Jeerovan Invoice and Estimate Maker',
+    title:'Free Invoice Generator, Estimates and Receipts | Jeerovan',
+    summary:'Create invoices, quotes and payment receipts as PDFs.',
+    description:'Make an invoice, estimate or receipt with your logo, taxes and payment details. Preview and download a PDF without uploading your data.'
   }
 }
 
@@ -143,6 +153,10 @@ export function metadata(key) {
 }
 
 export const icons = {
+  invoice: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <path d="M19 6h38l13 13v54H19zM57 6v14h13"/>
+    <path d="M28 18h16M28 25h10M28 36h32M28 43h17m6 0h9M28 50h17m6 0h9M39 61h21" fill="none" stroke-linecap="round"/>
+  </svg>`,
   signature: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <path d="M10 68h68M11 58c28-14 32-52 22-46S8 67 28 54s10-22 5-13 1 24 14 7c-4 13 9-4 12 3s10 3 16-1" fill="none" stroke-linecap="round" stroke-width="3"/>
     <path d="m49 32 4-12L69 4l10 10-16 16-14 2ZM53 20l10 10M65 8l10 10M49 32l8-8"/>
