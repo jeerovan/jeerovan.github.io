@@ -1,5 +1,15 @@
 # Local browser dependencies
 
+## Imported GIF templates
+
+Vector Lottie previews use the expressions-free canvas module from [lottie-web 5.13.0](https://www.npmjs.com/package/lottie-web/v/5.13.0) with its [MIT license](lottie-web-5.13.0/LICENSE.md). Run `npm pack lottie-web@5.13.0 --ignore-scripts` in a scratch directory and verify SHA-256 `00f306a9b5669abf9622c418b549681d1b858e0b7fa7ea6adc0772ca57c3fd4f`. Copy `build/player/esm/lottie_light_canvas.min.js` and `LICENSE.md` into `assets/vendor/lottie-web-5.13.0/`. The player loads on demand after inspecting the vector data. Run the template import tests after changes.
+
+## GIF encoding
+
+Existing animations are opened in a worker with [omggif 1.0.10](https://www.npmjs.com/package/omggif/v/1.0.10). Its MIT notice is included in the source. Use `npm pack omggif@1.0.10 --ignore-scripts` (SHA-512 `LMJTtvgc/nugXj0Vcrrs68Mn2D1r0zf630VNtqtpI1FEO7e+O9FP4gqs9AcnBaSEeoHIPm28u6qgPR0oyEpGSw==`), extract omggif.js and replace the CommonJS footer with `export {GifReader}`.
+
+The GIF Maker worker uses [gifenc 1.0.3](https://www.npmjs.com/package/gifenc/v/1.0.3) under its [MIT license](gifenc-1.0.3/LICENSE.md). Run `npm pack gifenc@1.0.3 --ignore-scripts` in a scratch directory. Verify `sha512-xdr6AdrfGBcfzncONUOlXMBuc5wJDtOueE3c5rdG0oNgtINLD+f2iFZltrBRZYzACRbKr+mSVU/x98zv2u3jmw==` and copy `dist/gifenc.esm.js` and `LICENSE.md` into `assets/vendor/gifenc-1.0.3/`. Run the GIF tests after changes.
+
 ## QR generation
 
 The generator loads a local browser bundle of [qrcode 1.5.4](https://www.npmjs.com/package/qrcode/v/1.5.4) and dijkstrajs 1.0.3 on demand. The [encoder license](qrcode-1.5.4/LICENSE) and [dijkstrajs license](qrcode-1.5.4/LICENSE-dijkstrajs.md) accompany it. To rebuild in a scratch directory, install these exact versions with esbuild 0.25.12 and run `esbuild node_modules/qrcode/lib/core/qrcode.js --bundle --format=esm --platform=browser --minify --outfile=encoder.mjs`. Copy the output into `assets/vendor/qrcode-1.5.4/` and rerun the round-trip tests.

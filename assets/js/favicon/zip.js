@@ -5,7 +5,7 @@ const table = Uint32Array.from({length:256},(_,byte) => {
   return byte
 })
 
-function crc32(data) {
+export function crc32(data) {
   let crc = 0xffffffff
   for (const byte of data) crc = (crc >>> 8) ^ table[(crc ^ byte) & 255]
   return ~crc >>> 0

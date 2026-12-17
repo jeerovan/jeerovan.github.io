@@ -4,7 +4,7 @@ export const pages = {
   home: {
     path:'/', label:'Utilities', name:'Jeerovan',
     title:'Free Image, PDF, QR and Text Tools | Jeerovan',
-    description:'Edit photos and PDFs, pick colors, make collages and favicons, scan or create QR codes and count words in your browser. Files stay on your device.'
+    description:'Edit photos and PDFs, make GIFs, collages and favicons, pick colors, scan or create QR codes and count words in your browser. Files stay on your device.'
   },
   image: {
     heading:'Image Editor',
@@ -84,6 +84,16 @@ export const pages = {
     title:'Image Color Picker and Palette Generator | Jeerovan',
     summary:'Pick colors from photos, build palettes and check contrast.',
     description:'Pick a color from an image or screenshot, copy HEX, RGB, HSL and CMYK values, check contrast and download a palette as PNG, SVG, CSS or JSON.'
+  },
+  gif: {
+    heading:'GIF Maker',
+    guide:['How to make a GIF with timed layers',
+      'Start with a template, open a GIF or choose photos or video. Add a message, image or shape and drag it into place. For a single photo, set an animation length in seconds.',
+      'Drag the ends of a timeline bar or enter the first and last frames. Frame numbers follow the final playback order. Preview the motion, then choose Create GIF. Save a project to edit it again later.'],
+    path:'/gif-maker/', label:'GIF Maker', navLabel:'GIFs', name:'Jeerovan GIF Maker',
+    title:'GIF Maker from Images or Video | Jeerovan',
+    summary:'Animate photos or turn a video clip into a GIF.',
+    description:'Make or edit GIFs from photos, video or animated templates. Add timed text, images and effects, then preview and download your GIF in the browser.'
   }
 }
 
@@ -123,6 +133,13 @@ export function metadata(key) {
 }
 
 export const icons = {
+  gif: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <rect x="9" y="9" width="58" height="47" rx="5"/>
+    <rect x="16" y="16" width="58" height="47" rx="5" fill="var(--surface)"/>
+    <rect x="23" y="23" width="58" height="47" rx="5"/>
+    <path d="M23 31h58M23 62h58M34 23v8m12-8v8m12-8v8m12-8v8M34 62v8m12-8v8m12-8v8m12-8v8"/>
+    <path d="M46 38l15 9-15 9z" fill="var(--action)"/>
+  </svg>`,
   colors: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <g transform="rotate(60 24 62)"><rect x="12" y="6" width="24" height="68" rx="5" fill="var(--surface)"/>
     <path stroke="none" fill="#de8c56" d="M15 10h18v17H15z"/><path stroke="none" fill="#edbc67" d="M15 29h18v17H15z"/></g>

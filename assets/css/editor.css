@@ -7,6 +7,82 @@
 .preview canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 44svh; object-fit: contain }
 .composition canvas { touch-action: none }
 .preview .movable { touch-action: none; cursor: move }
+.gif-work { margin-top: 18px }
+.gif-name { flex: 1 1 10rem }
+.gif-monitor .preview { position: relative; overflow: hidden }
+.gif-monitor canvas { max-height: 35svh }
+.gif-work:has(#gif-text[open]) .gif-monitor canvas { cursor: move; touch-action: none }
+.gif-player { display: grid; align-items: center; gap: 12px; grid-template-columns: 5rem 1fr auto }
+.gif-player output { min-width: 4.5rem; text-align: right }
+.gif-strip { display: flex; gap: 8px; padding: 5px; overflow-x: auto }
+.gif-strip button { flex: 0 0 78px; padding: 4px; font-size: .875rem }
+.gif-strip canvas { display: block; width: 100%; height: 54px; object-fit: contain; background: var(--inset) }
+.gif-strip button[aria-current] { border-color: var(--action); box-shadow: 0 0 0 2px var(--action); background: var(--selected) }
+.gif-order, .gif-timing { margin: 8px 0; align-items: end }
+.gif-timing label { flex: 1 1 9rem }
+.gif-settings { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 16px }
+.gif-maker input[type=color] { padding: 4px }
+.gif-maker .fields { align-items: end }
+.gif-add { margin-block: 12px }
+.gif-add > .row { margin-left: auto }
+.gif-timeline .row, .gif-edit { display: grid; grid-template-columns: repeat(3,1fr) }
+.gif-timeline .row { grid-template-columns: repeat(2,1fr) }
+@media (min-width: 38rem) {
+  .gif-edit { grid-template-columns: repeat(6,1fr) }
+  .gif-timeline .row { grid-template-columns: repeat(4,1fr) }
+}
+.gif-timeline .row button, .gif-edit button { font-size: .9375rem }
+.gif-add button, .gif-edit button, .gif-timeline button { padding-inline: 9px }
+.gif-presets { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap: 8px }
+.gif-presets button { padding: 5px; font-size: .9375rem }
+.gif-presets canvas { display: block; width: 100%; border-radius: 4px; margin-bottom: 5px; background: #193933 }
+.gif-tracks { display: flex; flex-direction: column-reverse; gap: 4px; margin-block: 8px }
+.gif-track { display: grid; grid-template-columns: min(34%,10rem) 1fr; align-items: center; gap: 12px }
+.track-name { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; font-size: .9rem }
+.track-name[aria-pressed=true]::before { content: none }
+.track-rail { height: 40px; position: relative; background: var(--inset); border-radius: 4px; touch-action: none }
+.track-bar { position: absolute; inset-block: 4px; border-radius: 4px; background: #62897e; cursor: grab }
+.current .track-bar { background: var(--action) }
+.muted .track-bar { opacity: .45 }
+.track-bar span { position: absolute; inset-block: -4px; width: 20px; cursor: ew-resize; right: 100%; transform: translateX(45%) }
+.track-bar span:last-child { left: 100%; transform: translateX(-45%) }
+.track-bar span::before { content: ''; display: block; height: 26px; margin: 7px 6px; background: var(--surface); border: 1px solid var(--action); border-radius: 4px }
+.track-rail::after { content: ''; position: absolute; inset-block: 0; left: var(--playhead); width: 2px; background: #ef984a; pointer-events: none }
+.gif-edit { border-block: 1px solid var(--line); padding-block: 10px; margin-bottom: 12px }
+.gif-layer-state:empty { display: none }
+.gif-maker [inert] { opacity: .7 }
+.gif-motion select[data-jump] { width: auto }
+.gif-motion label, .gif-timeline label { font-size: .9375rem }
+.gif-timeline .fields { grid-template-columns: 1fr 1fr }
+.gif-monitor .preview canvas.drawing { cursor: crosshair; touch-action: none }
+.gif-maker:has(#gif-transparent:checked) .preview { background: repeating-conic-gradient(#ede7d8 0 25%,white 0 50%) 50% / 18px 18px }
+.gif-maker .graphic input { padding: 6px }
+.gif-project-note, #gif-draw-note, .gif-range { font-size: .9rem }
+.gif-photos > label { margin: 10px 0 }
+.gif-photos > label select { max-width: 20rem; display: block }
+.gif-maker .empty .row { margin-block: 10px }
+.gif-share { margin: 12px 0 }
+#gif-template-preview { width: min(94vw,32rem); max-height: 90svh; overflow: auto; padding: 18px; border: 1px solid var(--line); color: var(--ink); background: var(--paper); border-radius: 8px }
+#gif-template-preview::backdrop { background: #191e1cb0 }
+#gif-template-preview canvas { display: block; margin: 12px auto; max-width: 100%; max-height: 36svh; background: repeating-conic-gradient(#cecabe 0 25%,white 0 50%) 50% / 18px 18px }
+.import-fields { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px }
+.import-fields p, .import-fields label:has(input[type=text]) { grid-column: 1/-1 }
+#gif-template-preview .row { margin-top: 14px }
+#gif-time { font-variant-numeric: tabular-nums }
+.gif-settings > .fields { grid-template-columns: 1.4fr .85fr 1fr }
+.gif-maker select { padding-inline: 6px }
+@media (max-width: 23rem) {
+  .gif-settings > .fields { grid-template-columns: 1fr 1fr }
+  .gif-settings > .fields label:first-child { grid-column: 1 / -1 }
+}
+#gif-progress progress { flex: 1 }
+#gif-result img { max-width: 100%; max-height: 42svh }
+#gif-create { width: 100% }
+@media (min-height: 36rem) {
+  .gif-work:has(#gif-text[open]) .gif-monitor { position: sticky; top: 0; z-index: 1; background: var(--paper) }
+  .gif-work:has(#gif-text[open]) .gif-monitor canvas { max-height: 26svh }
+  #gif-text :is(input,button,select,textarea) { scroll-margin-top: 41svh }
+}
 .preview.actual { display: block; max-height: 60svh; overflow: auto }
 .preview.actual canvas { max-width: none; max-height: none; margin: auto }
 #image-view { position: relative; overflow: hidden }
@@ -115,9 +191,9 @@ nav .back { margin-right: auto; width: 44px; height: 44px; border: 1px solid var
   background: var(--surface); font-size: 1.5rem; line-height: 1; text-decoration: none }
 nav .back:is(:hover, :active) { background: var(--selected); border-color: var(--action) }
 @media (max-width: 43rem) {
-  nav { display: grid; grid-template-columns: 44px repeat(4,1fr); gap: 0 4px }
+  nav { display: grid; grid-template-columns: 44px repeat(3,1fr); gap: 0 4px }
   nav a { text-align: center }
-  nav .back { grid-row: span 2 }
+  nav .back { grid-row: span 3 }
 }
 @media (max-width: 23rem) { nav a { font-size: .875rem } }
 nav [aria-current] { color: var(--ink); font-weight: bold; text-decoration-thickness: 2px }
