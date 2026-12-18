@@ -164,6 +164,16 @@ export const pages = {
     title:'Free Video Maker & Editor | Make Reels & Trim MP4 | Jeerovan',
     summary:'Make reels from photos and clips, trim video or add music.',
     description:'Turn photos and clips into reels with music and automatic captions. Trim, merge or compress video to a file size limit without uploads or watermarks.'
+  },
+  compare: {
+    heading:'Text Compare & Diff Checker',
+    guide:['How to compare and merge two versions',
+      'Paste a version on each side or open two files together. Compare two PDFs or a PDF with a text file. Only selectable text is extracted, and columns or line breaks may appear in a different order. Use the filters to ignore whitespace, blank lines, line endings or case.',
+      'Select a highlight or use the arrows to move between changes. Accept uses the revision and Reject keeps the original. Copy to original or revised edits that source directly. Download the merged text, a full comparison or just the changed lines.'],
+    path:'/text-compare/',label:'Text Compare',name:'Jeerovan Text Compare and Diff Checker',
+    title:'Text Compare & Diff Checker | Compare and Merge Text | Jeerovan',
+    summary:'Compare text or PDFs and merge the changes you choose.',
+    description:'Compare pasted text, text files or PDFs with selectable text. Review differences by word, character or line and merge edits on your device.'
   }
 }
 
@@ -213,6 +223,12 @@ export function metadata(key) {
 }
 
 export const icons = {
+  compare: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <rect x="4" y="10" width="35" height="60" rx="4"/>
+    <rect x="49" y="10" width="35" height="60" rx="4"/>
+    <path d="M12 21h19m-19 7h13m-13 25h19m-19 7h11M57 21h19m-19 7h13m-13 25h19m-19 7h11"/>
+    <path d="M14 40h15m30 0h15m-7.5-7.5v15" stroke-width="4"/>
+  </svg>`,
   video: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <rect x="6" y="12" width="76" height="56" rx="5"/>
     <path d="M7 22h74M7 58h74M18 12v10m13-10v10m13-10v10m13-10v10m13-10v10M18 58v10m13-10v10m13-10v10m13-10v10m13-10v10"/>

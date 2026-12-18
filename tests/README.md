@@ -1,5 +1,7 @@
 # Browser utility checks
 
+Run `node tests/compare-model.mjs` for randomized diff and merge checks, Unicode, mixed line endings, filters, decoding and reports. Run `node tests/compare.cjs <output-directory>` with Playwright Core, pdf-lib and Microsoft Edge for live comparisons, file picker and drop, both source transfer directions, undo and redo, selective merges, text downloads, responsive layouts, worker results, privacy and navigation. Synthetic PDFs cover PDF pairs, mixed text files and PDFs, skipped pages, cancellation, failed imports and a PDF larger than the extracted text limit. Use an output directory outside the website. Test files are generated in memory.
+
 Run `node tests/video-model.mjs` for clip timing, beat estimates, silence cuts, subtitle boundaries and reusable styles. With Playwright Core and Microsoft Edge installed, run `node tests/video-export.cjs <output-directory>` for a 15-second H.264/AAC sync check and `node tests/video.cjs <output-directory>` for the complete editing flow. Use a temporary output directory outside the website. The tests serve the site on loopback and check actual media downloads, cancellation, navigation, bad input recovery and layouts from 320 to 1280 pixels. The editor suite uses the local 12-second `to-buggers.mp4` when present or its generated example otherwise.
 
 The benchmark's heap reading covers JavaScript only. Check graphics memory, speed and device heat separately on real phones. Use trusted HTTPS for remote device testing. Plain HTTP over the LAN should show the compatibility notice.

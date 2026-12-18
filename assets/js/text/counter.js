@@ -1,7 +1,7 @@
 import {pages} from '../shared/pages.mjs'
 import {message,download} from '../shared/controls.js'
 import {Draft} from '../shared/rules.js'
-import {openPdf} from '../pdf/reader.js'
+import {pdfText} from '../pdf/reader.js'
 
 const fmt = n => n.toLocaleString('en-US')
 function duration(words,rate) {
@@ -16,25 +16,6 @@ const changes = {
   'Sentence case': text => text.toLocaleLowerCase().replace(/(^|[.!?。！？\n])([^\p{L}\p{N}]*)(\p{L})/gu,match=>match.toLocaleUpperCase()),
   'Remove duplicate lines': text => [...new Set(text.split('\n'))].join('\n'),
   'Clean up spaces': text => text.split('\n').map(line=>line.trim().replace(/\s+/g,' ')).join('\n').trim()
-}
-
-async function pdfText(file,signal) {
-  const doc = await openPdf(file,signal,{textOnly:true})
-  const pages = []
-  let blank = 0
-  try {
-    for (let i=1;i<=doc.numPages;i++) {
-      signal.throwIfAborted()
-      const page = await doc.getPage(i)
-      const {items} = await page.getTextContent()
-      const text = items.map(item=>item.str+(item.hasEOL ? '\n' : '')).join('').trim()
-      page.cleanup()
-      if (text) pages.push(text)
-      else blank++
-    }
-  } finally { await doc.loadingTask.destroy() }
-  if (!pages.length) throw new Error('No selectable text found. Scanned pages need text recognition first.')
-  return {text:pages.join('\n\n'),blank}
 }
 
 export function wordCounter(root) {

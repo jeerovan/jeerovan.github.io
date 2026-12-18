@@ -39,6 +39,29 @@ export async function openPdf(file, signal, {textOnly=false}={}) {
   }
 }
 
+export async function pdfText(file,signal,onPage) {
+  const doc = await openPdf(file,signal,{textOnly:true})
+  const pages = []
+  let blank = 0
+  try {
+    for (let i=1;i<=doc.numPages;i++) {
+      signal.throwIfAborted()
+      const page = await doc.getPage(i)
+      try {
+        signal.throwIfAborted()
+        const {items} = await page.getTextContent()
+        signal.throwIfAborted()
+        const text = items.map(item=>(item.str || '')+(item.hasEOL ? '\n' : '')).join('').trim()
+        onPage?.(i,doc.numPages,text)
+        if (text) pages.push(text)
+        else blank++
+      } finally { page.cleanup() }
+    }
+  } finally { await doc.loadingTask.destroy() }
+  if (!pages.length) throw new Error('No selectable text found. Scanned pages need text recognition first.')
+  return {text:pages.join('\n\n'),blank,total:pages.length+blank}
+}
+
 export async function renderPage(doc, page, signal, maxEdge = 1200, forEncoding = false, maxScale = maxEdge>=4000 ? 4 : 2) {
   const pdfPage = await doc.getPage(page.local || page.number)
   signal.throwIfAborted()

@@ -50,6 +50,7 @@ ${JSON.stringify(data,null,2)}
   <link rel="stylesheet" href="/assets/css/audio.css">
   <link rel="stylesheet" href="/assets/css/resume.css">
   <link rel="stylesheet" href="/assets/css/video.css">
+  <link rel="stylesheet" href="/assets/css/compare.css">
   <script type="module" src="/assets/js/shared/app.js"></script>
 </head>
 <body>
