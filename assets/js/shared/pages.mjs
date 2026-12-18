@@ -9,22 +9,22 @@ export const pages = {
   image: {
     heading:'Image Editor',
     guide:['How to resize a photo for an application',
-      'Set the required width and height in pixels. If the original photo has a different shape, move the crop to keep the important part in view.',
+      'For a document photographed at an angle, choose Perspective correction and align all four corners. Then set the required width and height in pixels and adjust the crop.',
       'For a maximum file size, open File size limit and enter the limit shown on the form. Choose Fit and verify, then check the dimensions and size before downloading.'],
     path:'/image/', label:'Image', name:'Jeerovan Image Editor',
     title:'Resize, Crop and Compress Images Online | Jeerovan',
     summary:'Crop, resize or compress photos.',
-    description:'Resize, crop or compress photos and add text with custom fonts, gradients and shadows. Edit HEIC, JPEG, PNG and WebP images in your browser.'
+    description:'Resize, crop, compress or correct perspective in photos. Add styled text and edit HEIC, JPEG, PNG and WebP images in your browser.'
   },
   pdf: {
     heading:'PDF Tools',
     guide:['How to split, merge and export PDFs',
       'To merge files, open them together and check the page order. To start a separate PDF, select the first page of the new document and choose Split before page.',
-      'Review the groups, then choose Verify PDFs under Prepare files. Each verified group has its own Download PDF button.'],
+      'Use Perspective correction to straighten a scan. Only the corrected page becomes an image. Review the groups and choose Verify PDFs under Prepare files, then Download PDF for each group.'],
     path:'/pdf/', label:'PDF', name:'Jeerovan PDF Tools',
     title:'Split and Merge PDFs or Convert Photos to PDF | Jeerovan',
     summary:'Split or merge PDFs and turn photos into a PDF.',
-    description:'Split a PDF into separate files, merge documents or turn photos into a PDF. Rotate pages, remove unwanted pages and review the result before saving.'
+    description:'Split or merge PDFs and turn photos into a PDF. Rotate pages, correct perspective on scans, remove pages and review the result before saving.'
   },
   collage: {
     guide:['How to make a photo collage',

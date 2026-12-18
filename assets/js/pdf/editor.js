@@ -1,6 +1,7 @@
 import {pages} from '../shared/pages.mjs'
 import {bytes,exactBytes,download,message} from '../shared/controls.js'
 import {encode,imageAccept} from '../image/codec.js'
+import {perspectiveDialog} from '../image/perspective-dialog.js'
 import {groupPages} from './groups.js'
 import {intake,bitmap,analyze,similar,dispose,ranges} from './media.js'
 import {outputPanel} from './outputs.js'
@@ -50,6 +51,7 @@ export function pdfEditor(root,icon,send) {
         <div class="row">
           <button id="turn-left" aria-label="Rotate left 90 degrees">↶ 90°</button>
           <button id="turn" aria-label="Rotate right 90 degrees">↷ 90°</button>
+          <button id="page-perspective">Perspective correction</button>
           <button id="split">Split before page</button>
           <button id="exclude">Exclude</button>
           <button id="undo">Undo</button>
@@ -83,7 +85,7 @@ export function pdfEditor(root,icon,send) {
   const $=selector=>root.querySelector(selector)
   const status=$('[role=status]')
   const alert=$('[role=alert]')
-  let state,index=0,task,review,revision=0
+  let state,index=0,task,review,closePerspective,revision=0
   let fallback
   $('#open-original').hidden=!navigator.pdfViewerEnabled
   $('#open-original').onclick=()=>{
@@ -191,7 +193,8 @@ export function pdfEditor(root,icon,send) {
     const name=state.sources.size>1 ? source(item).file.name+' · ' : ''
     const rotation=data?.rotation || 0
     $('#page-state').textContent=name+(state.photos ? 'Photo '+item.original : 'Source page '+item.local)+
-      ' · '+(data?.label || 'Checking…')+' · '+rotation+'° → '+(rotation+item.turns*90)%360+'°'
+      ' · '+(item.correction?'Perspective corrected · image only':data?.label || 'Checking…')+
+      ' · '+rotation+'° → '+(rotation+item.turns*90)%360+'°'
     const reason=warning(item)
     $('#problem').hidden=!reason
     $('#problem p').textContent=reason
@@ -202,8 +205,9 @@ export function pdfEditor(root,icon,send) {
   }
 
   async function thumbnails() {
-    if (!state || !$('#pages-pane').open) return
     const token=++revision
+    state?.observer?.disconnect()
+    if (!state || !$('#pages-pane').open) return
     const panel=$('#thumbnails')
     panel.replaceChildren()
     const {signal}=review
@@ -230,7 +234,6 @@ export function pdfEditor(root,icon,send) {
         }
       }
     },{root:panel})
-    state.observer?.disconnect()
     state.observer=observer
     for (const [i,item] of state.pages.entries()) {
       const button=document.createElement('button')
@@ -304,7 +307,7 @@ export function pdfEditor(root,icon,send) {
           data.match=match?.original
         }
         analysis.set(item.id,data)
-        cache(item.id,canvas)
+        if(!session.pages.find(p=>p.id===item.id)?.correction) cache(item.id,canvas)
         if (data.heading || data.ref) previous=data
       } catch(e) {
         if (signal.aborted) return
@@ -387,6 +390,10 @@ export function pdfEditor(root,icon,send) {
         history.push({index,pages:state.pages})
         if (history.length>50) history.shift()
       } else if (kind==='undo') history.pop()
+      if(kind) {
+        const previous=new Map(state.pages.map(p=>[p.id,p.correction]))
+        for(const p of pages) if(previous.get(p.id)!==p.correction) thumbs.delete(p.id)
+      }
       state.pages=pages
       index=target
       refresh(!!kind)
@@ -410,6 +417,17 @@ export function pdfEditor(root,icon,send) {
   $('#next').onclick=()=>go(index+1)
   $('#turn').onclick=()=>edit({turns:(current().turns+1)%4})
   $('#turn-left').onclick=()=>edit({turns:(current().turns+3)%4})
+  $('#page-perspective').onclick=()=>job('Opening original page…',async signal=>{
+    const item=current()
+    const canvas=await bitmap(source(item),{...item,correction:null},signal,1400)
+    signal.throwIfAborted()
+    closePerspective=perspectiveDialog({
+      canvas,turns:item.turns,correction:item.correction,
+      note:state.photos?'Only this photo will change. Use Undo to restore the previous view.':
+        'Only this page becomes an image in the exported PDF. It will lose selectable text and clickable links. Your original file stays unchanged.',
+      apply:correction=>edit({correction})
+    })
+  })
   $('#split').onclick=()=>edit({split:!current().split})
   $('#exclude').onclick=()=>{
     if (current().excluded || confirm('Exclude page '+(index+1)+' from the plan?')) edit({excluded:!current().excluded})
@@ -473,6 +491,7 @@ export function pdfEditor(root,icon,send) {
   $('#send').onclick=()=>exportPage(true)
   $('#save-page').onclick=()=>exportPage(false)
   function cancel() {
+    closePerspective?.()
     if (task) {
       stop()
       message(status,'Canceled. You can retry.')

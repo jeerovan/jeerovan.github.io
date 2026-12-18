@@ -26,6 +26,7 @@ const digest = async data => Array.from(new Uint8Array(await crypto.subtle.diges
 // Remove source page references before copying to avoid importing omitted pages.
 async function copyGroup(items,sources,signal) {
   const dst = await PDFDocument.create()
+  const frames = []
   const links = []
   const copied = []
   const dimensions = []
@@ -36,7 +37,7 @@ async function copyGroup(items,sources,signal) {
     const indices = []
     const slots = []
     for (const [slot,item] of items.entries()) {
-      if (item.source!==id) continue
+      if (item.source!==id || item.correction) continue
       const page = pages[item.local-1]
       if (['AA','AF','PresSteps','B','PieceInfo'].some(k=>page.node.has(key(k)))) reject('Unsupported page actions or attachments.')
       const list = page.node.Annots()
@@ -51,6 +52,7 @@ async function copyGroup(items,sources,signal) {
           const n = pages.findIndex(p=>p.ref===dest.get(0))+1
           const target = items.findIndex(p=>p.source===id && p.local===n)
           if (target<0) reject('Page '+item.number+' links outside this group. Keep its target (source page '+n+') in the same file.')
+          if (items[target].correction && String(dest.get(1))!=='/Fit') reject('A link points to a position on the corrected page. Undo the correction or export the page as an image.')
           const params = dest.asArray().slice(2).map(v=>{
             if (String(v)==='null') return null
             if (!Number.isFinite(v.asNumber?.())) reject('Unsupported link coordinates.')
@@ -68,17 +70,25 @@ async function copyGroup(items,sources,signal) {
     const copies = await dst.copyPages(src,indices)
     copies.forEach((page,i)=>{copied[slots[i]]=page})
   }
-  copied.forEach((p,i)=>{
-    p.setRotation(degrees((p.getRotation().angle+items[i].turns*90+360)%360))
-    dst.addPage(p)
-  })
+  for(const [i,item] of items.entries()) {
+    signal.throwIfAborted()
+    if(item.correction) {
+      frames[i]=await addRasterPage(dst,item,sources.get(item.source),96,1,signal)
+      copied[i]=dst.getPage(i)
+      dimensions[i]=boxes(copied[i])
+    } else {
+      const p=copied[i]
+      p.setRotation(degrees((p.getRotation().angle+item.turns*90+360)%360))
+      dst.addPage(p)
+    }
+  }
   for (const {slot,i,target,kind,params} of links) {
     copied[slot].node.Annots().lookup(i).set(key('Dest'),dst.context.obj([copied[target].ref,kind,...params]))
   }
   const data = await dst.save()
   const reopened = await PDFDocument.load(data,{updateMetadata:false})
   if (!same(dimensions,reopened.getPages().map(boxes))) reject('A page box changed. No download created.')
-  return asPdf(data)
+  return {blob:asPdf(data),frames:frames.length?frames:null}
 }
 
 async function fingerprint(doc,item,items,output,signal) {
@@ -111,7 +121,7 @@ async function verify(blob,items,sources,signal,frames) {
     for (const [i,item] of items.entries()) {
       signal.throwIfAborted()
       const target={local:i+1,number:i+1,turns:0}
-      if (frames) {
+      if (frames?.[i]) {
         const page=await out.getPage(i+1)
         const {width,height,gray,hash} = frames[i]
         const objects=embedded.getPage(i).node.Resources().lookup(key('XObject'))
@@ -161,26 +171,29 @@ export async function proveScan(sources,signal) {
   }
 }
 
-async function photoCandidate(items,sources,quality,ratio,signal) {
-  const doc = await PDFDocument.create()
-  const frames = []
-  for (const item of items) {
-    signal.throwIfAborted()
-    const src=sources.get(item.source)
-    let width,height,canvas
-    if (src.photos) {
-      const [w,h]=item.turns%2 ? [src.height,src.width] : [src.width,src.height]
-      const scale = Math.min(1,842/Math.max(w,h))
-      width=w*scale
-      height=h*scale
-      canvas=await bitmap(src,item,signal,Math.max(1,Math.round(Math.max(w,h)*ratio)))
-    } else {
-      const page = await src.doc.getPage(item.local)
-      const frame=page.getViewport({scale:1,rotation:(page.rotate+item.turns*90)%360})
-      width=frame.width
-      height=frame.height
-      canvas=await bitmap(src,item,signal,Math.round(3200*ratio))
+async function addRasterPage(doc,item,src,quality,ratio,signal) {
+  let width,height,edge
+  if(src.photos) {
+    const [w,h]=item.turns%2 ? [src.height,src.width] : [src.width,src.height]
+    const scale=Math.min(1,842/Math.max(w,h))
+    width=w*scale
+    height=h*scale
+    edge=Math.max(1,Math.round(Math.max(w,h)*ratio))
+  } else {
+    const page=await src.doc.getPage(item.local)
+    const frame=page.getViewport({scale:1,rotation:(page.rotate+item.turns*90)%360})
+    width=frame.width
+    height=frame.height
+    edge=Math.round(3200*ratio)
+  }
+  const canvas=await bitmap(src,item,signal,edge)
+  try {
+    if(item.correction) {
+      const factor=Math.max(width,height)/Math.max(canvas.width,canvas.height)
+      width=canvas.width*factor
+      height=canvas.height*factor
     }
+    signal.throwIfAborted()
     const jpeg=await encode(canvas,'image/jpeg',quality/100)
     const image=await decode(jpeg)
     const ctx = canvas.getContext('2d')
@@ -188,10 +201,18 @@ async function photoCandidate(items,sources,quality,ratio,signal) {
     ctx.drawImage(image,0,0)
     image.close?.()
     const data=await jpeg.arrayBuffer()
-    frames.push({width,height,edge:Math.max(canvas.width,canvas.height),gray:signature(canvas).gray,hash:await digest(data)})
-    canvas.width=0
     const embedded=await doc.embedJpg(data)
     doc.addPage([width,height]).drawImage(embedded,{width,height})
+    return {width,height,edge:Math.max(canvas.width,canvas.height),gray:signature(canvas).gray,hash:await digest(data)}
+  } finally {canvas.width=0}
+}
+
+async function photoCandidate(items,sources,quality,ratio,signal) {
+  const doc = await PDFDocument.create()
+  const frames = []
+  for (const item of items) {
+    signal.throwIfAborted()
+    frames.push(await addRasterPage(doc,item,sources.get(item.source),quality,ratio,signal))
   }
   return {blob:asPdf(await doc.save()),frames}
 }
@@ -200,16 +221,17 @@ export async function generate(items,sources,options,signal,progress) {
   const {limit,scan,reduce}=options
   const first=sources.get(items[0].source)
   if (!scan && !first.photos) {
-    const whole = items.length===first.doc.numPages && items.every((p,i)=>p.source===first.id && p.local===i+1 && !p.turns)
-    const blob = whole ? first.file : await copyGroup(items,sources,signal)
+    const whole = items.length===first.doc.numPages && items.every((p,i)=>p.source===first.id && p.local===i+1 && !p.turns && !p.correction)
+    const {blob,frames} = whole ? {blob:first.file} : await copyGroup(items,sources,signal)
     if (blob.size>limit) reject(bytes(blob.size)+' exceeds the limit. Increase it or split only if separate uploads are allowed.')
-    if (!whole) await verify(blob,items,sources,signal)
-    return {blob,description:whole ? 'Unchanged original' : 'Text, links and appearance checked'}
+    if (!whole) await verify(blob,items,sources,signal,frames)
+    return {blob,description:whole ? 'Unchanged original' : frames ? 'Corrected pages saved as images · remaining pages checked' : 'Text, links and appearance checked'}
   }
   if (scan) await proveScan(sources,signal)
   let smallest=Infinity
   for (const ratio of reduce ? [1,.8,.6,.5,.4,.25] : [1]) {
     if (first.photos && items.some(p=>{
+      if(p.correction) return false
       const {width,height}=sources.get(p.source)
       return width*height*ratio*ratio>16777216 || Math.max(width,height)*ratio>16384
     })) continue

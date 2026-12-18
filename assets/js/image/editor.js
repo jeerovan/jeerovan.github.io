@@ -1,5 +1,7 @@
 import {pages} from '../shared/pages.mjs'
 import {textTools} from './text-tools.js'
+import {perspectiveDialog} from './perspective-dialog.js'
+import {rectify} from './perspective.js'
 import {Draft, byteLimit} from '../shared/rules.js'
 import {picker, message, bytes, exactBytes, download} from '../shared/controls.js'
 import {decode, detect, hasAlpha, initialSize, geometry, draw, fitImage, verifyImage, imageAccept} from './codec.js'
@@ -24,6 +26,7 @@ export function imageEditor(root, icon, sendPhotos) {
         <button id="result" aria-pressed="true">Result</button>
         <button id="rotate-left" aria-label="Rotate left 90 degrees">↶ 90°</button>
         <button id="rotate" aria-label="Rotate right 90 degrees">↷ 90°</button>
+        <button id="image-perspective">Perspective correction</button>
         <button id="pixels" aria-pressed="false">100%</button>
         <button id="image-add-text">Add text</button>
       </div>
@@ -102,12 +105,15 @@ export function imageEditor(root, icon, sendPhotos) {
   const status = $('[role=status]')
   const draft = new Draft()
   let source, encoded, turns, original, settings
+  let corrected,correction,previousFrame,closePerspective
+  const working=()=>corrected || source.image
   const canvas = $('canvas')
   const text = textTools($('#image-text'),canvas,$('#image-add-text'),update)
   let pixels = false
 
   function idle() {
     $('#cancel').hidden = true
+    $('#image-perspective').disabled=false
     $('#fit').disabled = false
   }
 
@@ -136,7 +142,7 @@ export function imageEditor(root, icon, sendPhotos) {
     if (image) {
       draw(canvas,image,{...imageSize(image),turns:0,scale:1},null,!pixels)
     } else if (settings) {
-      draw(canvas,source.image,settings.frame,settings.fill,!pixels)
+      draw(canvas,working(),settings.frame,settings.fill,!pixels)
       boxes = settings.paint?.(canvas) || []
     } else canvas.width = 0
     text.preview(boxes,!original && !pixels && !!settings)
@@ -166,7 +172,7 @@ export function imageEditor(root, icon, sendPhotos) {
       const size = Number(f.edge.value)
       if (edge && (!Number.isSafeInteger(size) || size < 1)) throw new Error('Enter a positive whole number for the long edge.')
       if (!f.offsetX.validity.valid || !f.offsetY.validity.valid) throw new Error('Use positions between −100 and 100.')
-      const frame = geometry(source.image, {
+      const frame = geometry(working(), {
         zoom:Number(f.zoom.value)/100, x:Number(f.offsetX.value), y:Number(f.offsetY.value),
         width:Number(f.width.value), height:Number(f.height.value), turns,
         pad:f.frame.value === 'pad', edge:edge ? size : null
@@ -185,7 +191,7 @@ export function imageEditor(root, icon, sendPhotos) {
         ? [f.rule.selectedOptions[0].text, f.limit.value, f.unit.value].join(' ')
         : 'No file limit'
       $('#maximum').textContent = Number.isFinite(limit) ? maximum + ' · ' + exactBytes(limit) + ' maximum' : maximum
-      $('#frame').textContent = width + ' × ' + height + ' px · ' + f.format.selectedOptions[0].text + ' · ' + maximum
+      $('#frame').textContent = (correction?'Perspective corrected · ':'') + width + ' × ' + height + ' px · ' + f.format.selectedOptions[0].text + ' · ' + maximum
       settings = {type, frame, limit, fill:needsFill ? f.fill.value : null,paint:text.prepare(frame)}
       const floor = Number(f.quality.value)
       if (type !== 'image/png' && (!Number.isInteger(floor) || floor < 1 || floor > 100)) {
@@ -200,7 +206,52 @@ export function imageEditor(root, icon, sendPhotos) {
     preview(false)
   }
 
+  function clearCorrection() {
+    if(corrected) corrected.width=0
+    corrected=correction=previousFrame=null
+  }
+  $('#image-perspective').onclick=()=>{
+    const view=document.createElement('canvas')
+    draw(view,source.image,geometry(source.image,{edge:1400,turns}))
+    closePerspective=perspectiveDialog({
+      canvas:view,turns,correction,
+      note:'Correction uses the original photo before cropping. Applying it resets the crop and dimensions. Text stays editable.',
+      async apply(value,signal,progress) {
+        if(value) {
+          const raw=Object.assign(document.createElement('canvas'),initialSize(source.image))
+          let result
+          try {
+            raw.getContext('2d').drawImage(source.image,0,0,raw.width,raw.height)
+            result=await rectify(raw,value,signal,{progress,releaseSource:true})
+            signal.throwIfAborted()
+          } finally {raw.width=0}
+          if(!corrected) previousFrame={turns,fields:[f.width,f.height,f.mode,f.edge,f.aspect,f.frame,f.zoom,f.offsetX,f.offsetY].map(el=>[el,el.value]),lock:f.lock.checked}
+          else corrected.width=0
+          corrected=result
+          correction=value
+          f.width.value=turns%2?result.height:result.width
+          f.height.value=turns%2?result.width:result.height
+          f.edge.value=Math.max(result.width,result.height)
+          f.aspect.value=''
+          f.mode.value='exact'
+          f.lock.checked=true
+          f.frame.value='crop'
+          f.zoom.value=100
+          f.offsetX.value=f.offsetY.value=0
+        } else {
+          for(const [field,v] of previousFrame.fields) field.value=v
+          f.lock.checked=previousFrame.lock
+          if((previousFrame.turns-turns)%2 && f.lock.checked && !f.aspect.value)
+            [f.width.value,f.height.value]=[f.height.value,f.width.value]
+          clearCorrection()
+        }
+        update()
+      }
+    })
+  }
+
   function reset() {
+    clearCorrection()
     text.reset()
     turns = 0
     pixels = false
@@ -217,7 +268,7 @@ export function imageEditor(root, icon, sendPhotos) {
 
   form.onsubmit = event => event.preventDefault()
   form.oninput = event => {
-    const {width,height} = source.image
+    const {width,height} = working()
     if (event.target===f.aspect && f.aspect.value) {
       const [a,b] = f.aspect.value.split(':').map(Number)
       const k = Math.floor(Math.min((turns%2 ? height : width)/a,(turns%2 ? width : height)/b,Math.sqrt(16777216/(a*b))))
@@ -290,6 +341,7 @@ export function imageEditor(root, icon, sendPhotos) {
     if (!confirm('Discard this image and its edits?')) return
     invalidate()
     text.reset()
+    clearCorrection()
     source.image.close?.()
     source = null
     canvas.width = 0
@@ -304,6 +356,7 @@ export function imageEditor(root, icon, sendPhotos) {
     invalidate()
     const signal = draft.start()
     $('#cancel').hidden = false
+    $('#image-perspective').disabled=true
     $('#fit').disabled = true
     message(status,'Reading image…')
     let image
@@ -336,17 +389,18 @@ export function imageEditor(root, icon, sendPhotos) {
 
   $('#fit').onclick = async () => {
     const signal = draft.start()
+    $('#image-perspective').disabled=true
     const {type, frame, limit, fill} = settings
     let {width,height} = frame
     $('#cancel').hidden = false
     $('#fit').disabled = true
     try {
       let candidate
-      if (!settings.paint && !turns && frame.scale===1 && type === source.type && source.file.type === type && source.file.size <= limit &&
+      if (!correction && !settings.paint && !turns && frame.scale===1 && type === source.type && source.file.type === type && source.file.size <= limit &&
           width === source.image.width && height === source.image.height) {
         candidate = {blob:source.file}
       } else {
-        candidate = await fitImage(source.image,settings,Number(f.quality.value),f.smaller.checked,signal,(q,size) =>
+        candidate = await fitImage(working(),settings,Number(f.quality.value),f.smaller.checked,signal,(q,size) =>
           message(status,size.width+' × '+size.height+(type === 'image/png' ? ' · PNG…' : ' · Testing quality ' + q + '%…')))
         width = candidate.frame.width
         height = candidate.frame.height
@@ -376,6 +430,7 @@ export function imageEditor(root, icon, sendPhotos) {
     sendPhotos([new File([blob],name,{type})])
   }
   function cancel() {
+    closePerspective?.()
     if ($('#cancel').hidden) return
     if (source) update()
     else invalidate()

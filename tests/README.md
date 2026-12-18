@@ -1,5 +1,7 @@
 # Browser utility checks
 
+Run `node tests/perspective.cjs <output-directory>` with Playwright Core and Microsoft Edge available. This exercises the shared four-corner transform, image and PDF downloads, raster and text page verification, touch layouts and undo. The test generates its own document and photo fixtures.
+
 Run `node tests/meme.cjs <output-directory>` with Playwright Core and Microsoft Edge available. This checks template geometry, keyboard and pointer edits, project recovery, still and animated files, batch downloads and responsive layouts. The local files `sample-large-image.jpg`, `NVME.HEIC` and `to-buggers.mp4` enable additional media checks when present. Keep test downloads and screenshots outside the repository.
 
 Run `node tests/server.cjs` from the repository root. Open [the homepage](http://127.0.0.1:8080/) or [the browser checks](http://127.0.0.1:8080/tests/). Both use static files over HTTP. The test page uses only [review.pdf](baseline/review.pdf), a generated document. Back to home and the utility links preserve drafts in this tab. Refreshing discards all drafts.

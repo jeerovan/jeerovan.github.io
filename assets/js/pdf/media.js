@@ -1,4 +1,5 @@
-import {decode, draw, detect, geometry} from '../image/codec.js'
+import {decode, draw, detect, geometry, initialSize} from '../image/codec.js'
+import {orient,rectify} from '../image/perspective.js'
 import {openPdf,renderPage} from './reader.js'
 
 export async function intake(files, photos, signal, progress) {
@@ -37,6 +38,16 @@ export function dispose(sources) {
 }
 
 export async function bitmap(source,item,signal,edge=1200,forEncoding=false) {
+  if(item.correction) {
+    // Sample the full page for export. Use smaller inputs for the review
+    // strip and preview, always mapping the same normalized source corners.
+    const size=source.photos?initialSize(source):null
+    const limit=size?Math.max(size.width,size.height):4096
+    const raw=await bitmap(source,{...item,correction:null},signal,Math.min(limit,edge*2))
+    try {
+      return await rectify(raw,orient(item.correction,item.turns),signal,{maxEdge:edge,releaseSource:true})
+    } finally {raw.width=0}
+  }
   if (!source.photos) return renderPage(source.doc,item,signal,edge,forEncoding)
   const image = await decode(source.file,signal)
   try {

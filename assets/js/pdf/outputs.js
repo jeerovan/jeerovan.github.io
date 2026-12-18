@@ -124,6 +124,7 @@ export function outputPanel(root,getState) {
     $('#resolution').hidden=!photos && !$('#scan').checked
     $('#advice').textContent=!map.valid ? 'Restore a page or merge the empty group.' :
       photos ? 'Confirm the order above. Each photo gets its own page. Transparent areas print white.' :
+      map.groups.some(group=>group.some(p=>p.correction)) ? 'Corrected pages will be images without selectable text or clickable links. Review them before downloading.' :
       'Review suggested splits before verifying. Unedited documents keep their original bytes.'
     $('#generate').disabled=$('#print-photos').disabled=!map.valid
     plan=[]

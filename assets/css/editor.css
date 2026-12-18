@@ -7,6 +7,49 @@
 .preview canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 44svh; object-fit: contain }
 .composition canvas { touch-action: none }
 .preview .movable { touch-action: none; cursor: move }
+body:has(.pc-dialog[open]) { overflow:hidden }
+.pc-dialog { width:min(96vw,62rem); max-width:96vw; max-height:96svh; padding:0 20px; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:12px; overscroll-behavior:contain }
+.pc-dialog::backdrop { background:#171a17a8 }
+.pc-heading { padding-top:12px; flex-wrap:nowrap }
+.pc-heading button { font-size:1.25rem; padding:0; flex:0 0 44px }
+.pc-dialog p { max-width:none; font-size:.93rem }
+.pc-dialog p:empty { display:none }
+.pc-body { display:grid; grid-template-columns:minmax(0,2fr) minmax(15rem,1fr); gap:18px; margin:14px 0; align-items:stretch }
+.pc-stage, .pc-result { display:grid; place-items:center; background:var(--inset); border-radius:8px; position:relative }
+.pc-stage { padding:26px; user-select:none }
+.pc-board { width:min(100%,calc(49svh * var(--pc-aspect))); position:relative }
+.pc-board canvas { width:100%; height:auto; display:block }
+.pc-board svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible }
+.pc-board polygon { vector-effect:non-scaling-stroke; stroke:white; stroke-width:2 }
+.pc-grid-shadow, .pc-grid { vector-effect:non-scaling-stroke; stroke:#172a26ad; stroke-width:1 }
+.pc-grid { stroke:white; stroke-dasharray:5 5 }
+.pc-board .pc-pin { position:absolute; transform:translate(-50%,-50%); padding:0; width:44px; height:44px; min-width:44px; border:none; border-radius:50%; background:transparent; color:white; touch-action:none; cursor:grab; display:grid; place-items:center; isolation:isolate }
+.pc-pin::before { content:''; position:absolute; inset:6px; background:var(--action); border:2px solid white; border-radius:50%; z-index:-1; box-shadow:0 1px 5px #0007 }
+.pc-board .pc-pin:enabled:hover, .pc-board .pc-pin:active { color:white; cursor:grabbing }
+.pc-pin:is(:focus-visible,:active,:hover)::before { background:var(--focus); inset:4px }
+.pc-lens { width:96px; height:96px; position:absolute; top:10px; right:10px; border:2px solid white; border-radius:50%; pointer-events:none; box-shadow:0 2px 6px #0005 }
+.pc-lens.pc-left { left:10px; right:auto }
+.pc-tools { display:grid; gap:12px; grid-template-rows:1fr auto auto }
+.pc-result { min-height:8rem }
+.pc-result canvas { position:absolute; width:100%; height:100%; object-fit:contain; padding:10px }
+.pc-tools button { flex:auto }
+.pc-actions { justify-content:flex-end; padding:12px 0; border-top:1px solid var(--line); background:var(--paper) }
+.pc-actions [data-pc=remove] { margin-right:auto }
+@media (max-width:46rem) {
+  .pc-dialog { padding:0 10px }
+  .pc-heading { padding-top:4px }
+  .pc-heading h2 { font-size:1.4rem }
+  .pc-dialog p { font-size:.86rem; margin:4px 0 }
+  .pc-body { grid-template-columns:1fr; gap:8px; margin:8px 0 }
+  .pc-board { width:min(100%,calc(33svh * var(--pc-aspect))) }
+  .pc-tools { grid-template-columns:minmax(0,1fr) minmax(0,1.65fr); grid-template-rows:auto auto; gap:6px; font-size:.86rem }
+  .pc-result { grid-row:span 2; min-height:0 }
+  .pc-result canvas { padding:4px }
+  .pc-dialog button, .pc-tools select { padding-inline:6px; font-size:.9rem }
+  .pc-tools .row { gap:4px }
+  .pc-actions { padding:8px 0 }
+  .pc-actions [data-pc=remove] { flex-basis:100% }
+}
 @font-face {
   font-family: 'Great Vibes';
   src: url('../vendor/signature-fonts/great-vibes/great-vibes-latin-400-normal.woff2') format('woff2');
