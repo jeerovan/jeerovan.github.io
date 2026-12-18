@@ -62,7 +62,6 @@ function webLink(text) {
 export function qrReader(root,icon,restyle) {
   root.className = 'qr'
   root.innerHTML = `
-    <h1>${pages.qr.heading}</h1>
     <input id="qr-gallery" type="file" hidden>
     <div class="empty">
       ${icon}

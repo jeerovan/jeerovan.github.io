@@ -10,7 +10,6 @@ import {decodeArtwork,artworkAccept} from '../image/codec.js'
 export function qrGenerator(root) {
   root.className = 'generator'
   root.innerHTML = `
-    <h1>${pages.generator.heading}</h1>
     <p>${pages.generator.description}</p>
     <div class="design">
       <div class="settings">

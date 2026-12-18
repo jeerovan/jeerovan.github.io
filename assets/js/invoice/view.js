@@ -27,7 +27,7 @@ export function itemView() {
     <div class="row spread"><span class="bill-line-note"></span><strong data-amount></strong></div>`
 }
 export function view() {
-  return `<h1>${pages.invoice.heading}</h1><p>${pages.invoice.description}</p>
+  return `<p>${pages.invoice.description}</p>
     <div class="row bill-bar">
       ${action('new','New') }${action('duplicate','Duplicate') }${action('open','Open file') }${file('open','.jeerobill,.json')}
       ${action('save','Save file') }${action('library','Library') }${action('jump','Preview')}

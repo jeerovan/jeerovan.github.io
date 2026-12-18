@@ -13,6 +13,16 @@ const icons = {
 const paths = ['/','/image/','/pdf/','/collage-maker/','/favicon/','/qr-scanner/','/qr-generator/','/word-counter/','/color-picker/','/gif-maker/','/signature-maker/','/invoice-generator/','/meme-generator/','/barcode-generator/','/audio-cutter/']
 const standalone = '/css-animations.html'
 
+async function checkHeading(page,path) {
+  const back=page.locator('.back[href="/"][aria-label="Back to home"]')
+  assert.equal(await page.locator('header a, nav a, .back').count(),1,path)
+  const arrow=await back.boundingBox()
+  const title=await page.locator('h1').boundingBox()
+  assert(arrow && arrow.width>=44 && arrow.height>=44,path)
+  assert(arrow.x+arrow.width<title.x && title.x+title.width<=page.viewportSize().width,path)
+  assert(Math.abs((arrow.y+arrow.height/2)-(title.y+title.height/2))<1,path)
+}
+
 async function inspect(page,path) {
   for (const [href,rel] of Object.entries(icons)) {
     assert.equal(await page.locator(`head link[rel="${rel}"][href="${href}"]`).count(),1)
@@ -37,14 +47,16 @@ async function inspect(page,path) {
   assert.equal(await page.locator('meta[name=robots][content*=noindex]').count(),0)
   assert.equal(await page.locator('h1:visible').count(),1)
   if (path==='/') {
+    assert.equal(await page.locator('.back').count(),0)
+    assert(await page.isVisible('header .brand'))
+    assert(await page.isVisible('header a[href="https://github.com/jeerovan"]'))
     for (const target of paths.slice(1)) assert(await page.isVisible('.choice[href="'+target+'"]'))
   } else {
     assert.equal(data.offers.price,0)
     assert(await page.isVisible('#guide summary'))
     assert.equal(await page.locator('#guide p').count(),2)
-    for (const target of paths) assert(await page.isVisible('nav a[href="'+target+'"]'))
+    await checkHeading(page,path)
     assert(await page.getByText(description,{exact:true}).isVisible())
-    assert(await page.isVisible('nav .back[href="/"]'))
   }
   return {title,description,canonical,data,heading:await page.locator('h1:visible').textContent(),guide:await page.locator('#guide').textContent()}
 }
@@ -62,7 +74,7 @@ async function run(browser) {
   assert.equal((await (await plain.request.get(base+'/'+verification)).text()).trim(),'google-site-verification: '+verification)
   assert.equal((await plain.goto(base+standalone)).status(),200)
   assert.equal(await plain.locator('link[rel=canonical]').getAttribute('href'),origin+standalone)
-  assert(await plain.isVisible('a[href="/"]'))
+  await checkHeading(plain,standalone)
   assert((await plain.locator('meta[name=description]').getAttribute('content')).length>60)
   await plain.goto(base+'/pdf-and-image-converter/')
   await plain.waitForURL(base+'/pdf/')
@@ -108,39 +120,15 @@ async function run(browser) {
   assert.equal(ico.readUInt16LE(4),3)
   assert.deepEqual([6,22,38].map(pos=>[ico[pos],ico[pos+1]]),[[16,16],[32,32],[48,48]])
   console.log('Browser favicons, Apple touch icon and pinned-tab mask loaded.')
-  await page.click('.choice[href="/image/"]')
-  await verify('/image/')
-  await page.click('nav a[href="/pdf/"]')
-  await verify('/pdf/')
-  await page.click('nav a[href="/collage-maker/"]')
-  await verify('/collage-maker/')
+  for (const path of paths.slice(1)) {
+    await page.click('.choice[href="'+path+'"]')
+    await verify(path)
+    await page.click('.back')
+    await verify('/')
+  }
   await page.goBack()
-  await verify('/pdf/')
+  await verify(paths.at(-1))
   await page.goForward()
-  await verify('/collage-maker/')
-  await page.click('nav a[href="/favicon/"]')
-  await verify('/favicon/')
-  await page.click('nav a[href="/qr-scanner/"]')
-  await verify('/qr-scanner/')
-  await page.click('nav a[href="/qr-generator/"]')
-  await verify('/qr-generator/')
-  await page.click('nav a[href="/word-counter/"]')
-  await verify('/word-counter/')
-  await page.click('nav a[href="/color-picker/"]')
-  await verify('/color-picker/')
-  await page.click('nav a[href="/gif-maker/"]')
-  await verify('/gif-maker/')
-  await page.click('nav a[href="/signature-maker/"]')
-  await verify('/signature-maker/')
-  await page.click('nav a[href="/invoice-generator/"]')
-  await verify('/invoice-generator/')
-  await page.click('nav a[href="/meme-generator/"]')
-  await verify('/meme-generator/')
-  await page.click('nav a[href="/barcode-generator/"]')
-  await verify('/barcode-generator/')
-  await page.click('nav a[href="/audio-cutter/"]')
-  await verify('/audio-cutter/')
-  await page.click('.back')
   await verify('/')
   assert.deepEqual(errors,[])
   console.log('Page titles, descriptions, canonical links and JSON-LD matched through navigation and history.')

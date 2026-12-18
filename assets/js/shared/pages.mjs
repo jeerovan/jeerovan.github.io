@@ -30,7 +30,7 @@ export const pages = {
     guide:['How to make a photo collage',
       'Choose Add photos and arrange the pictures in a grid or move them individually. Adjust the crop, spacing and background before adding text.',
       'Choose the image format and select Preview output to check the result. To include the collage in a document, select Use in PDF.'],
-    path:'/collage-maker/', label:'Collage Maker', navLabel:'Collage', name:'Jeerovan Collage Maker',
+    path:'/collage-maker/', label:'Collage Maker', name:'Jeerovan Collage Maker',
     title:'Free Photo Collage Maker with Text and Filters | Jeerovan',
     summary:'Arrange photos in a grid and add text.',
     description:'Arrange photos in a grid or drag them into place. Add text with gradients, shadows and backgrounds, then save your collage as JPEG, PNG or WebP.'
@@ -50,7 +50,7 @@ export const pages = {
     guide:['How to scan a QR code on the same phone',
       'Save a screenshot with the entire QR code and its white border. Select Choose image to read it from your gallery. On a computer, you can also paste the screenshot.',
       'Check the destination before opening a link. To scan a printed code, use Take photo on a secure HTTPS page and allow camera access.'],
-    path:'/qr-scanner/', label:'QR Scanner', navLabel:'Scan QR', name:'Jeerovan QR Scanner',
+    path:'/qr-scanner/', label:'QR Scanner', name:'Jeerovan QR Scanner',
     title:'Scan a QR Code from a Photo or Screenshot | Jeerovan',
     summary:'Read a QR code from a photo or screenshot.',
     description:'Use your camera or choose an image to read a QR code. Check the link, copy the text or restyle the code without uploading your image.'
@@ -60,7 +60,7 @@ export const pages = {
     guide:['How to create and print QR codes',
       'Choose a link, Wi-Fi network, contact card or another content type. Add a logo or a grayscale photo and check the encoded text. A photo decorates the code. Scanning returns the content you entered.',
       'For labels, select Batch list or CSV and use one link per line. Download a ZIP or prepare an A4 PDF. Test a printed copy with a phone at the intended size.'],
-    path:'/qr-generator/', label:'QR Generator', navLabel:'Make QR', name:'Jeerovan QR Generator',
+    path:'/qr-generator/', label:'QR Generator', name:'Jeerovan QR Generator',
     title:'QR Code Generator for Wi-Fi, Contacts and Logos | Jeerovan',
     summary:'Design QR codes with logos and photos, or print labels in bulk.',
     description:'Create or restyle QR codes for links, Wi-Fi, contacts and more. Add a logo or photo, then save a PNG, SVG or printable PDF.'
@@ -70,7 +70,7 @@ export const pages = {
     guide:['How to check a word or character limit',
       'Paste a draft or open a TXT file or PDF with selectable text. Scanned pages need text recognition before they can be counted.',
       'Enter a character limit. Spaces and line breaks count by default. Choose Exclude spaces if the form ignores whitespace. The remaining count updates as you edit.'],
-    path:'/word-counter/', label:'Word Counter', navLabel:'Words', name:'Jeerovan Word and Character Counter',
+    path:'/word-counter/', label:'Word Counter', name:'Jeerovan Word and Character Counter',
     title:'Word and Character Counter with Reading Time | Jeerovan',
     summary:'Count words and characters, check limits and clean up text.',
     description:'Count words and characters with or without spaces in pasted text, TXT files and PDFs. Check character limits and estimate reading and speaking time.'
@@ -80,7 +80,7 @@ export const pages = {
     guide:['How to get a color palette from a photo',
       'Choose an image, paste a screenshot or take a photo. Drag to magnify a pixel. Use the arrow keys to move one pixel at a time. Transparent pixels are shown over white.',
       'Select a swatch to copy its values, or save colors from several images to build a palette. Your current colors are available in the Image, Collage and QR editors in this tab.'],
-    path:'/color-picker/', label:'Color Picker', navLabel:'Colors', name:'Jeerovan Color Picker and Palette Generator',
+    path:'/color-picker/', label:'Color Picker', name:'Jeerovan Color Picker and Palette Generator',
     title:'Image Color Picker and Palette Generator | Jeerovan',
     summary:'Pick colors from photos, build palettes and check contrast.',
     description:'Pick a color from an image or screenshot, copy HEX, RGB, HSL and CMYK values, check contrast and download a palette as PNG, SVG, CSS or JSON.'
@@ -90,7 +90,7 @@ export const pages = {
     guide:['How to make a GIF with timed layers',
       'Start with a template, open a GIF or choose photos or video. Add a message, image or shape and drag it into place. For a single photo, set an animation length in seconds.',
       'Drag the ends of a timeline bar or enter the first and last frames. Frame numbers follow the final playback order. Preview the motion, then choose Create GIF. Save a project to edit it again later.'],
-    path:'/gif-maker/', label:'GIF Maker', navLabel:'GIFs', name:'Jeerovan GIF Maker',
+    path:'/gif-maker/', label:'GIF Maker', name:'Jeerovan GIF Maker',
     title:'GIF Maker from Images or Video | Jeerovan',
     summary:'Animate photos or turn a video clip into a GIF.',
     description:'Make or edit GIFs from photos, video or animated templates. Add timed text, images and effects, then preview and download your GIF in the browser.'
@@ -100,7 +100,7 @@ export const pages = {
     guide:['How to make a transparent signature',
       'Draw with a mouse, finger or pen, or type your name and choose a handwriting style. For a photo, use dark ink on plain paper, crop around the signature and adjust the paper removal slider.',
       'Choose transparent PNG for documents or white JPEG for forms. Drawn signatures can also be saved as scalable SVG files. Use Resize in Image for exact dimensions and file size limits. This tool creates a signature image and does not digitally sign a document.'],
-    path:'/signature-maker/', label:'Signature Maker', navLabel:'Sign', name:'Jeerovan Signature Maker',
+    path:'/signature-maker/', label:'Signature Maker', name:'Jeerovan Signature Maker',
     title:'Free Signature Maker | Draw or Type Your Signature | Jeerovan',
     summary:'Draw, type or clean up a signature from a photo.',
     description:'Draw, type or import a signature from a photo. Download a transparent PNG or a white JPEG. Your signature stays on your device.'
@@ -110,7 +110,7 @@ export const pages = {
     guide:['How to make an invoice or estimate',
       'Choose the document type, enter your business and customer details, then add a quantity and unit price for each item. Choose the currency before entering prices. Changing currency does not convert amounts.',
       'Check the tax, discounts and payment details in Preview. Download a PDF to share, or choose Save file to keep an editable copy. Library saves records only in this browser. Use Back up before clearing site data.'],
-    path:'/invoice-generator/',label:'Invoice & Estimate Maker',navLabel:'Invoices',name:'Jeerovan Invoice and Estimate Maker',
+    path:'/invoice-generator/',label:'Invoice & Estimate Maker',name:'Jeerovan Invoice and Estimate Maker',
     title:'Free Invoice Generator, Estimates and Receipts | Jeerovan',
     summary:'Create invoices, quotes and payment receipts as PDFs.',
     description:'Make an invoice, estimate or receipt with your logo, taxes and payment details. Preview and download a PDF without uploading your data.'
@@ -120,7 +120,7 @@ export const pages = {
     guide:['How to make a meme without a watermark',
       'Choose a layout or paste a screenshot. Replace the words in the caption boxes, drag them on the picture and adjust the crop for each panel. Use a blank template to start without examples.',
       'Download an image to share the visible result. Save a project to edit the layers again. Projects can include original images, even under a cover or blur. For animation choose GIF or a supported video format.'],
-    path:'/meme-generator/',label:'Meme Generator',navLabel:'Memes',name:'Jeerovan Meme Generator',
+    path:'/meme-generator/',label:'Meme Generator',name:'Jeerovan Meme Generator',
     title:'Free Meme Generator | No Watermark or Sign-up | Jeerovan',
     summary:'Caption pictures, combine panels and make animated memes.',
     description:'Pick a template, paste a screenshot or use your own photo. Make a meme in your browser without uploads or a watermark.'
@@ -130,7 +130,7 @@ export const pages = {
     guide:['How to print barcode labels from a spreadsheet',
       'Paste rows or open a CSV. Match the barcode, product, variant, price, SKU and copies columns. Use Code 128 for internal stock numbers. For retail, enter your assigned EAN or UPC. A check digit verifies the number’s structure but cannot establish ownership or issue a new number.',
       'Choose A4, Letter or thermal labels and check the longest name in the preview. Print the calibration PDF at actual size, adjust the offsets and try scanning a printed label before printing the batch.'],
-    path:'/barcode-generator/',label:'Barcode Generator & Label Printer',navLabel:'Barcodes',name:'Jeerovan Barcode Generator',
+    path:'/barcode-generator/',label:'Barcode Generator & Label Printer',name:'Jeerovan Barcode Generator',
     title:'Free Barcode Generator & Label Printer | CSV to PDF | Jeerovan',
     summary:'Turn product codes or a spreadsheet into printable labels.',
     description:'Make Code 128, EAN and UPC labels from a single value or a CSV. Download PDF, PNG or SVG files. Your data stays in this tab.'
@@ -140,7 +140,7 @@ export const pages = {
     guide:['How to trim a recording or save several clips',
       'Choose a recording, then drag over the waveform or type the start and end times. Play the selection to check it. Download just that section or remove it to join the audio on either side.',
       'Add tracks to layer music and speech. Select each track to trim it, set its start time and adjust the volume. Play the mix and download the unmuted tracks together as WAV or MP3. You can also split the selected track and save its clips in a ZIP.'],
-    path:'/audio-cutter/',label:'Audio Cutter & Splitter',navLabel:'Audio',name:'Jeerovan Audio Cutter',
+    path:'/audio-cutter/',label:'Audio Cutter & Splitter',name:'Jeerovan Audio Cutter',
     title:'Free Audio Cutter & Splitter | Trim MP3 and WAV | Jeerovan',
     summary:'Trim recordings, mix tracks or save separate audio clips.',
     description:'Trim, split and mix audio tracks in your browser. Preview the mix and download WAV or MP3 files without uploading your recordings.'
@@ -148,6 +148,16 @@ export const pages = {
 }
 
 export const tools = Object.keys(pages).filter(key => key !== 'home')
+
+export const homeLinks = `<a class="brand" href="/">Jeerovan</a>
+    <a href="https://github.com/jeerovan" target="_blank" rel="noopener">GitHub ↗</a>`
+
+export function pageHeading(key) {
+  const page = pages[key]
+  const back = key === 'home' ? '' :
+    '<nav aria-label="Utilities"><a class="back" href="/" aria-label="Back to home">←</a></nav>'
+  return `${back}<h1>${page.heading || page.label}</h1>`
+}
 
 export function guideContent(key) {
   const guide = pages[key].guide
@@ -269,8 +279,7 @@ export function homeContent() {
     const {path,label,summary} = pages[key]
     return `<a href="${path}" class="choice">${icons[key]}<span><strong>${label}</strong>${summary}</span></a>`
   })
-  return `<h1>Utilities</h1>
-      <div class="choices">
+  return `<div class="choices">
         ${cards.join('\n        ')}
       </div>
       <p>Free to use in your browser. Your files stay on your device.</p>`

@@ -84,7 +84,8 @@ async function run(browser) {
   assert.equal(await value(),'An imported PDF.')
   console.log('Counts, Unicode, limits, cleanup, TXT and PDF import, failed replacement and TXT export passed.')
 
-  await click('nav a[href="/qr-generator/"]')
+  await click('.back')
+  await click('.choice[href="/qr-generator/"]')
   const text = 'https://example.org/photos?item=7&tag=one'
   const payload = '.generator textarea'
   const verified = async ()=>{
@@ -138,12 +139,14 @@ async function run(browser) {
   await roundTrip('latest','final edit')
   await click('#qr-reset')
   assert(await page.isHidden('#qr-files'))
-  await click('nav a[href="/qr-scanner/"]')
+  await click('.back')
+  await click('.choice[href="/qr-scanner/"]')
   for (const [name,expected] of [['photo-circle.svg',text],['unicode.png',unicode]]) {
     await page.setInputFiles('#qr-gallery',path.join(dir,name))
     await page.waitForFunction(value=>document.querySelector('.qr textarea').value===value,expected)
   }
-  await click('nav a[href="/word-counter/"]')
+  await click('.back')
+  await click('.choice[href="/word-counter/"]')
   assert.equal(await value(),'An imported PDF.')
   assert.deepEqual(errors,[])
   console.log('PNG and SVG round trips, shapes, grayscale photo, Unicode, size limit, stale downloads and local requests passed.')

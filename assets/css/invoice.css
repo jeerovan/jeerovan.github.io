@@ -1,15 +1,5 @@
 main:has(.billing:not([hidden])) { max-width: 64rem; margin-top: 24px }
-nav { gap: 0 8px }
-@media (max-width: 46rem) {
-  nav { display:grid; grid-template-columns:repeat(4,1fr); gap:0 4px }
-  nav .back { grid-row:auto }
-  nav a { text-align:center }
-}
-@media (max-width: 22rem) {
-  nav { font-size:.875rem }
-}
 .bill-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); gap:30px; align-items:start }
-.billing h1 { font-size:clamp(2rem,5vw,3.2rem) }
 .billing > p { max-width:76ch }
 .bill-bar { margin:18px 0; border-block:1px solid var(--line); padding-block:12px }
 .bill-bar [data-act=library] { margin-left:auto }

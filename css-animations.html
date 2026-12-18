@@ -41,19 +41,37 @@
 				margin: 0 auto;
 			}
 
+			.utility-heading {
+				display: flex;
+				align-items: center;
+				gap: 14px;
+			}
+
+			.utility-heading .back {
+				display: grid;
+				place-items: center;
+				flex: 0 0 44px;
+				height: 44px;
+				border: 1px solid currentColor;
+				border-radius: 6px;
+				color: var(--primary-color);
+				text-decoration: none;
+				font-size: 1.5rem;
+			}
+
 			h1 {
 				font-family: var(--header-font);
-				font-size: 2.5rem;
+				font-size: clamp(1.45rem, 1.1rem + 2vw, 2.5rem);
 				color: var(--primary-color);
-				text-align: center;
-				margin-bottom: 0.5rem;
+				line-height: 1.2;
+				text-wrap: balance;
+				margin: 0;
 			}
 
 			.subtitle {
-				text-align: center;
 				font-size: 1.1rem;
 				color: #666;
-				margin-bottom: 3rem;
+				margin-bottom: 1.5rem;
 			}
 
 			.main-grid {
@@ -246,6 +264,10 @@
 				word-wrap: break-word;
 			}
 
+			@media (max-width: 40rem) {
+				body { padding: 1rem; }
+			}
+
 			@media (max-width: 1200px) {
 				.main-grid {
 					grid-template-columns: 1fr;
@@ -259,8 +281,10 @@
 	<body>
 		<main>
 			<div class="container">
-				<a href="/">← Jeerovan utilities</a>
-				<h1>CSS Animation Sequencer</h1>
+				<div class="utility-heading">
+					<a class="back" href="/" aria-label="Back to home">←</a>
+					<h1>CSS Animation Sequencer</h1>
+				</div>
 				<p class="subtitle">Upload an image, chain animations, and get the code.</p>
 
 				<div class="main-grid">

@@ -4,8 +4,7 @@ import {pages} from '../shared/pages.mjs'
 export const fonts=['Great Vibes','Dancing Script','Caveat','Sacramento']
 const inks=[['Black','#191b20'],['Blue','#143da3'],['Navy','#14294b'],['Green','#165442']]
 export function view() {
-  return `<h1>Signature Maker</h1>
-  <p>${pages.signature.description}</p>
+  return `<p>${pages.signature.description}</p>
   <div class="sign-modes" role="group" aria-label="Signature method">
     <button data-mode="draw">Draw</button>
     <button data-mode="type">Type</button>

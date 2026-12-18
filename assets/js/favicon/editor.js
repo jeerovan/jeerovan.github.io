@@ -8,7 +8,6 @@ import {makePackage} from './package.js'
 export function faviconEditor(root,icon) {
   root.className = 'favicon'
   root.innerHTML = `
-    <h1>${pages.favicon.heading}</h1>
     <input type="file" hidden>
     <div class="empty">
       ${icon}

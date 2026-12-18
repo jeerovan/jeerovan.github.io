@@ -3,8 +3,7 @@ import {pages} from '../shared/pages.mjs'
 import {maxSide} from './media.js'
 
 export function view(icon) {
-  return `<h1>${pages.gif.heading}</h1>
-    <p>${pages.gif.description}</p>
+  return `<p>${pages.gif.description}</p>
     <input id="gif-images" type="file" accept="${artworkAccept}" multiple hidden>
     <input id="gif-video" type="file" accept="video/*" hidden>
     <input id="gif-file" type="file" accept="image/gif,.gif" hidden>

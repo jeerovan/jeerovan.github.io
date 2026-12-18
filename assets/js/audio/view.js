@@ -18,8 +18,7 @@ function artwork() {
   </svg>`
 }
 export function view() {
-  return `<h1>${pages.audio.heading}</h1>
-    <p>${pages.audio.description}</p>
+  return `<p>${pages.audio.description}</p>
     <div id="au-source">
       <div id="au-welcome">
         ${artwork()}

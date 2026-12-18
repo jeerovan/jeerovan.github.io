@@ -117,7 +117,7 @@ function output() {
     `)
 }
 export function view(){
-  return `<h1>Meme Generator</h1><p>${pages.meme.description}</p>${inputs}
+  return `<p>${pages.meme.description}</p>${inputs}
     <div class="row mm-start">${btn('choose','Use photo or video','primary')}${btn('camera','Camera')}${btn('paste','Paste')}${btn('import','Import template')}${btn('reset','Start over')}</div>
     <div class="row spread mm-search">${input('search','','search','aria-label="Search templates" placeholder="Search templates, e.g. two choices"')}
       ${select('group','',{all:'All templates',one:'Single',more:'Multi-panel',motion:'Animated',fav:'Favorites',recent:'Recent'})}

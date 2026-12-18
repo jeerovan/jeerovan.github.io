@@ -42,7 +42,6 @@ export function wordCounter(root) {
   const labels = {words:'Words',characters:'Characters',compact:'Without spaces',sentences:'Sentences',
     paragraphs:'Paragraphs',lines:'Lines',reading:'Reading time',speaking:'Speaking time'}
   root.innerHTML = `
-    <h1>${pages.words.heading}</h1>
     <p>${pages.words.description}</p>
     <dl class="counts">${Object.entries(labels).map(([key,label])=>
       `<div><dt>${label}</dt><dd data-count="${key}">0</dd></div>`).join('')}</dl>

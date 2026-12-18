@@ -14,10 +14,11 @@ import {memeMaker} from '../meme/editor.js'
 import {barcodeMaker} from '../barcode/editor.js'
 import {audioCutter} from '../audio/editor.js'
 import {signatureFile} from '../invoice/files.js'
-import {pages,icons,metadata,homeContent,guideContent} from './pages.mjs'
+import {pages,icons,metadata,homeContent,homeLinks,pageHeading,guideContent} from './pages.mjs'
 
 const workspace = document.querySelector('#workspace')
-const nav = document.querySelector('nav')
+const header = document.querySelector('body > header')
+const heading = document.querySelector('#page-heading')
 const sections = {}
 for (const key of Object.keys(pages)) {
   const section = document.createElement('section')
@@ -25,8 +26,8 @@ for (const key of Object.keys(pages)) {
   sections[key] = section
 }
 sections.home.innerHTML = homeContent()
-sections.image.innerHTML = `<h1>${pages.image.heading}</h1><div class="editor"></div><details id="batch"></details>`
-sections.collage.innerHTML = '<h1>Collage Maker</h1><div class="editor"></div>'
+sections.image.innerHTML = '<div class="editor"></div><details id="batch"></details>'
+sections.collage.innerHTML = '<div class="editor"></div>'
 
 function sendPhotos(files,turns) {
   if (pdf.load(files,true,turns)) navigate('/pdf/')
@@ -105,13 +106,11 @@ function display() {
     if (current === 'invoice') billing.cancel()
   }
   if (colors && ['image','collage','generator','gif'].includes(next)) showPalette(sections[next],colors.palette())
-  nav.hidden = next === 'home'
-  for (const link of nav.querySelectorAll('a')) {
-    if (link.pathname === location.pathname) link.setAttribute('aria-current','page')
-    else link.removeAttribute('aria-current')
-  }
+  header.hidden = next !== 'home'
+  header.innerHTML = header.hidden ? '' : homeLinks
+  heading.innerHTML = pageHeading(next)
   for (const [key,section] of Object.entries(sections)) section.hidden = next !== key
-  const title = sections[next].querySelector('h1')
+  const title = heading.querySelector('h1')
   const meta = metadata(next)
   document.title = meta.title
   const canonical = document.querySelector('link[rel=canonical]')

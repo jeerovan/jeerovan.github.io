@@ -77,7 +77,7 @@ function paper() {
 }
 
 export function view() {
-  return `<h1>${pages.barcode.heading}</h1><p>${pages.barcode.description}</p>
+  return `<p>${pages.barcode.description}</p>
     <div class="bc-work">
       <div class="bc-controls">${products()}${button('jump','Preview & download ↓')}${paper()}</div>
       <div class="bc-preview" tabindex="-1">

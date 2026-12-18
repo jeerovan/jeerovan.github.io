@@ -39,8 +39,7 @@ export function showPalette(root,colors) {
 
 export function colorPicker(root) {
   root.className = 'color-picker'
-  root.innerHTML = `<h1>${pages.colors.heading}</h1>
-    <p>${pages.colors.description}</p>
+  root.innerHTML = `<p>${pages.colors.description}</p>
     <div class="row color-sources">
       <input type="file" hidden>
       <button class="primary" data-pick>Choose image</button>
