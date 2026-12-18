@@ -1,5 +1,7 @@
 # Browser utility checks
 
+Run `node tests/barcode.cjs <output-directory>` with Microsoft Edge, Playwright Core, pdf-lib and MuPDF installed as described below. It checks Code 128, EAN-13, EAN-8 and UPC-A, spreadsheet mapping, invalid rows, copies, digital readback, downloads, templates and touch layouts. MuPDF independently renders the exported A4 and thermal samples for decoding. For a physical check, print the calibration PDF at actual size, measure the ruler, then print and scan the first and last labels on your stock.
+
 Run `node tests/perspective.cjs <output-directory>` with Playwright Core and Microsoft Edge available. This exercises the shared four-corner transform, image and PDF downloads, raster and text page verification, touch layouts and undo. The test generates its own document and photo fixtures.
 
 Run `node tests/meme.cjs <output-directory>` with Playwright Core and Microsoft Edge available. This checks template geometry, keyboard and pointer edits, project recovery, still and animated files, batch downloads and responsive layouts. The local files `sample-large-image.jpg`, `NVME.HEIC` and `to-buggers.mp4` enable additional media checks when present. Keep test downloads and screenshots outside the repository.

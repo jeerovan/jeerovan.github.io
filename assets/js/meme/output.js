@@ -57,32 +57,7 @@ export async function gif(s,assets,limit,signal,progress) {
   } finally {URL.revokeObjectURL(img.src)}
 }
 
-export function csv(text) {
-  if(text.length>512000) throw new Error('Use a smaller caption list (512 KB maximum).')
-  const data=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')
-  const rows=[]
-  let row=[],field='',quoted=false,closed=false
-  for (let i=0;i<=data.length;i++) {
-    const c=data[i] ?? '\n'
-    if(quoted) {
-      if (c!=='"') field+=c
-      else if(data[i+1]==='"') {field+='"';i++}
-      else {quoted=false;closed=true}
-    } else if (c===',' || c==='\n') {
-      row.push(field)
-      field=''
-      closed=false
-      if(c==='\n') {
-        if(row.some(v=>v.trim())) rows.push(row)
-        row=[]
-      }
-    } else if(!field && !closed && c==='"') quoted=true
-    else if(closed || c==='"') throw new Error('Check quotes on row '+(rows.length+1)+'.')
-    else field+=c
-  }
-  if (quoted) throw new Error('A quoted caption is missing its closing quote.')
-  return rows
-}
+export {csv} from '../shared/table.mjs'
 export function variant(s,values) {
   const next=structuredClone(s)
   const slots=next.layers.filter(l=>l.kind==='text' && !l.locked)

@@ -51,6 +51,7 @@ ${JSON.stringify(data,null,2)}
   <link rel="stylesheet" href="/assets/css/editor.css">
   <link rel="stylesheet" href="/assets/css/invoice.css">
   <link rel="stylesheet" href="/assets/css/meme.css">
+  <link rel="stylesheet" href="/assets/css/barcode.css">
   <script type="module" src="/assets/js/shared/app.js"></script>
 </head>
 <body>

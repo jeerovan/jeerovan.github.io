@@ -82,10 +82,6 @@ main:has(.meme-maker:not([hidden])) { max-width:64rem; margin-top:24px }
   .mm-gallery canvas { height:68px }
   .mm-start button { flex:auto }
 }
-@media (max-width:46rem) {
-  nav .back { grid-row:span 4; align-self:start }
-  nav { grid-template-columns:44px repeat(3,1fr) }
-}
 @media (max-width:23rem) {
   .meme-maker button { padding-inline:6px; font-size:.875rem }
   .mm-title h2 { font-size:1.3rem }

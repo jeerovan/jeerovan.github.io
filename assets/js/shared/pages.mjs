@@ -124,6 +124,16 @@ export const pages = {
     title:'Free Meme Generator | No Watermark or Sign-up | Jeerovan',
     summary:'Caption pictures, combine panels and make animated memes.',
     description:'Pick a template, paste a screenshot or use your own photo. Make a meme in your browser without uploads or a watermark.'
+  },
+  barcode: {
+    heading:'Barcode Generator & Label Printer',
+    guide:['How to print barcode labels from a spreadsheet',
+      'Paste rows or open a CSV. Match the barcode, product, variant, price, SKU and copies columns. Use Code 128 for internal stock numbers. For retail, enter your assigned EAN or UPC. A check digit verifies the number’s structure but cannot establish ownership or issue a new number.',
+      'Choose A4, Letter or thermal labels and check the longest name in the preview. Print the calibration PDF at actual size, adjust the offsets and try scanning a printed label before printing the batch.'],
+    path:'/barcode-generator/',label:'Barcode Generator & Label Printer',navLabel:'Barcodes',name:'Jeerovan Barcode Generator',
+    title:'Free Barcode Generator & Label Printer | CSV to PDF | Jeerovan',
+    summary:'Turn product codes or a spreadsheet into printable labels.',
+    description:'Make Code 128, EAN and UPC labels from a single value or a CSV. Download PDF, PNG or SVG files. Your data stays in this tab.'
   }
 }
 
@@ -163,6 +173,11 @@ export function metadata(key) {
 }
 
 export const icons = {
+  barcode: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <rect x="6" y="12" width="76" height="56" rx="5"/>
+    <path d="M16 22v36m10-36v28m9-28v28m10-28v28m12-28v28m9-28v28m6-28v36M22 57h9m4 0h6m5 0h9m4 0h7"/>
+    <path d="M21 22v28m19-28v28m11-28v28m11-28v28" stroke-width="4"/>
+  </svg>`,
   meme: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <path d="M10 10h68v60H10zM10 24h68M10 56h68M24 17h40M20 63h48"/>
     <path d="M25 42V29l11 5q8-2 16 0l11-5v13c4 17-42 17-38 0Z"/>

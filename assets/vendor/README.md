@@ -1,5 +1,18 @@
 # Local browser dependencies
 
+## Barcode labels
+
+`barcode/codec.mjs` contains JsBarcode 3.12.3 (MIT) for encoding and selected ZXing 0.21.3 readers (Apache-2.0) with ts-custom-error 3.3.1 (MIT). The build copies license files alongside the module. All processing runs locally.
+
+To rebuild from the repository root with PowerShell, use a temporary folder outside the repository.
+
+```powershell
+$work = Join-Path $env:TEMP 'jeerovan-barcode'
+npm.cmd install --prefix $work --ignore-scripts --no-save jsbarcode@3.12.3 @zxing/library@0.21.3 ts-custom-error@3.3.1 esbuild@0.25.12
+$env:NODE_PATH = "$work\node_modules"
+node scripts/build-barcode.cjs $work
+```
+
 ## Meme captions
 
 Anton is bundled under the SIL Open Font License 1.1. Run `npm pack --ignore-scripts @fontsource/anton@5.3.1` and copy `package/files/anton-latin-400-normal.woff2` and `package/LICENSE` to `anton-5.3.1/`.

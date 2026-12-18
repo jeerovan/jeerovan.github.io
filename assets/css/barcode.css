@@ -1,0 +1,56 @@
+main:has(.barcode-maker:not([hidden])) { max-width:64rem; margin-top:24px }
+.barcode-maker > p { max-width:none }
+.bc-work { display:grid; grid-template-columns:minmax(19rem,2fr) 3fr; gap:clamp(20px,4vw,52px); margin:24px 0; align-items:start }
+.bc-controls label { font-size:.92rem; margin:10px 0 }
+.bc-controls :is(select,input,textarea) { font-size:1rem; padding-inline:9px }
+.bc-controls textarea {
+  display:block; margin-top:4px; width:100%; resize:vertical; font-family:monospace;
+  padding-block:8px; color:var(--ink); border:1px solid var(--line); border-radius:6px; background:var(--surface)
+}
+.bc-controls h2 { margin:20px 0 8px; border-top:1px solid var(--line); padding-top:16px }
+.bc-work button { font-size:.94rem; padding-inline:10px }
+.bc-work p { font-size:.93rem }
+.bc-work :is(p,span):empty { display:none }
+.bc-controls .spread { align-items:end; margin:12px 0 6px }
+.bc-controls .spread label { flex:1 1 8rem; margin:0 }
+.bc-tabs,.bc-pair { display:grid; gap:8px; grid-template-columns:repeat(2,1fr); align-items:end }
+.bc-tabs { grid-template-columns:repeat(3,1fr); align-items:stretch; gap:4px }
+.bc-tabs button { padding-inline:3px }
+.bc-tabs [aria-pressed=true] { background:var(--action); color:var(--surface) }
+.bc-tabs [aria-pressed=true]::before { content:none }
+.bc-pair label { margin:6px 0 }
+.bc-pair .check { margin-block:0 }
+.bc-controls details { padding:0; margin:0 }
+.bc-controls details[open] { padding-bottom:12px }
+#bc-code { font-family:monospace; letter-spacing:.04em }
+#bc-errors { color:var(--error); margin-top:14px }
+#bc-errors ol { list-style:none; padding:0; max-height:12rem; overflow:auto; font-size:.93rem; margin:4px 0 }
+#bc-errors li+li { margin-top:6px }
+.bc-preview { padding:clamp(12px,2vw,24px); background:var(--surface); border:1px solid var(--line); border-radius:10px }
+.bc-preview h2 { margin-top:0 }
+#bc-picture { display:grid; place-items:center; background:var(--inset); min-height:10rem; padding:clamp(14px,3vw,32px); border-radius:5px; margin:6px 0 12px }
+#bc-picture canvas { width:100%; max-height:38vh; object-fit:contain; filter:drop-shadow(0 3px 4px #39290829) }
+#bc-badge { padding:3px 9px; font-size:.87rem; font-weight:600; border-radius:6px; color:var(--action); background:var(--selected) }
+#bc-info { color:var(--ink); font-variant-numeric:tabular-nums }
+#bc-sheet canvas { display:block; max-height:40vh; max-width:100%; background:white; border:1px solid var(--line); margin:14px auto }
+#bc-browse select { flex:1 1 7rem }
+#bc-buttons .row { margin:12px 0; align-items:stretch }
+#bc-buttons button { flex:auto }
+#bc-buttons .primary { flex-grow:5 }
+.bc-progress { justify-content:space-between }
+.bc-progress span { flex:1 }
+#bc-jump { display:none }
+@media (min-width:49rem) and (min-height:44rem) {
+  .bc-preview:not(:has(details[open])) { position:sticky; top:12px }
+}
+@media (max-width:48.99rem) {
+  .bc-work { grid-template-columns:1fr; margin-top:16px }
+  #bc-jump { display:block; width:100%; margin-top:12px; color:var(--action) }
+}
+@media (max-width:24rem) {
+  .bc-tabs button { font-size:.84rem }
+  .bc-controls .spread { gap:5px }
+  .bc-controls .spread .row { gap:4px }
+  .bc-controls .spread button { padding-inline:6px }
+  #bc-buttons .primary { flex-basis:100% }
+}
