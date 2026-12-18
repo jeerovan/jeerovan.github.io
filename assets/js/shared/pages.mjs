@@ -134,6 +134,16 @@ export const pages = {
     title:'Free Barcode Generator & Label Printer | CSV to PDF | Jeerovan',
     summary:'Turn product codes or a spreadsheet into printable labels.',
     description:'Make Code 128, EAN and UPC labels from a single value or a CSV. Download PDF, PNG or SVG files. Your data stays in this tab.'
+  },
+  audio: {
+    heading:'Audio Cutter & Splitter',
+    guide:['How to trim a recording or save several clips',
+      'Choose a recording, then drag over the waveform or type the start and end times. Play the selection to check it. Download just that section or remove it to join the audio on either side.',
+      'Add tracks to layer music and speech. Select each track to trim it, set its start time and adjust the volume. Play the mix and download the unmuted tracks together as WAV or MP3. You can also split the selected track and save its clips in a ZIP.'],
+    path:'/audio-cutter/',label:'Audio Cutter & Splitter',navLabel:'Audio',name:'Jeerovan Audio Cutter',
+    title:'Free Audio Cutter & Splitter | Trim MP3 and WAV | Jeerovan',
+    summary:'Trim recordings, mix tracks or save separate audio clips.',
+    description:'Trim, split and mix audio tracks in your browser. Preview the mix and download WAV or MP3 files without uploading your recordings.'
   }
 }
 
@@ -173,6 +183,10 @@ export function metadata(key) {
 }
 
 export const icons = {
+  audio: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <rect x="19" y="10" width="50" height="60" rx="4"/>
+    <path d="M6 36v8m6-16v24m14-21v18m6-28v38m6-44v50m6-37v24m6-30v36m6-40v44m6-34v24m14-28v32m6-20v8" stroke-width="3" stroke-linecap="round" fill="none"/>
+  </svg>`,
   barcode: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <rect x="6" y="12" width="76" height="56" rx="5"/>
     <path d="M16 22v36m10-36v28m9-28v28m10-28v28m12-28v28m9-28v28m6-28v36M22 57h9m4 0h6m5 0h9m4 0h7"/>

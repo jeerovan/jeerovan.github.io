@@ -28,7 +28,7 @@ async function test(browser) {
     await page.waitForURL(base+'/pdf/')
     await wait('h1','PDF')
   }
-  for (const route of ['image','pdf','collage-maker','favicon','qr-scanner','qr-generator','word-counter','color-picker','gif-maker','signature-maker','invoice-generator','meme-generator','barcode-generator']) {
+  for (const route of ['image','pdf','collage-maker','favicon','qr-scanner','qr-generator','word-counter','color-picker','gif-maker','signature-maker','invoice-generator','meme-generator','barcode-generator','audio-cutter']) {
     await page.goto(base+'/'+route)
     await page.waitForURL(base+'/'+route+'/')
     await click('.back')

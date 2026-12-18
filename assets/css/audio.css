@@ -1,0 +1,109 @@
+main:has(.audio-cutter:not([hidden])) { max-width:64rem; margin-top:24px }
+.audio-cutter > p { max-width:unset }
+.audio-cutter p { font-size:.95rem }
+.audio-cutter :is(button:not(.primary),select,input) { padding-inline:9px }
+.audio-cutter button { font-size:.94rem }
+.audio-cutter label { font-size:.93rem }
+.audio-cutter :is(input,select) { font-size:1rem }
+.audio-cutter [aria-invalid=true] { border:2px solid var(--error) }
+.audio-cutter :is(p,span):empty { display:none }
+#au-source { margin:22px 0 12px; border:1px dashed var(--line); padding:clamp(24px,5vw,60px) 16px; background:var(--surface); border-radius:10px }
+#au-source:not(.loaded), #au-source:not(.loaded) .row { text-align:center; justify-content:center }
+#au-welcome svg { max-width:23rem; width:96%; margin-bottom:8px }
+#au-welcome p { margin:8px auto 20px }
+#au-source.loaded { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:none; border:none; padding:12px 0; border-block:1px solid var(--line); border-radius:0 }
+#au-file-info { flex:1 1 15rem }
+#au-meta { margin:2px 0 0 }
+#au-tracks { margin:12px 0; max-height:21rem; overflow:auto; padding:4px }
+#au-tracks > div { display:grid; grid-template-columns:1fr 5.25rem; gap:8px; margin:4px 0 }
+#au-tracks button:first-child { display:grid; grid-template-columns:minmax(9rem,26%) 1fr; align-items:center; gap:10px; text-align:left; padding:6px 10px }
+#au-tracks button[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--action) }
+#au-tracks button[aria-pressed=true]::before { content:none }
+#au-tracks strong { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#au-tracks small { display:block; margin-top:3px; font-weight:400; font-variant-numeric:tabular-nums }
+.au-lane { position:relative; background:#dacfba; overflow:hidden; border-radius:3px }
+.au-lane canvas { display:block; width:100%; height:44px }
+.muted .au-lane { opacity:.36 }
+.playing .au-lane::after { position:absolute; content:''; background:#aa401d; width:2px; top:0; bottom:0; left:var(--play-position) }
+.au-levels { display:grid; grid-template-columns:minmax(8rem,11rem) minmax(7rem,20rem); gap:20px }
+#au-volume { accent-color:var(--action); display:block; margin-inline:0; padding:0 }
+#au-volume-value { color:var(--ink); font-weight:600 }
+#au-mix-time { font-variant-numeric:tabular-nums }
+#au-editing { padding-top:15px; margin-top:18px; border-top:1px solid var(--line); font-size:1.4rem }
+#au-mixer p { max-width:none }
+#au-combined { width:100% }
+#au-mix-export strong { display:block; margin-top:16px; padding-top:12px; border-top:1px solid var(--line) }
+#au-mix-export + .row button.primary { background:var(--surface); color:var(--action) }
+.au-bar,.au-transport,.au-edits,.au-presets { margin:12px 0 }
+.au-bar > .row:last-child { flex:0 1 21rem; gap:6px; justify-content:end }
+.audio-cutter .au-help { max-width:none }
+#au-wave { position:relative; margin:6px 0; height:clamp(156px,21vh,220px); border-radius:6px; outline:1px solid var(--line);
+  background:var(--surface); touch-action:none; user-select:none; cursor:crosshair }
+#au-wave canvas { display:block; width:100%; height:100%; border-radius:6px }
+#au-wave [data-edge], #au-needle { position:absolute; top:0; height:calc(100% - 24px); width:2px; padding:0; background:var(--action);
+  border:none; border-radius:0; min-width:0; cursor:ew-resize; transform:translateX(-1px) }
+#au-wave [data-edge]::before { content:'Ⅱ'; color:var(--surface); background:var(--action); font-size:14px; line-height:44px;
+  position:absolute; left:0; width:32px; height:44px; border-radius:0 6px 6px 0 }
+#au-wave [data-edge]::after { content:''; position:absolute; width:22px; left:-10px; top:0; bottom:0 }
+#au-wave [data-edge=from]::before { top:0 }
+#au-wave [data-edge=to]::before { bottom:0 }
+#au-wave [data-edge=to]:not(.flip)::before,#au-wave [data-edge=from].flip::before { left:auto; right:0; border-radius:6px 0 0 6px }
+#au-wave [data-edge]:focus-visible { z-index:1 }
+#au-needle { background:#aa401d; pointer-events:none; z-index:2 }
+#au-needle::before { content:''; background:inherit; width:10px; height:10px; position:absolute; left:-4px; top:-4px; transform:rotate(45deg) }
+#au-pan-row { display:flex; align-items:center; gap:8px; white-space:nowrap }
+#au-pan { width:auto; flex:1; margin:0; accent-color:var(--action) }
+#au-zoom,.au-time,.au-transport { font-variant-numeric:tabular-nums }
+.au-transport label:not(.check) { display:flex; gap:10px; align-items:center }
+#au-cursor { max-width:8rem; margin:0 }
+.au-time { display:grid; grid-template-columns:repeat(4,1fr); align-items:center; gap:14px; background:var(--selected);
+  padding:12px 16px; border-radius:8px; color:var(--secondary); font-size:.93rem }
+.au-time strong { display:block; font-size:1.06rem; color:var(--ink); margin:6px 0 }
+.au-edits button { flex:1 }
+.au-columns { display:grid; grid-template-columns:1fr 1fr; gap:clamp(16px,3vw,40px); border-top:1px solid var(--line); padding-top:20px; margin-top:22px }
+#au-clips { list-style:none; padding:0; max-height:24rem; overflow:auto; margin:10px 0 }
+#au-clips li { display:grid; grid-template-columns:1fr repeat(3,44px); gap:6px; align-items:center; padding:10px; border-radius:6px; border:1px solid transparent }
+#au-clips li+li { border-top-color:var(--inset) }
+#au-clips .selected { background:var(--selected); border-color:var(--action) }
+#au-clips input { grid-column:1; min-width:0 }
+#au-clips li button:first-of-type { grid-column:1/-1; grid-row:2; text-align:left; border:none; background:none; color:var(--action);
+  font-weight:normal; font-variant-numeric:tabular-nums; text-decoration:underline; text-underline-offset:3px; padding:0 4px }
+#au-clips li button:not(:first-of-type) { font-size:1.22rem }
+.au-columns details .row { align-items:end }
+.au-columns details label { flex:1 }
+.au-export { padding:16px; background:var(--surface); border-radius:8px; border:1px solid var(--line) }
+.au-export h2 { margin:0 0 14px }
+.au-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.au-export .row { margin:12px 0 }
+.au-export button { flex:auto; min-height:46px }
+.au-export .primary { flex-basis:100% }
+.au-feedback span { flex:1 }
+.au-feedback:not(:has(button[hidden])) { border:1px solid var(--line); background:var(--surface); padding:12px; border-radius:6px; margin-top:10px; position:sticky; bottom:8px; z-index:3 }
+@media (max-width:48rem) {
+  #au-tracks button:first-child { grid-template-columns:1fr; gap:5px }
+  #au-tracks > div { grid-template-columns:1fr 4.5rem; gap:6px }
+  .au-lane canvas { height:32px }
+  .au-levels { grid-template-columns:1fr 1.4fr; gap:12px }
+  #au-source.loaded .row { width:100% }
+  #au-source.loaded button { flex:1 1 auto }
+  #au-mix-time { font-size:.9rem }
+  .au-bar > .row { flex:1 1 100%; justify-content:space-between }
+  .au-bar > .row:last-child { flex-basis:100%; justify-content:space-between }
+  .au-bar > .row:first-child button { flex:1 }
+  .au-columns { grid-template-columns:1fr }
+  .au-time { grid-template-columns:1fr 1fr; gap:8px; padding:12px }
+  .au-time strong { margin:2px 0 }
+  .au-help { font-size:.89rem }
+  .au-transport .row { flex:1 1 100%; justify-content:space-between }
+  .au-transport .row label:not(.check) { flex:1; gap:6px; justify-content:space-between }
+  .au-edits button { flex:1 1 40% }
+  .audio-cutter .primary { padding-inline:12px }
+}
+@media (max-width:23rem) {
+  .audio-cutter button { font-size:.86rem }
+  .au-export { padding:12px }
+  .audio-cutter :is(button:not(.primary),select,input) { padding-inline:6px }
+  .au-fields { gap:6px }
+  #au-cursor { width:7rem }
+  .au-time strong { font-size:1rem }
+}

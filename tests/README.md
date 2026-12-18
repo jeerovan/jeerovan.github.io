@@ -1,5 +1,7 @@
 # Browser utility checks
 
+Run `node tests/audio.cjs <output-directory>` with Playwright Core and Microsoft Edge. This creates its own cue recordings, checks precise trim positions, fades, joins, clip order, MP3 reimport, WAV samples, ZIP contents, cancellation and mobile layouts. The multitrack test compares preview samples with the exported mix and checks track selection, independent undo, offsets, volume, mute and clipping protection. An optional mono `speech.wav` over 2.125 seconds in the output directory adds a speech trim check.
+
 Run `node tests/barcode.cjs <output-directory>` with Microsoft Edge, Playwright Core, pdf-lib and MuPDF installed as described below. It checks Code 128, EAN-13, EAN-8 and UPC-A, spreadsheet mapping, invalid rows, copies, digital readback, downloads, templates and touch layouts. MuPDF independently renders the exported A4 and thermal samples for decoding. For a physical check, print the calibration PDF at actual size, measure the ruler, then print and scan the first and last labels on your stock.
 
 Run `node tests/perspective.cjs <output-directory>` with Playwright Core and Microsoft Edge available. This exercises the shared four-corner transform, image and PDF downloads, raster and text page verification, touch layouts and undo. The test generates its own document and photo fixtures.

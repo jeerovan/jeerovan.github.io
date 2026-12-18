@@ -1,5 +1,9 @@
 # Local browser dependencies
 
+## MP3 export
+
+Audio Cutter loads [LAME](https://lame.sourceforge.io/) through the standalone ES module from [@breezystack/lamejs 1.2.7](https://github.com/gideonstele/lamejs/tree/1fb0ef5fa177413107e2e107d054a9b994e3f79c) in a worker only for MP3 exports. To reproduce it, run `npm pack --ignore-scripts @breezystack/lamejs@1.2.7` in a temporary directory. Copy `package/dist/lamejs.js` to `lamejs-1.2.7/lamejs.js` and `package/LICENSE` to `lamejs-1.2.7/NOTICE.txt`. The [LGPL](https://www.gnu.org/licenses/lgpl-3.0.txt) and [GPL](https://www.gnu.org/licenses/gpl-3.0.txt) texts are included alongside the module.
+
 ## Barcode labels
 
 `barcode/codec.mjs` contains JsBarcode 3.12.3 (MIT) for encoding and selected ZXing 0.21.3 readers (Apache-2.0) with ts-custom-error 3.3.1 (MIT). The build copies license files alongside the module. All processing runs locally.
