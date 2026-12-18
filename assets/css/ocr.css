@@ -1,0 +1,104 @@
+main:has(.ocr:not([hidden])) { max-width: 61rem }
+.ocr-language { font-size: .94rem; margin-block: 10px }
+.ocr-language button, .compare .ocr-language button { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 400; min-width: min(11rem,100%); text-align: left }
+.ocr-language button svg { fill: none; stroke: currentColor; stroke-width: 1.8; flex: none }
+.compare .ocr-language { margin: 0 0 14px }
+.ocr-chooser {
+  background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 12px;
+  padding: clamp(12px,3vw,22px); width: min(31rem,96vw); max-width: 96vw;
+  max-height: 92vh; max-height: 94dvh; overscroll-behavior: contain; overflow: auto
+}
+.ocr-chooser[open] { display: flex; flex-direction: column; gap: 6px }
+.ocr-chooser::backdrop { background: #191e19a3 }
+.ocr-chooser [data-close] { padding: 4px; font-size: 1.5rem; font-weight: 400 }
+.ocr-chooser h2 { margin: 0 }
+.ocr-chooser .check { font-weight: 600 }
+.ocr-found, .ocr-list bdi, .ocr-list small, .ocr-chooser .ocr-source { color: var(--secondary); font-size: .875rem }
+.ocr-chooser .ocr-chips { max-height: 100px; overflow: auto; padding: 2px; flex: none }
+.ocr-chips button { background: var(--selected); border-color: var(--action); font-size: .9rem; padding: 6px 10px }
+.ocr-list {
+  height: min(19rem,40vh); min-height: 7rem; overflow-y: auto; scrollbar-gutter: stable;
+  border-block: 1px solid var(--line); background: var(--surface)
+}
+.ocr-list label { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 8px; cursor: pointer }
+.ocr-list label + label { border-top: 1px solid var(--inset) }
+.ocr-list label:has(:checked) { color: var(--action); font-weight: 600; background: var(--selected) }
+.ocr-list label:focus-within { outline: 2px solid var(--focus); outline-offset: -2px }
+.ocr-list input[type=radio] { width: 20px; height: 20px; min-height: 20px; flex: none; margin: 0; accent-color: var(--action) }
+.ocr-list bdi { display: block; font-weight: 400 }
+.ocr-list small { white-space: nowrap; margin-left: auto; font-weight: 400 }
+.ocr-chooser p { margin: 0 }
+.ocr-chooser .ocr-size { color: var(--ink); margin-top: 4px; font-weight: 600 }
+.ocr-apply { margin-top: 6px }
+.ocr-apply [data-apply] { margin-left: auto }
+@media (max-height: 32rem) {
+  .ocr-chooser[open] { display: block }
+  .ocr-chooser .ocr-list { height: 9rem }
+}
+.ocr button { display: inline-flex; align-items: center; gap: 7px }
+.ocr button svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; flex: none }
+.ocr-lead { margin: 0 0 22px; max-width: 72ch }
+.ocr:has(#oc-work:not([hidden])) .ocr-lead, .ocr-welcome[hidden] ~ .ocr-hint { display: none }
+#oc-intake:has(.ocr-welcome:not([hidden])) {
+  position: relative; padding: clamp(18px,4vw,44px); border: 1px dashed var(--line);
+  border-radius: 10px; background: var(--surface)
+}
+.ocr-welcome svg { position: absolute; right: 3%; top: 50%; transform: translateY(-50%); width: 31% }
+.ocr-welcome h2 { font-size: clamp(1.8rem,4vw,2.4rem); margin: 0 }
+.ocr-welcome + .ocr-inputs { margin: 20px 0 12px }
+.ocr-welcome[hidden] + .ocr-inputs { margin: 0 }
+.ocr-hint { font-size: .9rem; margin-bottom: 0; max-width: 85ch }
+#oc-clear { margin-left: auto }
+#oc-stream video { display: block; max-width: 100%; max-height: 55vh; margin: 12px auto; background: var(--ink) }
+.ocr-options { margin: 18px 0; gap: 10px; align-items: end }
+.ocr-options .ocr-language { display: grid; gap: 4px; font-weight: 600; flex: 1 1 13rem; max-width: 20rem; margin: 0 }
+.ocr-options .check { margin-right: auto }
+.ocr-paging { flex-wrap: nowrap; gap: 5px }
+.ocr-paging select { flex: 1 }
+.ocr-paging button { flex: none }
+.ocr-progress { margin: 8px 0 }
+.ocr-progress p { flex: 1; max-width: none; margin: 4px 0 }
+.ocr-progress p:empty, #oc-saved:empty { display:none }
+.ocr-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; --sheet: clamp(320px,49vh,580px) }
+.ocr-head { border-top: 2px solid var(--action); padding: 7px 0; gap: 5px }
+.ocr-head h2 { font-size: 1.5rem; margin-right: auto }
+#oc-window, #oc-text {
+  height: var(--sheet); width: 100%; display: block; border: 1px solid var(--line);
+  border-radius: 6px; overflow: auto; background: var(--inset)
+}
+#oc-window { display: grid; align-items: safe center; justify-items: safe center }
+#oc-sheet { position: relative; width: 100%; max-width: calc((var(--sheet) - 2px) * var(--ratio,1)) }
+#oc-window.zoom { display: block }
+#oc-window.zoom #oc-sheet { width: 200%; max-width: none }
+#oc-sheet canvas { display: block; width: 100% }
+#oc-marks button {
+  display: block; position: absolute; padding: 0; min-height: 0; min-width: 0;
+  background: #ffb60047; border: 1px solid #a75b00; border-radius: 2px
+}
+#oc-marks button:hover, #oc-marks .current { outline: 2px solid var(--error) }
+#oc-text { padding: 14px; resize: vertical; color: var(--ink); background: var(--surface); font: inherit; line-height: 1.6 }
+.ocr-note { color: var(--secondary); font-size: .92rem; margin: 6px 0 }
+.ocr-note button { font-size: inherit; padding: 6px 9px }
+#oc-check { color: var(--warning) }
+#oc-results { padding-top: 10px; border-top: 1px solid var(--line) }
+#oc-results p { max-width: 85ch }
+#oc-results .row { margin: 12px 0 }
+@media (max-width: 55rem) {
+  .ocr-welcome svg { width: 24% }
+  .ocr-hint { max-width: 60ch }
+  .ocr-head button { padding: 6px 8px }
+}
+@media (max-width: 46rem) {
+  .ocr-columns { grid-template-columns: 1fr; gap: 8px; --sheet: clamp(210px,35vh,410px) }
+  .ocr-welcome svg { display: none }
+  #oc-clear { margin: 0 }
+  .ocr-options { margin: 12px 0 }
+  .ocr-options .ocr-language { max-width: none }
+  .ocr-inputs button, .ocr-options button, #oc-results button { flex: 1 1 auto }
+  .ocr-welcome[hidden] + .ocr-inputs button { padding-inline: 8px }
+  .ocr-welcome[hidden] + .ocr-inputs button svg { display: none }
+}
+@media (max-width: 24rem) {
+  .ocr-head h2 { font-size: 1.3rem }
+  .ocr-head button { padding-inline: 6px }
+}

@@ -4,7 +4,7 @@ export const pages = {
   home: {
     path:'/', label:'Utilities', name:'Jeerovan',
     title:'Free Image, PDF, QR and Text Tools | Jeerovan',
-    description:'Edit photos and PDFs, make GIFs, signatures, collages and favicons, pick colors, scan or create QR codes and count words. Files stay on your device.'
+    description:'Edit photos and PDFs, extract text from scans, make GIFs, signatures and collages, pick colors, scan or create QR codes and count words on your device.'
   },
   image: {
     heading:'Image Editor',
@@ -19,7 +19,7 @@ export const pages = {
   pdf: {
     heading:'PDF Tools',
     guide:['How to split, merge and export PDFs',
-      'To merge files, open them together and check the page order. To start a separate PDF, select the first page of the new document and choose Split before page.',
+      'To merge files, open them together and check the page order. For digitally signed PDFs, choose Open unsigned copy to work on a separate file. To split a PDF, select a page and choose Split before page.',
       'Use Perspective correction to straighten a scan. Only the corrected page becomes an image. Review the groups and choose Verify PDFs under Prepare files, then Download PDF for each group.'],
     path:'/pdf/', label:'PDF', name:'Jeerovan PDF Tools',
     title:'Split and Merge PDFs or Convert Photos to PDF | Jeerovan',
@@ -68,12 +68,12 @@ export const pages = {
   words: {
     heading:'Word and Character Counter',
     guide:['How to check a word or character limit',
-      'Paste a draft or open a TXT file or PDF with selectable text. Scanned pages need text recognition before they can be counted.',
+      'Paste a draft or open a TXT file, image or PDF. Choose the printed language before importing a scan. OCR reads images and PDF pages without selectable text. Check the recognized words before relying on the count.',
       'Enter a character limit. Spaces and line breaks count by default. Choose Exclude spaces if the form ignores whitespace. The remaining count updates as you edit.'],
     path:'/word-counter/', label:'Word Counter', name:'Jeerovan Word and Character Counter',
     title:'Word and Character Counter with Reading Time | Jeerovan',
     summary:'Count words and characters, check limits and clean up text.',
-    description:'Count words and characters with or without spaces in pasted text, TXT files and PDFs. Check character limits and estimate reading and speaking time.'
+    description:'Count words and characters in text, images and PDFs. Read scanned pages with OCR, check character limits and estimate reading and speaking time.'
   },
   colors: {
     heading:'Color Picker',
@@ -168,12 +168,22 @@ export const pages = {
   compare: {
     heading:'Text Compare & Diff Checker',
     guide:['How to compare and merge two versions',
-      'Paste a version on each side or open two files together. Compare two PDFs or a PDF with a text file. Only selectable text is extracted, and columns or line breaks may appear in a different order. Use the filters to ignore whitespace, blank lines, line endings or case.',
+      'Paste a version on each side or open two files together. Choose the printed language before opening images or scanned PDFs. Check OCR results for errors and unexpected line breaks. Use the filters to ignore whitespace, blank lines, line endings or case.',
       'Select a highlight or use the arrows to move between changes. Accept uses the revision and Reject keeps the original. Copy to original or revised edits that source directly. Download the merged text, a full comparison or just the changed lines.'],
     path:'/text-compare/',label:'Text Compare',name:'Jeerovan Text Compare and Diff Checker',
     title:'Text Compare & Diff Checker | Compare and Merge Text | Jeerovan',
     summary:'Compare text or PDFs and merge the changes you choose.',
-    description:'Compare pasted text, text files or PDFs with selectable text. Review differences by word, character or line and merge edits on your device.'
+    description:'Compare pasted text, text files, images and scanned PDFs with OCR. Review differences by word, character or line and merge edits on your device.'
+  },
+  ocr: {
+    heading:'OCR',
+    guide:['How to extract text from photos and scanned PDFs',
+      'Choose up to 25 pages of printed text. Check the crop and rotation. Under Printed language, search by name or code. Turn on Multiple languages for a mixed document, select the main language first, then choose Apply. Only selected models load when OCR runs.',
+      'PDF pages with selectable text open directly. Use Reread this page to scan them again. Check the highlighted words, names and numbers. Download the corrected text or make a new searchable PDF. The visible page stays an image, so editing the text does not redact the original.'],
+    path:'/ocr/',label:'OCR',name:'OCR',
+    title:'OCR',
+    summary:'Extract and edit printed text in over 100 languages.',
+    description:'Extract text from images and scanned PDFs in over 100 languages with on-device OCR. Review uncertain words and download a searchable PDF.'
   }
 }
 
@@ -223,6 +233,10 @@ export function metadata(key) {
 }
 
 export const icons = {
+  ocr: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <path d="M20 9h38l10 10v52H20z"/><path d="M58 9v11h10M30 26h18M30 36h28M30 46h24M30 56h18" fill="none"/>
+    <path d="M10 25V14h10M68 14h10v11M10 55v11h10M68 66h10V55" fill="none" stroke-width="3"/>
+    <path d="M8 40h72" stroke="var(--warning)" stroke-width="3"/></svg>`,
   compare: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <rect x="4" y="10" width="35" height="60" rx="4"/>
     <rect x="49" y="10" width="35" height="60" rx="4"/>

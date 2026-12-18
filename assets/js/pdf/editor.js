@@ -9,6 +9,13 @@ import {outputPanel} from './outputs.js'
 export function pdfEditor(root,icon,send) {
   root.innerHTML = `
     <p class="pdf-error" role="alert" tabindex="-1" hidden></p>
+    <div id="signed-choice" hidden>
+      <p>Make a separate PDF from the page content. Digital signatures, form fields, comments, links and bookmarks are omitted. Signature images printed on a page may still be visible.</p>
+      <div class="row">
+        <button class="primary" id="open-unsigned">Open unsigned copy</button>
+        <button id="cancel-unsigned">Cancel</button>
+      </div>
+    </div>
     <div id="reader-fallback" hidden>
       <p id="offline-size"></p>
       <button id="open-original">View original in browser</button>
@@ -34,6 +41,7 @@ export function pdfEditor(root,icon,send) {
     <input type="file" multiple id="photo-files" hidden accept="${imageAccept}">
     <div class="loaded" hidden>
       <div class="row spread"><strong id="document-name"></strong><button id="close">Clear</button></div>
+      <p id="unsigned-notice" data-kind="warning" hidden>Unsigned copy · The original file is unchanged. Review the pages before saving. Any visible signature marks do not sign this copy.</p>
       <div class="preview" id="page-view"></div>
       <fieldset>
         <legend id="page-count"></legend>
@@ -85,7 +93,17 @@ export function pdfEditor(root,icon,send) {
   const status=$('[role=status]')
   const alert=$('[role=alert]')
   let state,index=0,task,review,closePerspective,revision=0
-  let fallback
+  let fallback,pendingSigned
+  function dismissSigned() {
+    if(!pendingSigned) return
+    pendingSigned=null
+    $('#signed-choice').hidden=true
+    alert.hidden=true
+  }
+  $('#cancel-unsigned').onclick=dismissSigned
+  $('#open-unsigned').onclick=()=>{
+    if(pendingSigned) load(pendingSigned,false,[],true)
+  }
   $('#open-original').hidden=!navigator.pdfViewerEnabled
   $('#open-original').onclick=()=>{
     if (!fallback) return
@@ -157,6 +175,7 @@ export function pdfEditor(root,icon,send) {
     $('#send').disabled=$('#save-page').disabled=value
   }
   function stop() {
+    dismissSigned()
     task?.abort()
     task=null
     busy(false)
@@ -178,8 +197,11 @@ export function pdfEditor(root,icon,send) {
       const result=await action(signal)
       if (!signal.aborted) message(status,result || '')
     } catch(e) {
-      if (!signal.aborted) fail(failure+' '+(e?.message || 'Try another document.')+
-        (state?' Your previous page is still available.':''))
+      if (!signal.aborted) {
+        if(pendingSigned) fail(e.message)
+        else fail(failure+' '+(e?.message || 'Try another document.')+
+          (state?' Your previous page is still available.':''))
+      }
     } finally {
       clearTimeout(timer)
       if (task===controller) {task=null;busy(false)}
@@ -337,14 +359,19 @@ export function pdfEditor(root,icon,send) {
     $('#page-view').replaceChildren(canvas)
     $('#page-view').scrollIntoView({block:'nearest'})
   }
-  function load(files,photos=false,turns=[]) {
-    if (!files.length || (state && !confirm('Replace this document and its review decisions?'))) return false
+  function load(files,photos=false,turns=[],makeUnsigned=false) {
+    if (!files.length || (state && !makeUnsigned && !confirm('Replace this document and its review decisions?'))) return false
     fallback=null
     $('#reader-fallback').hidden=true
     $('#offline-result').textContent=$('#offline-count').value=$('#offline-ranges').value=''
     const total=files.reduce((n,f)=>n+f.size,0)
     job('Opening '+bytes(total)+'…',async signal=>{
-      const session=await intake(files,photos,signal,i=>message(status,'Opening '+(i+1)+' of '+files.length+' · '+bytes(total)+'…')).catch(error=>{
+      const progress=i=>message(status,(makeUnsigned?'Preparing unsigned copies · ':'Opening ')+(i+1)+' of '+files.length+' · '+bytes(total)+'…')
+      const session=await intake(files,photos,signal,progress,makeUnsigned).catch(error=>{
+        if(!signal.aborted && !makeUnsigned && error.code==='SIGNED_PDF') {
+          pendingSigned=files
+          $('#signed-choice').hidden=false
+        }
         if (!signal.aborted && !photos && files.length===1 && /PDF\.js|worker/i.test(error.message)) {
           fallback=files[0]
           $('#offline-size').textContent='Selected PDF · '+bytes(total)+' · '+exactBytes(total)
@@ -368,8 +395,11 @@ export function pdfEditor(root,icon,send) {
       state.pages.forEach(p=>p.original=p.number)
       index=0
       review=new AbortController()
-      $('#document-name').textContent=(files.length===1?files[0].name:files.length+(photos?' photos':' PDFs'))+' · '+bytes(total)
-      $('#document-name').title=exactBytes(total)
+      const sources=[...session.sources.values()]
+      const workingSize=sources.reduce((n,s)=>n+s.file.size,0)
+      $('#document-name').textContent=(files.length===1?sources[0].file.name:files.length+(photos?' photos':' PDFs'))+' · '+bytes(workingSize)
+      $('#document-name').title=exactBytes(workingSize)
+      $('#unsigned-notice').hidden=!sources.some(s=>s.unsigned)
       $('.empty').hidden=true
       $('.loaded').hidden=false
       refresh()
@@ -490,6 +520,7 @@ export function pdfEditor(root,icon,send) {
   $('#send').onclick=()=>exportPage(true)
   $('#save-page').onclick=()=>exportPage(false)
   function cancel() {
+    dismissSigned()
     closePerspective?.()
     if (task) {
       stop()

@@ -2,7 +2,8 @@ import {message,downloadFile,bytes} from '../shared/controls.js'
 import {view} from './view.js'
 import {sheet} from './sheet.js'
 import {applyChange,compare,editSource,filters,normalize,merge,validate,readText,eolName,bytesOf,maxBytes} from './model.mjs'
-import {pdfText} from '../pdf/reader.js'
+import {readDocument} from '../ocr/import.js'
+import {bindLanguagePicker} from '../ocr/picker.js'
 import {activeFilters,report} from './report.mjs'
 
 const example=[
@@ -13,21 +14,17 @@ const sides=['a','b']
 const empty=()=>({a:'',b:'',files:{}})
 const number=n=>n.toLocaleString('en-US')
 
-async function readSource(file,signal,progress) {
-  const pdf=/\.pdf$/i.test(file.name) || file.type==='application/pdf' || await file.slice(0,5).text()==='%PDF-'
-  signal.throwIfAborted()
-  if(!pdf) return {text:await readText(file),meta:{name:file.name}}
-  // Apply the comparison limit to extracted text, not the PDF container.
+async function readSource(file,signal,progress,language) {
+  // Apply the comparison limit as each page contributes text.
   let size=0
-  const {text,blank,total}=await pdfText(file,signal,(page,count,content)=>{
+  const result=await readDocument(file,signal,language,progress,content=>{
     if(content) size+=bytesOf(content)+(size?2:0)
     if(size>maxBytes) throw Error('Extracted text exceeds 1 MB. Choose a shorter PDF.')
-    progress('Reading PDF page '+page+' of '+count+'…')
   })
+  if(!result) return {text:await readText(file),meta:{name:file.name}}
+  const {text,note,blank}=result
   validate(text)
-  const pages=total+(total===1?' page':' pages')
-  const skipped=blank?' · Skipped '+blank+(blank===1?' page':' pages')+' without selectable text.':''
-  return {text,meta:{name:file.name,note:'PDF · '+pages+skipped,blank}}
+  return {text,meta:{name:file.name,note,blank}}
 }
 
 export function textCompare(root) {
@@ -35,6 +32,7 @@ export function textCompare(root) {
   root.innerHTML=view()
   const get=id=>root.querySelector('#tc-'+id)
   const status=get('message'),saved=get('saved')
+  bindLanguagePicker(get('ocr'),status)
   const back=[],forward=[]
   let source=empty(),options={level:'word'},decisions=[],active=0,result
   let timer,worker,typing
@@ -227,10 +225,11 @@ export function textCompare(root) {
       // Read a pair sequentially to release each PDF before opening the next.
       // Commit both together, so a failure cannot replace just one version.
       const loaded=[]
+      const language=get('ocr').value
       for(const [i,file] of list.entries()) {
         current=file.name
         const progress=text=>message(get('info-'+targets[i]),text)
-        loaded.push(await readSource(file,signal,progress))
+        loaded.push(await readSource(file,signal,progress,language))
         signal.throwIfAborted()
       }
       const next={...source,files:{...source.files}}
@@ -254,6 +253,11 @@ export function textCompare(root) {
     area.oninput=()=>update(k,area.value)
     area.onblur=()=>typing=null
     area.onpaste=e=>{
+      if(e.clipboardData?.files.length) {
+        e.preventDefault()
+        open(k,e.clipboardData.files)
+        return
+      }
       const pasted=e.clipboardData?.getData('text/plain')
       if(!pasted || area.selectionStart!==0 || area.selectionEnd!==area.value.length) return
       e.preventDefault()
@@ -348,5 +352,15 @@ export function textCompare(root) {
     catch {get('output').focus();get('output').select();message(saved,'Text selected. Use Copy on your device.')}
   }
   refresh()
-  return {cancel(){cancelImports();message(status,'');message(saved,'')}}
+  return {
+    cancel(){cancelImports();message(status,'');message(saved,'')},
+    receive(text) {
+      validate(text)
+      const side=source.a?'b':'a'
+      if(source[side] && !confirm('Replace the revised version in Text Compare?')) return false
+      cancelImports()
+      replace({...source,[side]:text,files:{...source.files,[side]:{name:'Extracted text'}}})
+      return true
+    }
+  }
 }

@@ -9,6 +9,32 @@ const key = PDFName.of
 const asPdf = data => new Blob([data],{type:'application/pdf'})
 const reject = message => { throw new Error(message) }
 
+// Build a fresh document from page content. Saving a modified source catalog
+// could retain old signature dictionaries, widgets or incremental revisions.
+export async function unsignedCopy(file,count,signal) {
+  const src=await PDFDocument.load(await file.arrayBuffer(),{updateMetadata:false,throwOnInvalidObject:true})
+  signal.throwIfAborted()
+  if(src.isEncrypted || src.getPageCount()!==count) reject('Could not verify the pages of the signed PDF.')
+  const keep=new Set(['Type','Parent','Resources','Contents','Group','UserUnit','Rotate',
+    'MediaBox','CropBox','TrimBox','BleedBox','ArtBox'].map(key))
+  for(const page of src.getPages()) {
+    for(const k of page.node.keys()) if(!keep.has(k)) page.node.delete(k)
+  }
+  const dst=await PDFDocument.create()
+  dst.setTitle('Unsigned copy')
+  const pages=await dst.copyPages(src,src.getPageIndices())
+  pages.forEach(page=>dst.addPage(page))
+  for(const [,obj] of dst.context.enumerateIndirectObjects()) {
+    const dict=obj instanceof PDFRawStream?obj.dict:obj
+    if(!dict.lookup || !dict.has) continue
+    if(dict.has(key('ByteRange')) || String(dict.lookup(key('Type')))==='/Sig' || String(dict.lookup(key('FT')))==='/Sig') {
+      reject('This document still references a digital signature. No copy was created.')
+    }
+  }
+  signal.throwIfAborted()
+  return new File([await dst.save()],file.name.replace(/\.pdf$/i,'')+'-unsigned.pdf',{type:'application/pdf'})
+}
+
 async function parsed(source) {
   const doc = await PDFDocument.load(await source.file.arrayBuffer(),{updateMetadata:false,throwOnInvalidObject:true})
   const unsupported = ['AcroForm','Names','OpenAction','AA','Outlines','Dests','OCProperties','Perms','Collection','StructTreeRoot','AF','Threads','PageLabels','OutputIntents']
@@ -21,7 +47,12 @@ async function parsed(source) {
 
 const boxes = page => ['Media','Crop','Trim','Art','Bleed'].map(k=>page['get'+k+'Box']())
 const same = (a,b) => JSON.stringify(a)===JSON.stringify(b)
-const digest = async data => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)))
+// Web Crypto digests require a secure context. On HTTP LAN previews compare
+// the original byte arrays directly, without weakening the equality check.
+const digest = async data => crypto.subtle
+  ? new Uint8Array(await crypto.subtle.digest('SHA-256',data))
+  : data instanceof ArrayBuffer ? new Uint8Array(data) : data
+const equalBytes=(a,b)=>a.length===b.length && a.every((v,i)=>v===b[i])
 
 // Remove source page references before copying to avoid importing omitted pages.
 async function copyGroup(items,sources,signal) {
@@ -106,11 +137,15 @@ async function fingerprint(doc,item,items,output,signal) {
     } else if (a.url) links.push([a.rect,a.url])
     else reject('Cannot verify a link destination.')
   }
-  const view = await renderPage(doc,item,signal,1200)
+  return {content:[page.view,page.userUnit,(page.rotate+item.turns*90)%360,text,links],
+    hash:await pixelHash(doc,item,signal,1200)}
+}
+
+async function pixelHash(doc,item,signal,edge) {
+  const view = await renderPage(doc,item,signal,edge)
   const data = view.getContext('2d').getImageData(0,0,view.width,view.height).data
-  const hash = await digest(data)
   view.width=0
-  return [page.view,page.userUnit,(page.rotate+item.turns*90)%360,text,links,hash]
+  return digest(data)
 }
 
 async function verify(blob,items,sources,signal,frames) {
@@ -125,7 +160,7 @@ async function verify(blob,items,sources,signal,frames) {
         const page=await out.getPage(i+1)
         const {width,height,gray,hash} = frames[i]
         const objects=embedded.getPage(i).node.Resources().lookup(key('XObject'))
-        if (objects.keys().length!==1 || !same(hash,await digest(objects.lookup(objects.keys()[0]).contents))) {
+        if (objects.keys().length!==1 || !equalBytes(hash,await digest(objects.lookup(objects.keys()[0]).contents))) {
           reject('Embedded image bytes changed on page '+(i+1)+'.')
         }
         const canvas = await renderPage(out,target,signal,600)
@@ -135,9 +170,19 @@ async function verify(blob,items,sources,signal,frames) {
         if (page.rotate!==0 || Math.abs(page.view[2]-width)>.01 || Math.abs(page.view[3]-height)>.01 ||
             error>6 || !(await page.getOperatorList()).fnArray.length) reject('Photo verification failed on page '+(i+1)+'.')
       } else {
-        const before=await fingerprint(sources.get(item.source).doc,item,items,false,signal)
+        const original=sources.get(item.source).doc
+        const before=await fingerprint(original,item,items,false,signal)
         const after=await fingerprint(out,target,items,true,signal)
-        if (!same(before,after)) reject('Page '+item.number+' changed during verification. Keep the original.')
+        const changed='Page '+item.number+' changed during verification. Keep the original.'
+        if (!same(before.content,after.content)) reject(changed)
+        // Edge can rasterize the same densely typeset page differently at
+        // fractional zoom. Require an exact match at higher resolution too
+        // before accepting any pair that differed on the first pass.
+        if (!equalBytes(before.hash,after.hash)) {
+          const left=await pixelHash(original,item,signal,2400)
+          const right=await pixelHash(out,target,signal,2400)
+          if (!equalBytes(left,right)) reject(changed)
+        }
       }
     }
   } finally { await out.loadingTask.destroy() }
@@ -225,7 +270,8 @@ export async function generate(items,sources,options,signal,progress) {
     const {blob,frames} = whole ? {blob:first.file} : await copyGroup(items,sources,signal)
     if (blob.size>limit) reject(bytes(blob.size)+' exceeds the limit. Increase it or split only if separate uploads are allowed.')
     if (!whole) await verify(blob,items,sources,signal,frames)
-    return {blob,description:whole ? 'Unchanged original' : frames ? 'Corrected pages saved as images · remaining pages checked' : 'Text, links and appearance checked'}
+    const original=first.unsigned?'Unsigned copy':'Unchanged original'
+    return {blob,description:whole ? original : frames ? 'Corrected pages saved as images · remaining pages checked' : 'Text, links and appearance checked'}
   }
   if (scan) await proveScan(sources,signal)
   let smallest=Infinity

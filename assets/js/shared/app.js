@@ -16,6 +16,7 @@ import {audioCutter} from '../audio/editor.js'
 import {resumeBuilder} from '../resume/editor.js'
 import {videoMaker} from '../video/editor.js'
 import {textCompare} from '../compare/editor.js'
+import {ocrEditor} from '../ocr/editor.js'
 import {signatureFile} from '../invoice/files.js'
 import {pages,icons,metadata,homeContent,homeLinks,pageHeading,guideContent} from './pages.mjs'
 
@@ -37,7 +38,7 @@ function sendPhotos(files,turns) {
 }
 const image = imageEditor(sections.image.querySelector('.editor'),icons.image,sendPhotos)
 const batch = batchEditor(sections.image.querySelector('#batch'),sendPhotos)
-let collage, favicon, qr, words, generator, colors, gif, signature, billing, meme, barcode, audio, resume, video, comparison
+let collage, favicon, qr, words, generator, colors, gif, signature, billing, meme, barcode, audio, resume, video, comparison, ocr
 async function editImage(file,signal) {
   signal.addEventListener('abort', image.cancel, {once:true})
   try {
@@ -72,6 +73,11 @@ function display() {
   if (next === 'resume' && !resume) resume=resumeBuilder(sections.resume)
   if (next === 'video' && !video) video=videoMaker(sections.video)
   if (next === 'compare' && !comparison) comparison=textCompare(sections.compare)
+  if (next === 'ocr' && !ocr) ocr=ocrEditor(sections.ocr,(target,text)=>{
+    if(target==='words') words ??= wordCounter(sections.words)
+    else comparison ??= textCompare(sections.compare)
+    if((target==='words'?words:comparison).receive(text)) navigate(pages[target].path)
+  })
   if (next === 'signature' && !signature) signature = signatureMaker(sections.signature,editImage)
   if (next === 'invoice' && !billing) billing=invoiceMaker(sections.invoice,{
     getSignature() {
@@ -111,6 +117,7 @@ function display() {
     if (current === 'resume') resume.cancel()
     if (current === 'video') video.cancel()
     if (current === 'compare') comparison.cancel()
+    if (current === 'ocr') ocr.cancel()
     if (current === 'signature') signature.cancel()
     if (current === 'invoice') billing.cancel()
   }

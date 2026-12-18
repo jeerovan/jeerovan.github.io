@@ -1,5 +1,6 @@
 import {filters} from './model.mjs'
 import {pages} from '../shared/pages.mjs'
+import {languagePicker} from '../ocr/picker.js'
 
 const icons={
   open:'M4 15v4h16v-4M12 15V4m-5 5 5-5 5 5',
@@ -25,7 +26,7 @@ function field(side,title) {
       ${button('open-'+side,'Open file','open')}
       <button id="tc-stop-${side}" type="button" hidden>Cancel import</button>
     </div>
-    <textarea id="tc-${side}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste ${title.toLowerCase()} text or drop a file…"></textarea>
+    <textarea id="tc-${side}" dir="auto" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste ${title.toLowerCase()} text or drop a file…"></textarea>
     <div class="tc-meta"><span id="tc-name-${side}"></span><span id="tc-count-${side}"></span></div>
     <p class="tc-import" id="tc-info-${side}" role="status"></p>
   </div>`
@@ -40,6 +41,7 @@ export function view() {
       ${button('clear','Clear both texts','clear',true)}
     </div>
   </div>
+  ${languagePicker('tc-ocr')}
   <div class="tc-panes">${field('a','Original')}${field('b','Revised')}</div>
   <div class="tc-settings row">
     <label>Compare by <select id="tc-level"><option value="word">Word</option><option value="character">Character</option><option value="line">Line</option></select></label>
@@ -56,7 +58,7 @@ export function view() {
     </div>
     <div>${button('example','Try example')}</div>
   </div>
-  <p id="tc-format">Open or drop one or two PDFs, text files or source files. Each side supports up to 1 MB of text and 20,000 lines. Scanned pages need text recognition first.</p>
+  <p id="tc-format">Open or drop images, PDFs, text or source files. OCR reads images and pages without selectable text. Each side supports up to 1 MB of text and 20,000 lines.</p>
   <div id="tc-results" hidden>
     <div class="row spread tc-heading">
       <h2 id="tc-total" aria-live="polite"></h2>
@@ -95,7 +97,7 @@ export function view() {
       </div>
     </div>
     <p id="tc-progress"></p>
-    <textarea readonly spellcheck="false" id="tc-output"></textarea>
+    <textarea readonly spellcheck="false" dir="auto" id="tc-output"></textarea>
     <div class="row tc-files">
       ${button('save','Download TXT') }${button('copy','Copy text')}
       <div class="row">

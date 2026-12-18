@@ -1,7 +1,9 @@
 import {pages} from '../shared/pages.mjs'
 import {message,download} from '../shared/controls.js'
 import {Draft} from '../shared/rules.js'
-import {pdfText} from '../pdf/reader.js'
+import {readDocument} from '../ocr/import.js'
+import {languagePicker,bindLanguagePicker} from '../ocr/picker.js'
+import {imageAccept} from '../image/codec.js'
 
 const fmt = n => n.toLocaleString('en-US')
 function duration(words,rate) {
@@ -32,9 +34,12 @@ export function wordCounter(root) {
       <label class="check"><input type="checkbox">Exclude spaces</label>
       <output aria-live="polite"></output>
     </div>
+    <div class="row">
+      <input type="file" accept=".txt,text/plain,.pdf,application/pdf,${imageAccept}" hidden>
+      <button id="text-import">Open text, image or PDF</button><button id="text-stop" hidden>Cancel</button>
+      ${languagePicker('text-ocr')}
+    </div>
     <div class="row actions">
-      <input type="file" accept=".txt,text/plain,.pdf,application/pdf" hidden>
-      <button id="text-import">Open TXT or PDF</button><button id="text-stop" hidden>Cancel</button>
       <button id="text-copy" class="primary">Copy text</button><button id="text-save">Save TXT</button>
       <button id="text-undo">Undo</button><button id="text-clear">Clear</button>
     </div>
@@ -46,11 +51,12 @@ export function wordCounter(root) {
     <details>
       <summary>How counts work</summary>
       <p>Characters include spaces and line breaks. Without spaces excludes all whitespace. Blank lines separate paragraphs. Reading time assumes 200 words per minute and speaking time assumes 130.</p>
-      <p>Import UTF-8 text or a PDF with selectable text. Scanned images need text recognition first. Everything stays in this tab.</p>
+      <p>Open UTF-8 text, a photo or a PDF. OCR reads images and pages without selectable text. To adjust the crop or check uncertain words, open <a href="/ocr/">OCR</a>. Everything stays in this tab.</p>
     </details>`
   const $ = selector=>root.querySelector(selector)
   const field = $('textarea'), limit = $('[type=number]'), exclude = $('[type=checkbox]')
   const status = $('[role=status]'), output = $('output')
+  bindLanguagePicker($('#text-ocr'),status)
   const input = $('[type=file]')
   const draft = new Draft()
   const worker = new Worker(new URL('./counts.js',import.meta.url))
@@ -109,9 +115,19 @@ export function wordCounter(root) {
   }
   $('#text-import').onclick = ()=>input.click()
   $('#text-stop').onclick = cancel
-  input.onchange = async ()=>{
-    const file = input.files[0]
-    input.value = ''
+  input.onchange=()=>{open(input.files[0]);input.value=''}
+  field.ondragover=e=>{if(e.dataTransfer.types.includes('Files')) e.preventDefault()}
+  field.ondrop=e=>{
+    if(!e.dataTransfer.files.length) return
+    e.preventDefault()
+    open(e.dataTransfer.files[0])
+  }
+  field.onpaste=e=>{
+    if(!e.clipboardData?.files.length) return
+    e.preventDefault()
+    open(e.clipboardData.files[0])
+  }
+  async function open(file) {
     if (!file) return
     cancel()
     loading = new AbortController()
@@ -120,10 +136,10 @@ export function wordCounter(root) {
     field.readOnly = true
     message(status,'Reading file…')
     try {
-      let result
-      if (/\.pdf$/i.test(file.name) || file.type==='application/pdf') result = await pdfText(file,signal)
-      else {
-        if (!/\.txt$/i.test(file.name) && file.type!=='text/plain') throw new Error('Choose a TXT or PDF file.')
+      const progress=text=>message(status,text)
+      let result=await readDocument(file,signal,$('#text-ocr').value,progress)
+      if (!result) {
+        if (!/\.txt$/i.test(file.name) && file.type!=='text/plain') throw new Error('Choose a TXT file, image or PDF.')
         const text = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
         if (text.includes('\0')) throw new Error('Choose a UTF-8 text file.')
         result = {text}
@@ -131,8 +147,7 @@ export function wordCounter(root) {
       signal.throwIfAborted()
       cancel()
       replace(result.text)
-      if (result.blank) message(status,'Skipped pages without selectable text ('+result.blank+').','warning')
-      else message(status,'Imported '+file.name+'.','success')
+      message(status,'Imported '+file.name+'. '+(result.note || ''),result.blank?'warning':'success')
     } catch (error) {
       if (signal.aborted) return
       cancel()
@@ -157,5 +172,10 @@ export function wordCounter(root) {
     draft.invalidate()
   }
   update()
-  return {cancel}
+  return {cancel,receive(text) {
+    if(field.value && field.value!==text && !confirm('Replace the current text in Word Counter?')) return false
+    cancel()
+    replace(text)
+    return true
+  }}
 }

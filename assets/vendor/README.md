@@ -1,5 +1,31 @@
 # Local browser dependencies
 
+## Printed text recognition
+
+The OCR tool uses the unmodified browser worker from [Tesseract.js 7.0.0](https://github.com/naptha/tesseract.js) and the three LSTM-only builds from [tesseract.js-core 7.0.0](https://github.com/naptha/tesseract.js-core). See the [worker license](tesseract-7.0.0/LICENSE.md), [third-party notices](tesseract-7.0.0/worker.min.js.LICENSE.txt) and [core license](tesseract-7.0.0/LICENSE). The worker selects one WebAssembly build per session according to SIMD support. The worker protocol in `assets/js/ocr/engine.js` is version-specific.
+
+To reproduce, install these exact packages with `npm install --ignore-scripts --save-exact` outside the website. Copy `dist/worker.min.js`, its notices, the licenses and `tesseract-core*-lstm.wasm.js`. Copy only `4.0.0_best_int/<code>.traineddata.gz` from each [language data package](https://github.com/naptha/tessdata). The npm wrappers list MIT. The upstream [Tesseract language models](https://github.com/tesseract-ocr/tessdata_best) are distributed under Apache 2.0. English, Hindi, Bengali, Marathi and Tamil use these local models.
+
+The other 118 models come from the [pinned Apache 2.0 tessdata_fast repository](https://github.com/tesseract-ocr/tessdata_fast/tree/87416418657359cb625c412a48b6e1d6d41c29bd). OCR fetches selected models from `raw.githubusercontent.com` without cookies or a referrer. The host can see the requested language codes. Recognition and all document processing run on the device. Fetch checks the SHA-256 integrity value and can reuse cached responses. If the browser has evicted a model, it will need a connection to download it again.
+
+For upgrades review all root `*.traineddata` files. Exclude the equation and orientation data (`equ` and `osd`) and the `frk` symlink to `deu_latf`. Script-wide packs are separate from the language list. Update the revision in `assets/js/ocr/packs.mjs` together with byte lengths and Base64 SHA-256 values of the raw remote files. Local entries have only a compressed byte length. Update names and aliases in `assets/js/ocr/languages.mjs` and run the [model audit](../../tests/README.md).
+
+Searchable PDF export loads [bidi-js 1.0.3](https://www.npmjs.com/package/bidi-js/v/1.0.3) for lines containing right-to-left scripts. Copy `dist/bidi.min.mjs` and the [MIT license](bidi-js-1.0.3/LICENSE.txt) from the npm archive with integrity `sha512-RKshQI1R3YQ+n9YJz2QQ147P66ELpa1FQEg20Dk8oW9t2KgLbpDLLp9aGZ7y8WHSshDknG0bknqGw5/tyCs5tw==`.
+
+The 573-byte invisible search font is the byte array from [Tesseract 5.5.2 pdf_ttf.h](https://github.com/tesseract-ocr/tesseract/blob/5.5.2/src/api/pdf_ttf.h), authored by Zdenko Podobny, copyright 2020 Google Inc., Apache 2.0. Extract the hexadecimal byte values in order as `pdf.ttf`. Its SHA-256 is `DBBBBA44717F3C6DFDB4AB8DD5D231BA16EF002D75CEDB820824CE6063C0A5EE`.
+
+Npm archive integrity values
+
+```
+tesseract.js@7.0.0       sha512-exPBkd+z+wM1BuMkx/Bjv43OeLBxhL5kKWsz/9JY+DXcXdiBjiAch0V49QR3oAJqCaL5qURE0vx9Eo+G5YE7mA==
+tesseract.js-core@7.0.0  sha512-WnNH518NzmbSq9zgTPeoF8c+xmilS8rFIl1YKbk/ptuuc7p6cLNELNuPAzcmsYw450ca6bLa8j3t0VAtq435Vw==
+@tesseract.js-data/eng@1.0.0  sha512-mbTumm6KQPUHyzTPQaF3ObXYnx0SqqfV2nabqFVQBwD6Kl7PhGSLSzOlfFTWy0P3BjghaSKA2W9GB19Jk+ZcTg==
+@tesseract.js-data/hin@1.0.0  sha512-MB6WY6g4SAtrs+Xuyz5JDDsLFCykCwIESV7M9KkyxF71bxBqhLa8e7GJi5yGa/Wl6V4nuC7LWX/EMdSyTINTvg==
+@tesseract.js-data/mar@1.0.0  sha512-3B83EhpgASO72vWSCqVUWDscEeN5e1vGEEeVrm2HNvu7k7yG/zNK6LRy8T9XlBd5aT7S69vOoHPz7dBcEzXmyQ==
+@tesseract.js-data/ben@1.0.0  sha512-KFbl8YlVGZnhlJmlM45j1Cndek8QCGMwXu8JNtE8c4oDgKCy8c1PviIWC5ih5hBGjMPHi6yBaR+Gr0FRda/pIg==
+@tesseract.js-data/tam@1.0.0  sha512-WzseHnA88dfhrGZJ8DWHc2+o3l3L+yA/LTAGHPrpgIUD1I24kfd9dhQ+s8CvxLxa1awr7fdncUsQIqo0p+HRnQ==
+```
+
 ## Video processing
 
 Video Maker loads the unmodified [Mediabunny 1.66.8 module and source package](https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.8.tgz) on demand. The TypeScript source is under `package/src` and is distributed under the [Mozilla Public License 2.0](mediabunny-1.66.8/LICENSE).

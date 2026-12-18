@@ -102,13 +102,14 @@ export function outputPanel(root,getState) {
   }
   function names() {
     const used=new Set()
-    const {analysis}=getState()
+    const {analysis,sources}=getState()
     const prefix=$('#prefix').value.trim()
     plan.forEach((entry,i)=>{
       const data=analysis.get(entry.items[0].id)
-      const fallback='Document '+String(i+1).padStart(2,'0')
+      const unsigned=entry.items.some(p=>sources.get(p.source).unsigned)
+      const fallback=(unsigned?'Unsigned copy ':'Document ')+String(i+1).padStart(2,'0')
       const suggested=prefix ? prefix+' '+String(i+1).padStart(2,'0') :
-        data?.heading ? [data.heading,data.date].filter(Boolean).join(' ') : fallback
+        data?.heading ? [unsigned?'Unsigned':null,data.heading,data.date].filter(Boolean).join(' ') : fallback
       entry.name=uniqueName(entry.settings.name || suggested,fallback,used)
       entry.label.textContent=entry.name
       entry.field.placeholder=suggested
@@ -116,7 +117,7 @@ export function outputPanel(root,getState) {
   }
   function refresh() {
     cancel()
-    const {map,photos}=getState()
+    const {map,photos,sources}=getState()
     const area=$('#file-plan')
     area.replaceChildren()
     $('#print-photos').hidden=!photos
@@ -125,6 +126,7 @@ export function outputPanel(root,getState) {
     $('#advice').textContent=!map.valid ? 'Restore a page or merge the empty group.' :
       photos ? 'Confirm the order above. Each photo gets its own page. Transparent areas print white.' :
       map.groups.some(group=>group.some(p=>p.correction)) ? 'Corrected pages will be images without selectable text or clickable links. Review them before downloading.' :
+      [...sources.values()].some(s=>s.unsigned) ? 'Review the unsigned pages before saving. The new files do not carry the original digital signatures.' :
       'Review suggested splits before verifying. Unedited documents keep their original bytes.'
     $('#generate').disabled=$('#print-photos').disabled=!map.valid
     plan=[]

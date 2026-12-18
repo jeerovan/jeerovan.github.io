@@ -23,9 +23,16 @@ export async function openPdf(file, signal, {textOnly=false}={}) {
     // Text extraction reads the existing page content without rewriting the document.
     if (textOnly) return doc
     const {info} = await doc.getMetadata()
-    if (info.IsSignaturesPresent) throw new Error('This PDF contains a digital signature. Editing could invalidate it. Choose an unsigned copy.')
     if (info.EncryptFilterName) throw new Error('This PDF is encrypted. Choose an unprotected copy.')
-    if (info.IsAcroFormPresent || info.IsXFAPresent || await doc.getFieldObjects())
+    if (info.IsXFAPresent) throw new Error('This PDF contains an interactive XFA form. Choose a static PDF.')
+    const fields=await doc.getFieldObjects()
+    if (info.IsSignaturesPresent || Object.values(fields || {}).some(group=>group.some(field=>field.type==='signature'))) {
+      const error=new Error('A digital signature field was detected. The original will stay unchanged.')
+      error.code='SIGNED_PDF'
+      error.pages=doc.numPages
+      throw error
+    }
+    if (info.IsAcroFormPresent || fields)
       throw new Error('This PDF contains an interactive form. Choose a copy without form fields.')
     return doc
   } catch (error) {
@@ -39,7 +46,7 @@ export async function openPdf(file, signal, {textOnly=false}={}) {
   }
 }
 
-export async function pdfText(file,signal,onPage) {
+export async function pdfText(file,signal,onPage,readScan) {
   const doc = await openPdf(file,signal,{textOnly:true})
   const pages = []
   let blank = 0
@@ -51,14 +58,20 @@ export async function pdfText(file,signal,onPage) {
         signal.throwIfAborted()
         const {items} = await page.getTextContent()
         signal.throwIfAborted()
-        const text = items.map(item=>(item.str || '')+(item.hasEOL ? '\n' : '')).join('').trim()
+        let text = items.map(item=>(item.str || '')+(item.hasEOL ? '\n' : '')).join('').trim()
+        if (!text && readScan) {
+          text=await readScan(doc,i)
+          signal.throwIfAborted()
+        }
         onPage?.(i,doc.numPages,text)
         if (text) pages.push(text)
         else blank++
       } finally { page.cleanup() }
     }
   } finally { await doc.loadingTask.destroy() }
-  if (!pages.length) throw new Error('No selectable text found. Scanned pages need text recognition first.')
+  if (!pages.length) throw new Error(readScan
+    ? 'No selectable text or readable print found. Check the OCR language or try a clearer scan.'
+    : 'No selectable text found. Choose an OCR language to read scanned pages.')
   return {text:pages.join('\n\n'),blank,total:pages.length+blank}
 }
 

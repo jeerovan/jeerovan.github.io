@@ -2,14 +2,14 @@ import {decode, draw, detect, geometry, initialSize} from '../image/codec.js'
 import {orient,rectify} from '../image/perspective.js'
 import {openPdf,renderPage} from './reader.js'
 
-export async function intake(files, photos, signal, progress) {
+export async function intake(files, photos, signal, progress, makeUnsigned=false) {
   const pages = []
   const sources = new Map()
   try {
     for (const [i,file] of files.entries()) {
       signal.throwIfAborted()
       progress(i)
-      const id = crypto.randomUUID()
+      const id = crypto.getRandomValues(new Uint32Array(4)).join('-')
       const source = {id,file,photos}
       sources.set(id,source)
       if (photos) {
@@ -18,7 +18,22 @@ export async function intake(files, photos, signal, progress) {
         source.width = image.width
         source.height = image.height
         image.close?.()
-      } else source.doc = await openPdf(file,signal)
+      } else {
+        try {
+          source.doc=await openPdf(file,signal)
+        } catch(error) {
+          if(error.code!=='SIGNED_PDF' || !makeUnsigned) throw error
+          signal.throwIfAborted()
+          const {unsignedCopy}=await import('./writer.js')
+          const copy=await unsignedCopy(file,error.pages,signal)
+          signal.throwIfAborted()
+          source.doc=await openPdf(copy,signal)
+          if(source.doc.numPages!==error.pages) throw new Error('Page count changed while creating the unsigned copy.')
+          // Even an unedited export must use the new bytes.
+          source.file=copy
+          source.unsigned=true
+        }
+      }
       const count = photos ? 1 : source.doc.numPages
       for (let n=1;n<=count;n++) {
         pages.push({id:id+'-'+n,source:id,local:n,number:pages.length+1,turns:0,excluded:false,
