@@ -1,29 +1,8 @@
 import {kinds,money,displayDate,words,features} from './model.mjs'
+import {fontCSS,wrap} from '../shared/document.js'
 
 const meter=document.createElement('canvas').getContext('2d')
 const ink='#212932',muted='#4a5660'
-export function fontCSS({font,size,bold}) {
-  return (bold?'bold ':'')+size+'px '+({Sans:'Arial',Serif:'"Times New Roman"',Mono:'"Courier New"'})[font]
-}
-function wrap(text,style,width) {
-  meter.font=fontCSS(style)
-  const out=[]
-  for(const part of String(text).split('\n')) {
-    let line=''
-    for(const word of part.split(/\s+/)) {
-      const next=(line?line+' ':'')+word
-      if (meter.measureText(next).width<=width) { line=next; continue }
-      if (line) out.push(line)
-      line=''
-      for(const c of word) {
-        if (line && meter.measureText(line+c).width>width) { out.push(line); line='' }
-        line+=c
-      }
-    }
-    out.push(line)
-  }
-  return out
-}
 
 // Coordinates are printer points. Preview, print, PNG and PDF consume the same pages.
 export function layout(d,c,assets) {

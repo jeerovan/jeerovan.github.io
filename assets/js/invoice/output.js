@@ -1,31 +1,8 @@
-import {fontCSS} from './layout.js'
+import {paint,drawText} from '../shared/document.js'
+export {paint}
 import {encode} from '../image/codec.js'
 import {zip} from '../favicon/zip.js'
 import {kinds,features} from './model.mjs'
-
-function drawText(ctx,op,x,y) {
-  ctx.font=fontCSS(op)
-  ctx.fillStyle=op.color
-  ctx.globalAlpha=op.opacity ?? 1
-  ctx.fillText(op.value,x,y+op.size,op.max)
-  ctx.globalAlpha=1
-}
-
-export function paint(book,index,scale,target=document.createElement('canvas')) {
-  target.width=Math.round(book.w*scale)
-  target.height=Math.round(book.h*scale)
-  const ctx=target.getContext('2d')
-  ctx.scale(scale,scale)
-  for(const op of book.pages[index]) {
-    if (op.type==='text') drawText(ctx,op,op.x,op.y)
-    if (op.type==='rect') {
-      ctx.fillStyle=op.color
-      ctx.fillRect(op.x,op.y,op.w,op.h)
-    }
-    if (op.type==='image') ctx.drawImage(book.assets[op.name],op.x,op.y,op.w,op.h)
-  }
-  return target
-}
 
 export async function pdf(book,signal) {
   const {PDFDocument,rgb}=await import('../../vendor/pdf-lib-1.17.1/pdf-lib.esm.min.js')

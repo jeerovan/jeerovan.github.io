@@ -1,5 +1,9 @@
 # Browser utility checks
 
+Run `node tests/resume-model.mjs` for calendar totals, keyword matching, earlier project files and template order. The Edge suite also checks all seven examples, overlapping dates, the recruiter preview, photo cropping, project recovery and photo-free PDF and DOCX exports.
+
+Run `node tests/resume.cjs <output-directory>` in Microsoft Edge with the dependencies below. This uses fictional applicants to check layout, text order, links, page breaks, overflow, version isolation, project recovery and narrow touch layouts. MuPDF reads and renders the downloaded PDFs. Mammoth checks the text and links in the editable DOCX files. Visual pagination in Word depends on the installed fonts and layout engine.
+
 Run `node tests/audio.cjs <output-directory>` with Playwright Core and Microsoft Edge. This creates its own cue recordings, checks precise trim positions, fades, joins, clip order, MP3 reimport, WAV samples, ZIP contents, cancellation and mobile layouts. The multitrack test compares preview samples with the exported mix and checks track selection, independent undo, offsets, volume, mute and clipping protection. An optional mono `speech.wav` over 2.125 seconds in the output directory adds a speech trim check.
 
 Run `node tests/barcode.cjs <output-directory>` with Microsoft Edge, Playwright Core, pdf-lib and MuPDF installed as described below. It checks Code 128, EAN-13, EAN-8 and UPC-A, spreadsheet mapping, invalid rows, copies, digital readback, downloads, templates and touch layouts. MuPDF independently renders the exported A4 and thermal samples for decoding. For a physical check, print the calibration PDF at actual size, measure the ruler, then print and scan the first and last labels on your stock.
@@ -38,7 +42,7 @@ Use Node with Edge installed. These PowerShell commands keep test dependencies a
 
 ```powershell
 $work = Join-Path $env:TEMP 'jeerovan-p0-tools'
-npm.cmd install --prefix $work --ignore-scripts --no-audit --no-fund playwright-core@1.66.0 pdf-lib@1.17.1 mupdf@1.28.6 qrcode@1.5.4
+npm.cmd install --prefix $work --ignore-scripts --no-audit --no-fund playwright-core@1.66.0 pdf-lib@1.17.1 mupdf@1.28.6 qrcode@1.5.4 mammoth@1.10.0
 $env:NODE_PATH = Join-Path $work 'node_modules'
 node scripts/render-pages.mjs --check
 node tests/search.cjs
@@ -54,11 +58,13 @@ node tests/gif-templates.cjs $work
 node tests/signature.cjs $work
 node tests/invoice-model.mjs
 node tests/invoice.cjs $work
+node tests/resume-model.mjs
+node tests/resume.cjs $work
 node tests/smoke.cjs $work
 node tests/workflows.cjs $work
 ```
 
-GitHub Pages serves the homepage, seven utilities and the standalone CSS Animation Sequencer. Edit the shared page copy and paths in `assets/js/shared/pages.mjs`, then run `node scripts/render-pages.mjs` to refresh the eight generated pages and the nine URLs in `sitemap.xml`. The sequencer has its own HTML. The `--check` option compares the generated files without writing them.
+GitHub Pages serves the homepage, browser utilities and the standalone CSS Animation Sequencer. Edit the shared page copy and paths in `assets/js/shared/pages.mjs`, then run `node scripts/render-pages.mjs` to refresh the generated pages and `sitemap.xml`. The sequencer has its own HTML. The `--check` option compares the generated files without writing them.
 
 Run `node scripts/render-previews.cjs` with the Edge setup above after changing headings, summaries, icons or brand colors. Commit the 1200 × 630 PNGs in `assets/previews` alongside the generated HTML. The search test checks the sitemap, verification file, old converter redirect, internal links, headings, social previews and metadata with JavaScript disabled, then verifies in-tab navigation and browser history in Edge.
 

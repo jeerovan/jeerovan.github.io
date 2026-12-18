@@ -64,6 +64,12 @@ These files are served as static assets. Image editing does not load either pack
 
 The PDF.js module is 474,284 bytes and its worker is 1,271,915 bytes before HTTP compression. Support resources are requested on demand. The reader uses `useWasm: false`. JS decoder fallbacks are present. Complex codec, color profile and font coverage still need qualification.
 
+## Résumé PDF font support
+
+Résumé Builder loads [@pdf-lib/fontkit 1.1.1](https://registry.npmjs.org/@pdf-lib/fontkit/-/fontkit-1.1.1.tgz) only when exporting text beyond the standard PDF fonts. It embeds subsets of the Liberation Sans files distributed with PDF.js. The library is Andrew Dillon's MIT-licensed fork of Devon Govett's fontkit.
+
+Run `npm install --prefix <temporary-directory> --ignore-scripts --no-save @pdf-lib/fontkit@1.1.1` and copy `dist/fontkit.umd.min.js` from the installed package to `fontkit-1.1.1/fontkit.js` (758,440 bytes). Keep the [upstream MIT license](https://github.com/foliojs/fontkit/blob/master/LICENSE) in `LICENSE.txt` and the pako dependency's MIT license in `PAKO-LICENSE.txt`.
+
 ## Reproduction and upgrades
 
 The npm integrity values for this snapshot are
@@ -71,6 +77,7 @@ The npm integrity values for this snapshot are
 ```
 pdfjs-dist  sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA==
 pdf-lib     sha512-V/mpyJAoTsN4cnP31vc0wfNA1+p20evqqnap0KLoRUN0Yk/p3wN52DOEsL4oBFcLdb76hlpKPtzJIgo67j/XLw==
+@pdf-lib/fontkit  sha512-KjMd7grNapIWS/Dm0gvfHEilSyAmeLvrEGVcqLGi0VYebuqqzTbgF29efCx7tvx+IEbG3zQciRSWl3GkUSvjZg==
 ```
 
 Install the exact packages in a scratch directory using npm with `--ignore-scripts`. Check the package lock integrity and notices. Copy the files listed above, keeping the reader and worker together. For upgrades, review API and license changes, update versioned paths in `assets/js/pdf/reader.js` and `tests/preservation.js`, record the new versions, sizes and integrity values, and rerun [browser and preservation checks](../../tests/README.md). Verify deployed module MIME types and decoder requests before cutover.

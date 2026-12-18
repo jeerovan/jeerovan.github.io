@@ -144,6 +144,16 @@ export const pages = {
     title:'Free Audio Cutter & Splitter | Trim MP3 and WAV | Jeerovan',
     summary:'Trim recordings, mix tracks or save separate audio clips.',
     description:'Trim, split and mix audio tracks in your browser. Preview the mix and download WAV or MP3 files without uploading your recordings.'
+  },
+  resume: {
+    heading:'Résumé Builder',
+    guide:['How to make a résumé for a job application',
+      'Start blank or choose one of seven examples. In Content, apply a section order, add your work dates and choose whether to include a photo. Duplicate a version to tailor it for another role.',
+      'Use Design to adjust the layout. In Review, check your experience, compare keywords with a job posting and test the PDF text order. Download a PDF, editable Word document or text file for applications. Save the project separately to keep all versions, photos and hidden entries.'],
+    path:'/resume-builder/',label:'Résumé Builder',name:'Jeerovan Résumé Builder',
+    title:'Free Resume Builder | Download PDF, DOCX or TXT | Jeerovan',
+    summary:'Create a résumé and download it as PDF, Word or text.',
+    description:'Build a résumé with single-column templates and a live preview. Download a free PDF or editable Word file without signing up or uploading your details.'
   }
 }
 
@@ -193,6 +203,11 @@ export function metadata(key) {
 }
 
 export const icons = {
+  resume: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <rect x="17" y="5" width="54" height="70" rx="4"/>
+    <circle cx="33" cy="21" r="5"/>
+    <path d="M24 34c1-9 17-9 18 0M48 19h15m-15 7h10M26 43h36M26 51h29M26 59h36M26 67h21" fill="none" stroke-linecap="round"/>
+  </svg>`,
   audio: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <rect x="19" y="10" width="50" height="60" rx="4"/>
     <path d="M6 36v8m6-16v24m14-21v18m6-28v38m6-44v50m6-37v24m6-30v36m6-40v44m6-34v24m14-28v32m6-20v8" stroke-width="3" stroke-linecap="round" fill="none"/>
