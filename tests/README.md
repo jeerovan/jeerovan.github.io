@@ -1,5 +1,13 @@
 # Browser utility checks
 
+Run `node tests/video-model.mjs` for clip timing, beat estimates, silence cuts, subtitle boundaries and reusable styles. With Playwright Core and Microsoft Edge installed, run `node tests/video-export.cjs <output-directory>` for a 15-second H.264/AAC sync check and `node tests/video.cjs <output-directory>` for the complete editing flow. Use a temporary output directory outside the website. The tests serve the site on loopback and check actual media downloads, cancellation, navigation, bad input recovery and layouts from 320 to 1280 pixels. The editor suite uses the local 12-second `to-buggers.mp4` when present or its generated example otherwise.
+
+The benchmark's heap reading covers JavaScript only. Check graphics memory, speed and device heat separately on real phones. Use trusted HTTPS for remote device testing. Plain HTTP over the LAN should show the compatibility notice.
+
+Add `--generated` to `tests/video.cjs` to force the bundled example. The suite checks a 700,000-byte cap, decoded sound, duration and frames, the split comparison and separate SRT export. It permits only loopback requests.
+
+For the separate opt-in speech test run `node tests/video-speech.cjs <speaking-video.mp4> <expected-word> --download` in Edge. Use a short local English recording with the expected word in its first sentence. This downloads about 66.1 MB of verified speech engine and model files into a fresh browser profile. The test exercises undo and cancellation, blocks external requests during cached recognition and removes the model. The normal video suite requires no model download.
+
 Run `node tests/resume-model.mjs` for calendar totals, keyword matching, earlier project files and template order. The Edge suite also checks all seven examples, overlapping dates, the recruiter preview, photo cropping, project recovery and photo-free PDF and DOCX exports.
 
 Run `node tests/resume.cjs <output-directory>` in Microsoft Edge with the dependencies below. This uses fictional applicants to check layout, text order, links, page breaks, overflow, version isolation, project recovery and narrow touch layouts. MuPDF reads and renders the downloaded PDFs. Mammoth checks the text and links in the editable DOCX files. Visual pagination in Word depends on the installed fonts and layout engine.

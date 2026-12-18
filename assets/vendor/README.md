@@ -1,5 +1,17 @@
 # Local browser dependencies
 
+## Video processing
+
+Video Maker loads the unmodified [Mediabunny 1.66.8 module and source package](https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.8.tgz) on demand. The TypeScript source is under `package/src` and is distributed under the [Mozilla Public License 2.0](mediabunny-1.66.8/LICENSE).
+
+Run `npm pack --ignore-scripts mediabunny@1.66.8` in a temporary directory. Verify the archive against `sha512-/1FZuI/nWLOxvDSNTyTh5dYaVenQvAzfBm3c+jkVCiaPeuR1rSoEKS5plM8l8cJxp2TLD3BhNNtYVp4lHkh4Og==`. Extract and copy `package/dist/bundles/mediabunny.min.mjs` and `package/LICENSE` into `mediabunny-1.66.8/`. The 767,157-byte module has SHA-256 `E3792BDB58F6EA8DE3D74A30B380057661A7621447A54DF21090A0B3C8DA8D8B`.
+
+### Optional automatic captions
+
+The video editor downloads [Transformers.js 3.8.1](https://www.npmjs.com/package/@huggingface/transformers/v/3.8.1), its ONNX Runtime WebAssembly binary from jsDelivr and the [quantized Whisper Tiny model](https://huggingface.co/Xenova/whisper-tiny/tree/5332fcc35e32a33b86612b9a57a89be7906102b1) from Hugging Face only when the user chooses automatic captions. These nine files total 66,106,319 bytes before HTTP compression. They are separate from the site bundle.
+
+`assets/js/video/speech-files.mjs` lists the source URLs, lengths and SHA-256 hashes. Check every file when updating either dependency, increment the cache version, then run the opt-in Edge test described in `tests/README.md`. The worker verifies fresh and cached bytes before loading them. Model downloads omit credentials and referrer. Only the model and runtime files go in the dedicated cache, which the user can remove in Text → Automatic captions.
+
 ## MP3 export
 
 Audio Cutter loads [LAME](https://lame.sourceforge.io/) through the standalone ES module from [@breezystack/lamejs 1.2.7](https://github.com/gideonstele/lamejs/tree/1fb0ef5fa177413107e2e107d054a9b994e3f79c) in a worker only for MP3 exports. To reproduce it, run `npm pack --ignore-scripts @breezystack/lamejs@1.2.7` in a temporary directory. Copy `package/dist/lamejs.js` to `lamejs-1.2.7/lamejs.js` and `package/LICENSE` to `lamejs-1.2.7/NOTICE.txt`. The [LGPL](https://www.gnu.org/licenses/lgpl-3.0.txt) and [GPL](https://www.gnu.org/licenses/gpl-3.0.txt) texts are included alongside the module.

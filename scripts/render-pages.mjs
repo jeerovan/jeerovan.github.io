@@ -49,6 +49,7 @@ ${JSON.stringify(data,null,2)}
   <link rel="stylesheet" href="/assets/css/barcode.css">
   <link rel="stylesheet" href="/assets/css/audio.css">
   <link rel="stylesheet" href="/assets/css/resume.css">
+  <link rel="stylesheet" href="/assets/css/video.css">
   <script type="module" src="/assets/js/shared/app.js"></script>
 </head>
 <body>

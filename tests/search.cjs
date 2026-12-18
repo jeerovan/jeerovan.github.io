@@ -10,7 +10,7 @@ const icons = {
   '/apple-touch-icon.png':'apple-touch-icon',
   '/safari-pinned-tab.svg':'mask-icon'
 }
-const paths = ['/','/image/','/pdf/','/collage-maker/','/favicon/','/qr-scanner/','/qr-generator/','/word-counter/','/color-picker/','/gif-maker/','/signature-maker/','/invoice-generator/','/meme-generator/','/barcode-generator/','/audio-cutter/','/resume-builder/']
+const paths = ['/','/image/','/pdf/','/collage-maker/','/favicon/','/qr-scanner/','/qr-generator/','/word-counter/','/color-picker/','/gif-maker/','/signature-maker/','/invoice-generator/','/meme-generator/','/barcode-generator/','/audio-cutter/','/resume-builder/','/video-maker/']
 const standalone = '/css-animations.html'
 
 async function checkHeading(page,path) {

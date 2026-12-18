@@ -14,6 +14,7 @@ import {memeMaker} from '../meme/editor.js'
 import {barcodeMaker} from '../barcode/editor.js'
 import {audioCutter} from '../audio/editor.js'
 import {resumeBuilder} from '../resume/editor.js'
+import {videoMaker} from '../video/editor.js'
 import {signatureFile} from '../invoice/files.js'
 import {pages,icons,metadata,homeContent,homeLinks,pageHeading,guideContent} from './pages.mjs'
 
@@ -35,7 +36,7 @@ function sendPhotos(files,turns) {
 }
 const image = imageEditor(sections.image.querySelector('.editor'),icons.image,sendPhotos)
 const batch = batchEditor(sections.image.querySelector('#batch'),sendPhotos)
-let collage, favicon, qr, words, generator, colors, gif, signature, billing, meme, barcode, audio, resume
+let collage, favicon, qr, words, generator, colors, gif, signature, billing, meme, barcode, audio, resume, video
 async function editImage(file,signal) {
   signal.addEventListener('abort', image.cancel, {once:true})
   try {
@@ -68,6 +69,7 @@ function display() {
   if (next === 'barcode' && !barcode) barcode=barcodeMaker(sections.barcode)
   if (next === 'audio' && !audio) audio=audioCutter(sections.audio)
   if (next === 'resume' && !resume) resume=resumeBuilder(sections.resume)
+  if (next === 'video' && !video) video=videoMaker(sections.video)
   if (next === 'signature' && !signature) signature = signatureMaker(sections.signature,editImage)
   if (next === 'invoice' && !billing) billing=invoiceMaker(sections.invoice,{
     getSignature() {
@@ -105,6 +107,7 @@ function display() {
     if (current === 'barcode') barcode.cancel()
     if (current === 'audio') audio.cancel()
     if (current === 'resume') resume.cancel()
+    if (current === 'video') video.cancel()
     if (current === 'signature') signature.cancel()
     if (current === 'invoice') billing.cancel()
   }

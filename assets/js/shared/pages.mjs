@@ -154,6 +154,16 @@ export const pages = {
     title:'Free Resume Builder | Download PDF, DOCX or TXT | Jeerovan',
     summary:'Create a résumé and download it as PDF, Word or text.',
     description:'Build a résumé with single-column templates and a live preview. Download a free PDF or editable Word file without signing up or uploading your details.'
+  },
+  video: {
+    heading:'Video Maker & Editor',
+    guide:['How to turn photos and clips into a short video',
+      'Choose Make a reel for a montage or Edit a video for a full clip. Add music and lock the shots you want to keep. In Text, type captions, import subtitles or download the optional speech model to transcribe on your device. Review the draft before sharing.',
+      'Choose a shape and preview safe zones. For an upload limit, select Limit MP4 size and enter the maximum MB. The editor may reduce resolution and checks the finished file before downloading. Use a browser with WebCodecs over HTTPS or localhost and keep the tab open while exporting.'],
+    path:'/video-maker/',label:'Video Maker & Editor',name:'Jeerovan Video Maker and Editor',
+    title:'Free Video Maker & Editor | Make Reels & Trim MP4 | Jeerovan',
+    summary:'Make reels from photos and clips, trim video or add music.',
+    description:'Turn photos and clips into reels with music and automatic captions. Trim, merge or compress video to a file size limit without uploads or watermarks.'
   }
 }
 
@@ -203,6 +213,11 @@ export function metadata(key) {
 }
 
 export const icons = {
+  video: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <rect x="6" y="12" width="76" height="56" rx="5"/>
+    <path d="M7 22h74M7 58h74M18 12v10m13-10v10m13-10v10m13-10v10m13-10v10M18 58v10m13-10v10m13-10v10m13-10v10m13-10v10"/>
+    <path d="M36 29v22l19-11z" fill="var(--action)"/>
+  </svg>`,
   resume: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <rect x="17" y="5" width="54" height="70" rx="4"/>
     <circle cx="33" cy="21" r="5"/>
