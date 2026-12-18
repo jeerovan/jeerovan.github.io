@@ -1,5 +1,9 @@
 # Local browser dependencies
 
+## Meme captions
+
+Anton is bundled under the SIL Open Font License 1.1. Run `npm pack --ignore-scripts @fontsource/anton@5.3.1` and copy `package/files/anton-latin-400-normal.woff2` and `package/LICENSE` to `anton-5.3.1/`.
+
 ## Signature fonts
 
 Signature Maker loads the Latin 400 normal WOFF2 files locally when typing. For each of `great-vibes`, `dancing-script`, `caveat` and `sacramento`, run `npm pack --ignore-scripts @fontsource/<family>@5.3.1`. Copy `package/files/<family>-latin-400-normal.woff2` and `package/LICENSE` to `signature-fonts/<family>/`. All four fonts use the SIL Open Font License 1.1.

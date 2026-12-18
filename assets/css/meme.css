@@ -1,0 +1,92 @@
+@font-face {
+  font-family: Anton;
+  src: url('../vendor/anton-5.3.1/anton-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+main:has(.meme-maker:not([hidden])) { max-width:64rem; margin-top:24px }
+.meme-maker > p { max-width:unset }
+.meme-maker button { padding-inline:10px; font-size:.9375rem }
+.meme-maker button.current { border-color:var(--action); box-shadow:inset 0 0 0 1px var(--action); background:var(--selected) }
+.meme-maker label { font-size:.9rem; color:var(--secondary) }
+.meme-maker :is(input,select,textarea) { font-size:1rem }
+.meme-maker :is(input,select) { padding-inline:7px }
+.meme-maker input[type=color] { padding:4px }
+.meme-maker input[type=range] { display:block; margin:0; padding:0 }
+.meme-maker textarea { width:100%; padding:9px 12px; font-family:inherit; display:block; resize:vertical; border-radius:6px; background:var(--surface); color:var(--ink); border:1px solid var(--line) }
+.meme-maker p:empty { display:none }
+.mm-start { margin-block:18px 14px }
+.mm-search label:first-child { flex:1 }
+.mm-gallery { display:flex; overflow-x:auto; padding:6px 4px 10px; margin:6px -4px 16px; gap:9px; scroll-snap-type:x proximity; scrollbar-color:var(--line) var(--inset); scrollbar-width:thin }
+.mm-gallery button { flex:0 0 145px; display:flex; flex-direction:column; gap:3px; align-items:center; padding:5px 5px 7px; font-size:.86rem; scroll-snap-align:start }
+.mm-gallery small { margin-top:auto; font-weight:400; color:var(--secondary); font-size:.8rem }
+.mm-gallery canvas { width:100%; height:80px; object-fit:contain; background:var(--inset); border-radius:3px }
+.mm-grid { display:grid; grid-template-columns:1.25fr 1fr; gap:26px; align-items:start }
+.mm-monitor { position:sticky; top:4px; display:grid; gap:9px }
+.mm-stage { overflow:auto; background:var(--inset); border-radius:8px; max-height:60vh; padding:10px; overscroll-behavior:contain }
+.mm-board { margin:auto; position:relative; user-select:none }
+.mm-board canvas, .mm-preview canvas {
+  display:block; width:100%; touch-action:none;
+  background:repeating-conic-gradient(#e1dfdb 0 25%,white 0 50%) 50% / 18px 18px;
+}
+.mm-guide, .mm-selection { position:absolute; pointer-events:none; border:1px dashed white; box-shadow:0 0 0 1px #173c36a6 }
+.mm-guide { inset:10% }
+.mm-selection span { position:absolute; right:-8px; bottom:-8px; background:var(--action); border:2px solid white; width:16px; height:16px; border-radius:50% }
+.mm-info, #mm-size { font-size:.9rem; color:var(--secondary) }
+.mm-info > .row { flex-wrap:nowrap; flex-shrink:0 }
+.mm-info button { min-width:44px }
+.mm-save button { flex:auto }
+.mm-monitor label:has(#mm-format) { display:flex; align-items:center; gap:6px }
+.mm-monitor #mm-format { width:auto }
+.mm-scroll { overflow:auto }
+.mm-title h2 { overflow-wrap:anywhere; max-width:65% }
+.mm-pair { display:grid; grid-template-columns:1fr 1fr; align-items:end; gap:10px; margin-block:10px }
+.mm-controls .row { margin-block:10px }
+.mm-controls details { padding-block:8px; border-top:1px solid var(--line) }
+.mm-controls summary { line-height:1.4; padding:11px 0 }
+.mm-controls label:not(.check) { display:block }
+.mm-controls p, .mm-monitor p { font-size:.91rem }
+.mm-type > label:first-child, .mm-type > p:nth-child(2) { display:none !important }
+#mm-captions label { margin-top:9px }
+#mm-captions .current { color:var(--action); font-weight:600 }
+#mm-captions .current textarea { border-color:var(--action); box-shadow:inset 0 0 0 1px var(--action) }
+#mm-style-picks { display:grid; grid-template-columns:repeat(3,1fr) }
+#mm-style-picks button { padding:5px; min-height:40px }
+[data-do=style-Classic] { font-family:Anton,Impact,sans-serif; font-weight:400; text-transform:uppercase }
+[data-do=style-Poster] { font-family:var(--title) }
+[data-do=style-Bubble] { border-radius:25px }
+.mm-add button { flex:auto }
+#mm-emoji-text { max-width:6rem; display:block }
+.mm-range { position:relative; height:44px; margin-inline:4px }
+.mm-range div { position:absolute; top:16px; height:12px; border-radius:6px; background:var(--action) }
+.mm-range input { position:absolute; inset:0; appearance:none; background:transparent; border:0; pointer-events:none }
+.mm-range input::-webkit-slider-thumb { appearance:none; border:2px solid var(--action); background:var(--surface); border-radius:6px; height:32px; width:19px; pointer-events:auto }
+.mm-range input::-moz-range-thumb { pointer-events:auto }
+.mm-notice { display:flex; align-items:center; gap:12px; z-index:10; position:fixed; bottom:14px; left:50%; transform:translateX(-50%); width:max-content; max-width:95vw; padding:10px 14px; background:var(--surface); border:1px solid var(--line); border-radius:9px; box-shadow:0 4px 22px #29271f26 }
+.mm-notice button { flex-shrink:0 }
+.meme-maker dialog { color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:10px; max-width:min(94vw,38rem) }
+.meme-maker dialog::backdrop { background:#201e18a6 }
+.mm-preview { max-height:48svh; overflow:auto; margin-bottom:12px }
+.mm-preview canvas:not(.actual) { width:auto; max-height:46svh; max-width:100%; margin:auto }
+.mm-preview .actual { width:auto; max-width:none; touch-action:auto }
+.mm-dialog-fields { margin-block:12px }
+@media (max-width:53rem) {
+  .mm-grid { grid-template-columns:1fr; gap:12px }
+  .mm-monitor { position:static }
+  .mm-grid:has(#mm-captions :focus) .mm-monitor { position:sticky; top:0; z-index:2; background:var(--paper) }
+  .mm-grid:has(#mm-captions :focus) .mm-monitor > :not(.mm-stage) { display:none }
+  .mm-grid:has(#mm-captions :focus) .mm-stage { max-height:28svh }
+  .mm-grid:has(#mm-captions :focus) .mm-board { max-width:calc(25svh * var(--mm-ratio)) !important }
+  #mm-captions textarea { scroll-margin-top:30svh }
+  .mm-search label:first-child { flex-basis:100% }
+  .mm-gallery button { flex-basis:126px }
+  .mm-gallery canvas { height:68px }
+  .mm-start button { flex:auto }
+}
+@media (max-width:46rem) {
+  nav .back { grid-row:span 4; align-self:start }
+  nav { grid-template-columns:44px repeat(3,1fr) }
+}
+@media (max-width:23rem) {
+  .meme-maker button { padding-inline:6px; font-size:.875rem }
+  .mm-title h2 { font-size:1.3rem }
+}

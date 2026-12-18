@@ -43,7 +43,7 @@ export async function saveProject(field,settings,videoFile,editor,skipped,signal
   return new Blob([header,json,...chunks],{type:'application/octet-stream'})
 }
 
-function validateLayer(data,assets) {
+export function validateLayer(data,assets) {
   const {kind,keys,points}=data
   if (!['text','image','heart','star','sparkles','confetti','arrow','box','circle','mask','pixelate','blur','stroke'].includes(kind)) throw invalid()
   const layer=makeLayer(kind)

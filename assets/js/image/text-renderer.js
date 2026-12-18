@@ -83,8 +83,9 @@ export function textLayout(ctx,layer,size) {
   ctx.font = `${layer.italic?'italic ':''}${layer.weight} 100px ${layer.font}`
   ctx.textAlign = layer.align
   ctx.textBaseline = 'middle'
+  if (layer.tracking && 'letterSpacing' in ctx) ctx.letterSpacing=layer.tracking+'px'
   const lines = layer.text.split('\n')
-  const lineHeight = 120
+  const lineHeight = layer.leading || 120
   const inset = layer.background ? layer.padding : 0
   if (layer.curve!=='straight' && layer.text.trim()) return arcLayout(ctx,layer,size,lines,lineHeight,inset)
   const span = Math.max(1,...lines.map(text=>ctx.measureText(text).width))

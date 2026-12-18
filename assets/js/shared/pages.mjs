@@ -114,6 +114,16 @@ export const pages = {
     title:'Free Invoice Generator, Estimates and Receipts | Jeerovan',
     summary:'Create invoices, quotes and payment receipts as PDFs.',
     description:'Make an invoice, estimate or receipt with your logo, taxes and payment details. Preview and download a PDF without uploading your data.'
+  },
+  meme: {
+    heading:'Meme Generator',
+    guide:['How to make a meme without a watermark',
+      'Choose a layout or paste a screenshot. Replace the words in the caption boxes, drag them on the picture and adjust the crop for each panel. Use a blank template to start without examples.',
+      'Download an image to share the visible result. Save a project to edit the layers again. Projects can include original images, even under a cover or blur. For animation choose GIF or a supported video format.'],
+    path:'/meme-generator/',label:'Meme Generator',navLabel:'Memes',name:'Jeerovan Meme Generator',
+    title:'Free Meme Generator | No Watermark or Sign-up | Jeerovan',
+    summary:'Caption pictures, combine panels and make animated memes.',
+    description:'Pick a template, paste a screenshot or use your own photo. Make a meme in your browser without uploads or a watermark.'
   }
 }
 
@@ -153,6 +163,11 @@ export function metadata(key) {
 }
 
 export const icons = {
+  meme: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <path d="M10 10h68v60H10zM10 24h68M10 56h68M24 17h40M20 63h48"/>
+    <path d="M25 42V29l11 5q8-2 16 0l11-5v13c4 17-42 17-38 0Z"/>
+    <path d="M33 40h5m12 0h5m-16 5q5 7 10 0" fill="none" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
   invoice: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <path d="M19 6h38l13 13v54H19zM57 6v14h13"/>
     <path d="M28 18h16M28 25h10M28 36h32M28 43h17m6 0h9M28 50h17m6 0h9M39 61h21" fill="none" stroke-linecap="round"/>

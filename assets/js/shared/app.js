@@ -10,6 +10,7 @@ import {colorPicker,showPalette} from '../colors/picker.js'
 import {gifMaker} from '../gif/editor.js'
 import {signatureMaker} from '../signature/editor.js'
 import {invoiceMaker} from '../invoice/editor.js'
+import {memeMaker} from '../meme/editor.js'
 import {signatureFile} from '../invoice/files.js'
 import {pages,icons,metadata,homeContent,guideContent} from './pages.mjs'
 
@@ -30,7 +31,7 @@ function sendPhotos(files,turns) {
 }
 const image = imageEditor(sections.image.querySelector('.editor'),icons.image,sendPhotos)
 const batch = batchEditor(sections.image.querySelector('#batch'),sendPhotos)
-let collage, favicon, qr, words, generator, colors, gif, signature, billing
+let collage, favicon, qr, words, generator, colors, gif, signature, billing, meme
 async function editImage(file,signal) {
   signal.addEventListener('abort', image.cancel, {once:true})
   try {
@@ -59,6 +60,7 @@ function display() {
   if (current === next) return
   if (next === 'colors' && !colors) colors = colorPicker(sections.colors)
   if (next === 'gif' && !gif) gif = gifMaker(sections.gif,icons.gif)
+  if (next === 'meme' && !meme) meme=memeMaker(sections.meme,sendPhotos)
   if (next === 'signature' && !signature) signature = signatureMaker(sections.signature,editImage)
   if (next === 'invoice' && !billing) billing=invoiceMaker(sections.invoice,{
     getSignature() {
@@ -92,6 +94,7 @@ function display() {
     if (current === 'words') words.cancel()
     if (current === 'colors') colors.cancel()
     if (current === 'gif') gif.cancel()
+    if (current === 'meme') meme.cancel()
     if (current === 'signature') signature.cancel()
     if (current === 'invoice') billing.cancel()
   }

@@ -7,7 +7,7 @@ import {animatedImage,videoFrames} from './animation.js'
 const unsupported=()=>new Error('This file cannot be imported. Try a Jeerovan template, image, GIF, Lottie animation or playable video.')
 const decoder=new TextDecoder()
 
-async function sniff(file) {
+export async function sniff(file) {
   const head=new Uint8Array(await file.slice(0,8192).arrayBuffer())
   if (head.length<8) throw unsupported()
   const view=new DataView(head.buffer)
@@ -40,7 +40,7 @@ async function sniff(file) {
   throw unsupported()
 }
 
-async function svgFile(file) {
+export async function svgFile(file) {
   if (file.size>4000000) throw unsupported()
   const source=await file.text()
   // Only use the browser's image decoder. No imported markup enters the DOM.

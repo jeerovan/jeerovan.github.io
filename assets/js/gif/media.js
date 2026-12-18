@@ -67,6 +67,12 @@ export async function openVideo(file,signal) {
   video.src = URL.createObjectURL(file)
   try {
     await waitFor(video,'loadeddata',signal)
+    // Browser-recorded WebM streams can omit a duration. Seek past the
+    // timeline so the demuxer reads the last cluster before validation.
+    if (video.duration===Infinity && file.type.startsWith('video/webm')) {
+      await seek(video,1e6,signal)
+      await seek(video,0,signal)
+    }
     if (!video.videoWidth || !Number.isFinite(video.duration) || video.duration<=0) {
       throw new Error('Choose a video with a known duration and a visible picture.')
     }

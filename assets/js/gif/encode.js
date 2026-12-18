@@ -31,7 +31,8 @@ async function encodePass(settings,side,signal,progress) {
       signal.throwIfAborted()
       progress(i+1,frames.length,width,height)
       if (video) await seek(video,frame.time,signal)
-      drawFrame(canvas,video || photos[frame.index].canvas,settings,i)
+      if (settings.render) settings.render(canvas,i)
+      else drawFrame(canvas,video || photos[frame.index].canvas,settings,i)
       const pixels = ctx.getImageData(0,0,width,height).data
       const last = i===frames.length-1
       // Start after any initial video seek so loading errors reach send().

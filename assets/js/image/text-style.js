@@ -81,7 +81,7 @@ function controls() {
     </div>`
 }
 
-export function styleControls(panel,{active,size,edit}) {
+export function styleControls(panel,{active,size,edit,extraFonts={}}) {
   panel.classList.add('type-controls')
   panel.innerHTML = controls()
   const $ = selector=>panel.querySelector(selector)
@@ -89,7 +89,8 @@ export function styleControls(panel,{active,size,edit}) {
   const field = key=>$('[data-text="'+key+'"]')
   const font = field('font')
   const note = $('[data-font-note]'), hint = note.textContent
-  for (const [name,family] of Object.entries(fonts)) font.add(new Option(name,family))
+  for (const [name,family] of Object.entries({...fonts,...extraFonts})) font.add(new Option(name,family))
+  const builtInCount=font.options.length
   const custom = []
   let arc
   function tab(name) {
@@ -185,7 +186,7 @@ export function styleControls(panel,{active,size,edit}) {
       field('text').value = ''
       for (const face of custom) document.fonts.delete(face)
       custom.length = 0
-      font.options.length = Object.keys(fonts).length
+      font.options.length = builtInCount
       note.textContent = hint
       tab('Font')
     }
