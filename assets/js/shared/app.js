@@ -55,7 +55,7 @@ const pdf = pdfEditor(sections.pdf,icons.pdf,editImage)
 workspace.replaceChildren(...Object.values(sections))
 
 let current
-let transcription,subtitles,studio,dubbing
+let transcription,subtitles,studio,dubbing,separator
 const positions = {}
 function display() {
   if (location.pathname.endsWith('/index.html')) {
@@ -63,6 +63,12 @@ function display() {
   }
   const next = routes.get(location.pathname) || 'home'
   if (current === next) return
+  if (next === 'separator') {
+    if(separator) separator.refresh()
+    else import('../separation/editor.js').then(({audioSeparator})=>{
+      if(current==='separator') separator??=audioSeparator(sections.separator,sendAudio)
+    }).catch(()=>{sections.separator.textContent='Could not open Vocal Remover. Check your connection and reload.'})
+  }
   if (next === 'dubbing' && !dubbing) {
     import('../dubbing/editor.js').then(({dubbingStudio})=>{
       if (current==='dubbing') dubbing??=dubbingStudio(sections.dubbing)
@@ -149,6 +155,7 @@ function display() {
     if (current === 'subtitles') subtitles?.cancel()
     if (current === 'tts') studio?.cancel()
     if (current === 'dubbing') dubbing?.cancel()
+    if (current === 'separator') separator?.cancel()
     if (current === 'signature') signature.cancel()
     if (current === 'invoice') billing.cancel()
   }
@@ -182,12 +189,13 @@ function display() {
   current = next
 }
 
+function sendAudio(files) {
+  navigate(pages.audio.path)
+  audio.receive(files)
+}
 async function speechTool() {
   const {speechStudio}=await import('../tts/editor.js')
-  return studio??=speechStudio(sections.tts,file=>{
-    navigate(pages.audio.path)
-    audio.receive(file)
-  })
+  return studio??=speechStudio(sections.tts,sendAudio)
 }
 async function sendSpeech(text) {
   const tool=await speechTool()

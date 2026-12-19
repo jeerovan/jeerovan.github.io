@@ -6,7 +6,7 @@ import {cue,parse} from '../subtitles/model.mjs'
 export const limit=90*60
 export const canTranscribe=lang=>recognition.includes(whisperCode(lang))
 export const voices=lang=>voiceOptions(lang,false)
-export const initial=()=>({from:'en',to:'hi',voice:voices('hi')[0][0],level:0,cursor:null,rows:[]})
+export const initial=()=>({from:'en',to:'hi',voice:voices('hi')[0][0],level:0,reduce:false,cursor:null,rows:[]})
 export const line=row=>({...cue(row.start,row.end,row.text,row.target),speaker:row.speaker || '',voice:row.voice || ''})
 export const speechText=(row,state)=>state.from===state.to?row.text.trim():row.target.trim()
 export const voiceId=(row,state)=>row.voice || state.voice
@@ -26,7 +26,7 @@ export function checkLine(row,duration,i) {
 
 export function saveScript(state,media) {
   const {from,to,voice,level,cursor,rows}=state
-  return JSON.stringify({type:'jeerovan-dub',version:1,duration:media.duration,from,to,voice,level,cursor,
+  return JSON.stringify({type:'jeerovan-dub',version:1,duration:media.duration,from,to,voice,level,reduce:state.reduce,cursor,
     rows:rows.map(({start,end,text,target,speaker,voice})=>({start,end,text,target,speaker,voice}))})
 }
 
@@ -41,8 +41,9 @@ export function readScript(name,text,media,state) {
   try {data=JSON.parse(text)} catch {throw invalid()}
   if(data?.type!=='jeerovan-dub' || data.version!==1 || !Array.isArray(data.rows)) throw invalid()
   if(data.duration!==media.duration) throw Error('This script has a different duration. Open the original video first.')
-  const {from,to,voice,level,cursor}=data
+  const {from,to,voice,level,cursor,reduce=false}=data
   if(!languages.includes(from) || !supported.includes(to) || !Number.isFinite(level) || level<0 || level>100 ||
+    typeof reduce!=='boolean' ||
     cursor!==null && (!Number.isFinite(cursor) || cursor<0 || cursor>media.duration)) throw invalid()
   const allowed=new Set(voices(to).map(([id])=>id))
   if(!allowed.has(voice)) throw invalid()
@@ -52,7 +53,7 @@ export function readScript(name,text,media,state) {
     checkLine(row,media.duration,i)
     return line(row)
   })
-  return {from,to,voice,level,cursor,rows}
+  return {from,to,voice,level,reduce,cursor,rows}
 }
 
 export function assignVoice(rows,row,voice) {

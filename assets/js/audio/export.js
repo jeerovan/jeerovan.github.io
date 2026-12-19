@@ -4,7 +4,7 @@ import {budget} from './recording.js'
 import {mixBlock} from './mix.js'
 
 export const safeName=name=>name.replace(/[\x00-\x1f<>:"/\\|?*]/g,'_').trim().slice(0,80) || 'Audio'
-export async function exportAudio({buffer,clips,settings,name,separate,mix},signal,progress) {
+export async function exportAudio({buffer,clips,settings,name,separate,mix,read},signal,progress) {
   const {format,kbps}=settings,channels=mix?.channels ?? buffer.numberOfChannels
   const total=mix?.total ?? length(clips)
   const size=total*(format==='wav'?2*channels:kbps*1000/8/rate)
@@ -37,7 +37,7 @@ export async function exportAudio({buffer,clips,settings,name,separate,mix},sign
       const envelope=mix?[0,0]:fades(size,settings)
       for(let offset=0;offset<size;offset+=65536) {
         const count=Math.min(size-offset,65536)
-        const samples=mix?mixBlock(mix,offset,count):Array.from({length:channels},(_,ch)=>{
+        const samples=read?await read(part.start+offset,count):mix?mixBlock(mix,offset,count):Array.from({length:channels},(_,ch)=>{
           const chunk=new Float32Array(count)
           buffer.copyFromChannel(chunk,ch,part.start+offset)
           return chunk

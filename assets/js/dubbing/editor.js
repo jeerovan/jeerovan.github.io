@@ -5,6 +5,7 @@ import {view} from './view.js'
 import {dialogue} from './dialogue.js'
 import {initial,readScript,saveScript,ready,speechText} from './model.mjs'
 import {inspect,mix,combine} from './media.js'
+import {authorize} from '../separation/engine.js'
 import {generate,translate,transcribe,readSamples} from './stages.js'
 
 export function dubbingStudio(root) {
@@ -154,7 +155,7 @@ export function dubbingStudio(root) {
       if(!confirmReplace()) return
       invalidate()
       Object.assign(state,next)
-      if(!media.rate) state.level=0
+      if(!media.rate) {state.level=0;state.reduce=false}
       get('mode').value='source'
       editor.refresh(0)
       return 'Opened '+file.name+'.'
@@ -222,6 +223,7 @@ export function dubbingStudio(root) {
 
   get('create').onclick=()=>run(async task=>{
     if(!media.supported) throw Error('Audio encoding unavailable. Try desktop Edge or export the subtitles.')
+    if(state.reduce && state.level && !sound) task.plan=await authorize(find('.sp-consent'),task.signal)
     if(!state.rows.length || state.cursor!==null) await transcribe(task,true)
     if(!state.rows.length) throw Error('Add dialogue or import subtitles first.')
     await translate(task,null,true)

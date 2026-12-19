@@ -41,7 +41,7 @@ async function test(page) {
   })
   page.setDefaultTimeout(12000)
   const root=page.locator('.dubbing'),get=id=>root.locator('[data-d="'+id+'"]')
-  const status=root.locator('[role=status]'),dialog=root.locator('dialog')
+  const status=root.locator('[role=status]'),dialog=root.locator('.tr-download')
   const click=id=>get(id).click()
   const consent=async()=>{
     await dialog.waitFor({timeout:80000})

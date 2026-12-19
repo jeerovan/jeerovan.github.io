@@ -1,5 +1,13 @@
 # Local browser dependencies
 
+## Vocal removal and audio separation
+
+Vocal Remover and the optional background mix in Dubbing Studio use [Deezer Spleeter](https://github.com/deezer/spleeter). The authors describe the code and pretrained models as MIT licensed in [their paper](https://joss.theoj.org/papers/10.21105/joss.02154.pdf). The [Best-Practice ONNX conversion](https://huggingface.co/Best-Practice/spleeter-4stems-onnx/tree/486643021f18a4d057d282fff1d11b89a30e9887) uses the Apache 2.0 license. See [model credits](spleeter/NOTICE.txt), [MIT](spleeter/LICENSE-Deezer.txt) and [Apache 2.0](spleeter/LICENSE-Apache-2.0.txt).
+
+The [manifest](../js/separation/files.mjs) pins four FP16 graphs and the shared ONNX Runtime Web build. Both output modes run all four graphs to form normalized masks. The worker uses 44.1 kHz stereo, 4096-sample periodic Hann windows, a 1024-sample hop and 512 frames. Above the 1024 trained frequency bins it extends each mask using that frame’s mean. Predictions overlap by 8192 samples to blend adjacent blocks.
+
+The browser requests about 90.2 MB from Hugging Face and jsDelivr after consent. The tools share the `jeerovan-spleeter-1` cache. Remove models in Vocal Remover clears it for both tools. No recordings are stored in that cache. Update the file lengths, SHA-256 values and cache version together with the pinned revisions.
+
 ## Background removal
 
 Image uses [U²-Netp](https://github.com/xuebinqin/U-2-Net) for general subjects and [MODNet](https://github.com/ZHKKKe/MODNet) for people. Their upstream repositories provide Apache 2.0 license files. See the [object model](https://huggingface.co/BritishWerewolf/U-2-Netp/tree/7112208dbac3a3642496c8d54e2f0f9bb3dc1dc8) and [portrait model](https://huggingface.co/Xenova/modnet/tree/fa2fa546052fba4c08921230a26cc69a333fca12) for the exact ONNX distributions. The object file matches [rembg’s release](https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx) byte for byte.

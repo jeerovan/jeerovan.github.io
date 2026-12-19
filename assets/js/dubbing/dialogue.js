@@ -76,7 +76,12 @@ export function dialogue({get,state,video,source,invalidate,report}) {
     get('level').value=level
     get('level-value').textContent=level+'%'
     get('level').disabled=!source().rate
-    get('mix-note').textContent=source().rate?'0% replaces all original sound. Raising it keeps both music and original speech.':'No readable audio. Import subtitles or type the dialogue.'
+    get('reduce').checked=state.reduce
+    get('reduce').parentElement.hidden=!source().rate
+    get('level-label').textContent=state.reduce?'Background volume':'Original volume'
+    get('mix-note').textContent=!source().rate?'No readable audio. Import subtitles or type the dialogue.':
+      state.reduce?'Spleeter tries to keep music and effects. Some speech may remain. Long videos take more time.':
+        '0% replaces all original sound. Raising it keeps both music and original speech.'
     get('route').textContent=same()?'Revoice the original dialogue without translation.':routeNote(from,to)
     get('one').hidden=get('translate').hidden=get('target').parentElement.hidden=same()
     get('transcribe').disabled=!source().rate || !canTranscribe(from)
@@ -108,6 +113,12 @@ export function dialogue({get,state,video,source,invalidate,report}) {
     invalidate()
     state.voice=get('voice').value
     stats()
+  }
+  get('reduce').onchange=()=>{
+    invalidate()
+    state.reduce=get('reduce').checked
+    if(state.reduce && !state.level) state.level=50
+    refresh()
   }
   get('level').oninput=()=>{
     invalidate()

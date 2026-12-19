@@ -2,6 +2,7 @@ import {icons,pages} from '../shared/pages.mjs'
 import {languages,names} from '../translator/languages.mjs'
 import {supported} from '../tts/model.mjs'
 import {downloadDialog} from '../translator/library.js'
+import {consentDialog} from '../separation/engine.js'
 import {icon} from '../translator/view.js'
 
 const button=(key,title,primary=false)=>`<button data-d="${key}" ${primary?'class="primary"':''}>${title}</button>`
@@ -52,7 +53,8 @@ export function view(root) {
             ${select('to','Dub into')}
           </div>
           ${select('voice','Default voice')}
-          <label class="db-slider">Original volume <output data-d="level-value">0%</output>
+          <label class="check"><input type="checkbox" data-d="reduce"> Reduce original speech (experimental)</label>
+          <label class="db-slider"><span data-d="level-label">Original volume</span> <output data-d="level-value">0%</output>
             <input type="range" min="0" max="100" step="5" value="0" data-d="level">
           </label>
           <p data-d="mix-note"></p>
@@ -103,7 +105,8 @@ export function view(root) {
       </div>
       <p>Save the script before leaving. It contains dialogue, timing and voice settings. Reopen it with the same video to continue. Generated audio is kept only in this tab.</p>
     </div>
-    ${downloadDialog('db-question')}`
+    ${downloadDialog('db-question')}
+    ${consentDialog()}`
   const get=key=>root.querySelector('[data-d="'+key+'"]')
   for(const lang of languages) get('from').add(new Option(names[lang],lang))
   for(const lang of supported) get('to').add(new Option(names[lang],lang))

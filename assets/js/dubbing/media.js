@@ -4,6 +4,8 @@ import {Input,ALL_FORMATS,BlobSource,AudioBufferSink,AudioBufferSource,canEncode
 import {round} from '../video/model.mjs'
 import {checkDuration} from './model.mjs'
 import {readSamples} from './stages.js'
+import {separate} from '../separation/engine.js'
+import {rate} from '../audio/timeline.mjs'
 
 const inputFor=file=>new Input({formats:ALL_FORMATS,source:new BlobSource(file)})
 const hz=48000
@@ -31,15 +33,25 @@ export async function inspect(file,signal) {
     signal.throwIfAborted()
     return {file,video,origin,duration,codec,webm,sound,rate,rotation,width,height,supported,
       copy:format({webm}).getSupportedVideoCodecs().includes(codec) && !(webm && rotation),
-      parts:(offset=0)=>new AudioBufferSink(audio).buffers(Math.max(first,origin+offset)),close:()=>input.dispose()}
+      parts:(offset=0,end=duration)=>first>=origin+end?[].values():
+        new AudioBufferSink(audio).buffers(Math.max(first,origin+offset),origin+end),close:()=>input.dispose()}
   } catch(error) {input.dispose();throw error}
+}
+
+async function* background({media,plan,signal,report}) {
+  for await(const {channels,length,offset} of separate(media,plan,{signal,report})) {
+    const buffer=new AudioBuffer({length,sampleRate:rate,numberOfChannels:2})
+    channels[1].forEach((pcm,i)=>buffer.copyToChannel(pcm,i))
+    yield {buffer,timestamp:media.origin+offset/rate}
+  }
 }
 
 // Mix at presentation timestamps. Keep only a single source packet and the
 // active lines in memory, including when there are long stretches of silence.
-async function* blocks(media,state,signal) {
+async function* blocks(task) {
+  const {media,state,signal,plan}=task
   const lines=state.rows.slice().sort((a,b)=>a.start-b.start)
-  const original=state.level && media.rate?media.parts():null
+  const original=plan?background(task):state.level && media.rate?media.parts():null
   let packet=original?(await original.next()).value:null
   const active=new Map()
   const frames=Math.round(media.duration*hz)
@@ -57,9 +69,9 @@ async function* blocks(media,state,signal) {
         if(start>=base+length) break
         const a=data.getChannelData(0),b=data.numberOfChannels>1?data.getChannelData(1):a
         for(let n=Math.max(base,start);n<Math.min(base+length,end);n++) {
-          const k=Math.min(a.length-1,Math.floor((n-start)*data.sampleRate/hz))
-          left[n-base]=a[k]*state.level/100
-          right[n-base]=b[k]*state.level/100
+          const pos=(n-start)*data.sampleRate/hz,k=Math.min(a.length-1,Math.floor(pos))
+          left[n-base]=(a[k]+((a[k+1]??a[k])-a[k])*(pos-k))*state.level/100
+          right[n-base]=(b[k]+((b[k+1]??b[k])-b[k])*(pos-k))*state.level/100
         }
         if(end>base+length) break
         packet=(await original.next()).value
@@ -85,10 +97,11 @@ async function* blocks(media,state,signal) {
       }
       yield buffer
     }
-  } finally {await original?.return()}
+  } finally {await original?.return?.()}
 }
 
-export async function mix({media,state,signal,report}) {
+export async function mix(task) {
+  const {media,signal,report}=task
   const target=new BufferTarget()
   const out=new Output({format:format(media),target})
   const track=new AudioBufferSource({codec:media.sound,bitrate:codecSettings.bitrate})
@@ -96,7 +109,7 @@ export async function mix({media,state,signal,report}) {
   await out.start()
   let seconds=0
   try {
-    for await(const buffer of blocks(media,state,signal)) {
+    for await(const buffer of blocks(task)) {
       signal.throwIfAborted()
       await track.add(buffer)
       seconds+=buffer.duration

@@ -21,6 +21,8 @@ main:has(.dubbing:not([hidden])) { max-width:60rem }
 .dubbing :is(select,input) { padding-inline:8px }
 .db-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
 .db-settings > label { margin-top:10px }
+.db-settings .check { display:flex; gap:8px; align-items:center; font-size:.92rem }
+.db-settings .check input { margin:0 }
 .db-settings [data-d=create] { width:100%; margin-top:10px }
 .db-slider output { float:right; color:var(--action) }
 .db-slider input { margin:0; padding:0; vertical-align:middle }

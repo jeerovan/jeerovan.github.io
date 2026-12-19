@@ -26,14 +26,19 @@ assert(!ready({...a,end:1},state))
 assert(!ready({...a,voice:'ahana'},state))
 assert(ready({...a,start:1,end:2.25},state))
 state.cursor=42
+state.reduce=true
 const saved=saveScript(state,media)
 assert(!saved.includes('clip'))
 const restored=readScript('dub.json',saved,media)
 assert.equal(restored.cursor,42)
+assert.equal(restored.reduce,true)
+const legacy=JSON.parse(saved)
+delete legacy.reduce
+assert.equal(readScript('legacy.json',JSON.stringify(legacy),media).reduce,false)
 assert.equal(restored.rows[1].end,5400)
 assert(!ready(restored.rows[0],restored))
 assert.throws(()=>readScript('wrong.json',saved,{duration:30}))
-for(const change of [{level:200},{cursor:-1},{from:'invalid'},{to:'xx'},{voice:'device'},
+for(const change of [{level:200},{reduce:'false'},{cursor:-1},{from:'invalid'},{to:'xx'},{voice:'device'},
   {rows:[{...a,voice:'device'}]},{rows:[{...a,start:-1}]},{rows:[{...a,text:null}]}]) {
   assert.throws(()=>readScript('bad.json',JSON.stringify({...JSON.parse(saved),...change}),media))
 }

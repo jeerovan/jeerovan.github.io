@@ -1,0 +1,17 @@
+Vocal Remover & Audio Separator and Video Translator & Dubbing Studio
+
+These tools can download Spleeter 4stems model files on request. The models
+are used locally in the browser. No model weights are bundled with this site.
+
+Spleeter pretrained weights
+Copyright (c) 2019-present, Deezer SA.
+MIT License (see LICENSE-Deezer.txt)
+https://github.com/deezer/spleeter
+https://doi.org/10.21105/joss.02154
+
+ONNX conversion by Best-Practice, with graph adaptations from sherpa-onnx.
+Apache License 2.0 (see LICENSE-Apache-2.0.txt)
+https://github.com/k2-fsa/sherpa-onnx
+https://huggingface.co/Best-Practice/spleeter-4stems-onnx/tree/486643021f18a4d057d282fff1d11b89a30e9887
+
+The vocals, drums, bass and other FP16 ONNX files are used unmodified.

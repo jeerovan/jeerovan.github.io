@@ -240,8 +240,20 @@ export const pages = {
     guide:['How to translate and dub a video',
       'Choose a video up to 90 minutes long. H.264 MP4 is recommended. Choose the spoken language and the language you want to hear. Create dub runs all steps, asking before missing models download. Your video stays on this device.',
       'For more control, transcribe first or import SRT or WebVTT in the original language. Translate missing lines, correct the wording and adjust times. Use separate voices for different speakers. Shorten fast lines and preview them again.',
-      'The default mix replaces the entire soundtrack. Raise the original volume to keep some music, effects and original speech. Pause between steps or during voice generation. Keep this tab open to reuse generated voices. Save the script to reopen the text and settings with the same video later.',
+      'The default mix replaces the entire soundtrack. Raise the original volume for a blend or try Reduce original speech to keep more of the background. This experimental option shares models with Vocal Remover. Pause during processing and keep the tab open to reuse generated voices. Save the script to reopen the text and settings with the same video later.',
       'Preview the finished dub and download the video, audio or subtitles. Compatible video tracks are copied without re-encoding. Captions are separate files. Long exports need enough free space for a copy of the video.']
+  },
+  separator: {
+    path:'/vocal-remover-and-audio-splitter/',label:'Vocal Remover & Audio Separator',name:'Jeerovan Vocal Remover and Audio Separator',
+    title:'Vocal Remover and AI Stem Splitter for Music and Video | Jeerovan',
+    summary:'Make a karaoke track or isolate vocals, drums, bass and other instruments.',
+    description:'Remove vocals from a song or video on your device. Split music into two or four tracks, adjust their levels and save WAV or MP3 files.',
+    guide:['How to remove vocals or split a song',
+      'Choose an audio or video file. Select Vocals and instrumental for karaoke, or choose four tracks to separate vocals, drums, bass and other instruments.',
+      'Choose a section with the words and instruments you want to test. Preview ten seconds first. Approve the one-time Spleeter download. The models run in this browser and your recording stays on your device.',
+      'Listen to the instrumental on its own or mute vocals in the mix. Compare the result with the original. Reverb, backing singers and overlapping instruments can leave traces. Lead and backing vocals share a track.',
+      'If flute or other music remains in the vocals, open Clean up vocals. Listen to suggested passages or set your own times. Move instrument-only sections to Instrumental or Other instruments. Moving a section also moves any singing in it. Undo restores it.',
+      'Separate the full selection. Download individual tracks, a ZIP or your mix. Open the tracks in Audio Cutter for timing and fades. For long recordings, try a shorter range or choose MP3 to reduce memory use.']
   }
 }
 
@@ -290,6 +302,11 @@ export function metadata(key) {
 }
 
 export const icons = {
+  separator: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <rect x="5" y="7" width="78" height="66" rx="8"/>
+    <path d="M14 24h60M14 40h60M14 56h60" stroke-width="3" stroke-linecap="round"/>
+    <path d="M25 16v16m35 0v16M37 48v16" stroke-width="9" stroke-linecap="round" stroke="var(--surface)"/>
+    <path d="M25 17v14m35 2v14M37 49v14" stroke-width="5" stroke-linecap="round" stroke="var(--warning)"/></svg>`,
   dubbing: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <rect x="4" y="9" width="65" height="47" rx="7"/>
     <path d="M20 21v22l17-11Z" fill="var(--action)"/>

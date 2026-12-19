@@ -1,0 +1,57 @@
+main:has(.separator:not([hidden])) { max-width:49rem }
+.separator .empty { margin:24px 0 12px; padding:clamp(16px,4vw,36px); text-align:center; border-radius:12px; background:var(--surface); border:1px dashed var(--line) }
+.separator .empty p { margin:12px auto }
+.separator .empty svg { width:88px; stroke:var(--action); stroke-width:2; fill:var(--selected) }
+.separator .empty button { margin:8px auto }
+.sp-card { background:var(--surface); border:1px solid var(--line); padding:clamp(12px,3vw,22px); border-radius:12px }
+.sp-head { margin:20px 0 12px }
+.sp-head small,.sp-modes small { color:var(--secondary); display:block; font-weight:400; margin-top:3px }
+.sp-card audio { width:100%; margin:0 0 12px }
+.sp-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:8px }
+.sp-bound { display:flex; gap:6px; margin-top:4px }
+.sp-bound input { min-width:0; margin:0; padding-inline:7px }
+.sp-bound button { flex:none; white-space:nowrap }
+.sp-head>div:first-child { min-width:0; overflow-wrap:anywhere }
+.sp-modes { margin-top:12px }
+.sp-modes button { padding:12px 6px }
+.sp-card p,.sp-files,.sp-credit,.sp-card [data-sp=range],.sp-card [data-sp=interval] { font-size:.91rem; color:var(--secondary) }
+.sp-go,.sp-files { margin-top:14px }
+.sp-job:has([data-sp=cancel]:not([hidden])) { position:sticky; bottom:8px; z-index:2; top:8px }
+.sp-job:has(p:not(:empty)) { background:var(--surface); border-left:4px solid currentColor; margin:12px 0; padding:6px 12px }
+.sp-job p,.sp-play input { flex:1 }
+.sp-job progress { width:100% }
+.sp-card[data-sp=results] { margin-top:12px }
+.sp-play,.sp-monitor { margin:12px 0 }
+.sp-play button { min-width:5.5rem }
+.sp-play input,.sp-level input { padding:0 }
+.sp-play output,.sp-level output { font-size:.9rem; text-align:right }
+.sp-track { border-top:1px solid var(--line); padding:12px 0 4px }
+.sp-level { display:grid; align-items:center; gap:12px; grid-template-columns:1fr 1fr 3.5rem }
+.sp-level canvas { width:100%; height:32px }
+.sp-track.muted .sp-level canvas { opacity:.35 }
+.sp-track button { padding:6px 10px }
+.sp-clean { border-top:1px solid var(--line); padding:14px 0 }
+.sp-clean summary { cursor:pointer; font-weight:600; color:var(--action) }
+.sp-clean [data-sp=found] { font-size:.9rem }
+.sp-clean [data-sp=passages] .row { margin-bottom:8px }
+.sp-clean [data-sp=passages] span { flex:1 1 12rem; font-variant-numeric:tabular-nums }
+.sp-clean [data-sp=edit-note]:empty { display:none }
+.sp-clean .sp-pair { margin-bottom:12px }
+.sp-exports { border-top:1px solid var(--line); padding-top:14px; align-items:end }
+.sp-exports select { min-width:6rem }
+.sp-files [data-sp=models] { flex:1 }
+.sp-consent { background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:12px; width:min(92vw,28rem); max-height:88svh; padding:20px }
+.sp-consent::backdrop { background:#29271f80 }
+@media(max-width:33rem) {
+  .sp-level { grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 3rem; gap:6px }
+  .sp-go button,.sp-exports :is(button,label) { flex:1 1 10rem }
+  .sp-play output { flex-basis:100% }
+  .sp-card .row { gap:6px }
+  .sp-card button { padding-inline:8px }
+  .sp-files span { flex-basis:100% }
+  .sp-monitor button { flex:1 1 40% }
+  .sp-modes { gap:6px }
+}
+@media(max-width:28rem) {
+  .sp-pair:not(.sp-modes) { grid-template-columns:1fr }
+}

@@ -441,5 +441,5 @@ export function audioCutter(root) {
   }
   ready(false)
   busy()
-  return {cancel,receive:file=>open([file])}
+  return {cancel,receive:files=>open(Array.isArray(files)?files:[files])}
 }
