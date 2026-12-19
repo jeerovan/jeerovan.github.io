@@ -15,7 +15,8 @@ const paths = [
   '/qr-code-scanner/','/qr-code-generator/','/word-counter/','/color-picker/',
   '/gif-maker/','/signature-maker/','/invoice-generator/','/meme-generator/',
   '/barcode-generator/','/audio-cutter/','/resume-builder/','/video-maker/',
-  '/text-compare/','/ocr-text-extractor/','/voice-and-text-translator/','/audio-video-transcription/','/subtitle-editor/','/text-to-speech/'
+  '/text-compare/','/ocr-text-extractor/','/voice-and-text-translator/','/audio-video-transcription/','/subtitle-editor/','/text-to-speech/',
+  '/video-translator-and-dubbing/'
 ]
 
 async function checkHeading(page,path) {
@@ -111,6 +112,7 @@ async function run(browser) {
     if(path==='/audio-video-transcription/') await page.waitForSelector('.transcription [data-pick]')
     if(path==='/subtitle-editor/') await page.waitForSelector('.subtitles [data-s="open"]')
     if(path==='/text-to-speech/') await page.waitForSelector('.tts-studio textarea')
+    if(path==='/video-translator-and-dubbing/') await page.waitForSelector('.dubbing [data-pick]')
     assert.deepEqual(await inspect(page,path,true),pages.get(path))
   }
   await page.goto(base+'/')

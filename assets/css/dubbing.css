@@ -1,0 +1,50 @@
+main:has(.dubbing:not([hidden])) { max-width:60rem }
+.dubbing .empty { margin-top:24px; padding:clamp(16px,4vw,36px); background:var(--surface); border:1px dashed var(--line); border-radius:12px; text-align:center }
+.dubbing .empty svg { width:88px; stroke:var(--action); fill:var(--selected); stroke-width:2; stroke-linejoin:round }
+.dubbing .empty p { margin:12px auto }
+.dubbing .empty button { margin:8px }
+.db-notice:has([data-d=pause]:not([hidden])) { position:sticky; top:6px; z-index:3; background:var(--paper) }
+.db-notice:has([role=status]:not(:empty)) { border-left:4px solid var(--action); background:var(--surface); padding:6px 12px; margin:12px 0 }
+.db-notice [role=status] { flex:1 }
+.db-notice progress { width:100%; height:10px }
+.db-head, .db-file { margin:16px 0 10px }
+.db-file small { display:block; color:var(--secondary); margin-top:3px }
+.db-box { padding:clamp(12px,2vw,20px); background:var(--surface); border:1px solid var(--line); border-radius:12px }
+.db-grid { display:grid; grid-template-columns:1.25fr 1fr; gap:16px; align-items:start }
+.db-screen { position:relative; border-radius:10px; overflow:hidden; background:#161511 }
+.db-screen video { display:block; width:100%; max-height:54svh; min-height:160px }
+.db-screen [data-d=caption] { position:absolute; bottom:clamp(3.25rem,9svh,4rem); left:5%; width:90%; max-height:50%; overflow:hidden; pointer-events:none; white-space:pre-line; background:#090909d9; color:white; text-align:center; padding:3px 6px; border-radius:4px; line-height:1.3 }
+.db-switch { margin:10px 0 }
+.db-grid audio { width:100% }
+.dubbing label { font-weight:600 }
+.dubbing :is(input,select,textarea) { font-weight:400; margin-top:4px }
+.dubbing :is(select,input) { padding-inline:8px }
+.db-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.db-settings > label { margin-top:10px }
+.db-settings [data-d=create] { width:100%; margin-top:10px }
+.db-slider output { float:right; color:var(--action) }
+.db-slider input { margin:0; padding:0; vertical-align:middle }
+.dubbing :is(.db-box,.db-grid) p { font-size:.9rem; margin:8px 0 0 }
+.dubbing p:empty { margin:0 }
+.db-nav { display:grid; grid-template-columns:44px 1fr 44px 44px; gap:8px; margin:14px 0 }
+.db-nav button { padding:6px }
+.db-nav select { margin:0 }
+.db-nav svg { stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; width:20px; vertical-align:middle }
+.db-times { grid-template-columns:1fr 1fr 1fr 1.3fr }
+.db-copy { margin:14px 0 }
+.db-copy:has([hidden]) { grid-template-columns:1fr }
+.db-copy textarea { font:inherit; font-weight:400; display:block; resize:vertical; width:100%; border:1px solid var(--line); border-radius:6px; padding:10px; background:var(--paper); color:var(--ink) }
+.db-captions { align-items:end; margin:16px 0 }
+.db-captions .check { display:inline-flex; align-items:center; gap:6px; padding-inline:6px }
+.dubbing dialog { background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:12px; width:min(92vw,28rem); max-height:88svh; padding:20px }
+.dubbing dialog::backdrop { background:#29271f80 }
+@media(max-width:48rem) {
+  .db-grid, .db-copy { grid-template-columns:1fr }
+  .db-times { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .db-screen video { max-height:42svh }
+}
+@media(max-width:24rem) {
+  .db-times { grid-template-columns:1fr }
+  .db-nav { gap:4px }
+  .db-screen [data-d=caption] { font-size:.88rem }
+}

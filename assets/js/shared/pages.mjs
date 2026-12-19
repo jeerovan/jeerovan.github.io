@@ -231,6 +231,17 @@ export const pages = {
       'Pick a language that matches your text and preview the voice. Approve any missing voice files. These downloads are shared with Translator and can be removed in its settings. Some languages only offer a basic robotic voice.',
       'Add a part for each change of voice, speed or language. Set the pause between parts. Save the script to keep the text and settings for another session.',
       'Choose Generate speech and listen to the result. Download MP3, WAV, timed SRT captions or separate MP3 parts. Open the narration in Audio Cutter to trim it or mix in music.']
+  },
+  dubbing: {
+    path:'/video-translator-and-dubbing/',label:'Video Translator & Dubbing Studio',name:'Jeerovan Video Translator and Dubbing Studio',
+    title:'Video Translator and Dubbing Studio with Subtitles | Jeerovan',
+    summary:'Translate a video and give each speaker a voice in another language.',
+    description:'Dub videos up to 90 minutes long on your device. Edit translated dialogue, choose voices and download the video, audio or bilingual subtitles.',
+    guide:['How to translate and dub a video',
+      'Choose a video up to 90 minutes long. H.264 MP4 is recommended. Choose the spoken language and the language you want to hear. Create dub runs all steps, asking before missing models download. Your video stays on this device.',
+      'For more control, transcribe first or import SRT or WebVTT in the original language. Translate missing lines, correct the wording and adjust times. Use separate voices for different speakers. Shorten fast lines and preview them again.',
+      'The default mix replaces the entire soundtrack. Raise the original volume to keep some music, effects and original speech. Pause between steps or during voice generation. Keep this tab open to reuse generated voices. Save the script to reopen the text and settings with the same video later.',
+      'Preview the finished dub and download the video, audio or subtitles. Compatible video tracks are copied without re-encoding. Captions are separate files. Long exports need enough free space for a copy of the video.']
   }
 }
 
@@ -279,6 +290,11 @@ export function metadata(key) {
 }
 
 export const icons = {
+  dubbing: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <rect x="4" y="9" width="65" height="47" rx="7"/>
+    <path d="M20 21v22l17-11Z" fill="var(--action)"/>
+    <path d="M44 33h35a5 5 0 0 1 5 5v22a5 5 0 0 1-5 5H64L52 75V65h-8a5 5 0 0 1-5-5V38a5 5 0 0 1 5-5Z" fill="var(--surface)"/>
+    <path d="M48 48v3m7-9v15m7-19v23m7-18v13m7-9v5" stroke="var(--warning)" stroke-linecap="round" stroke-width="3"/></svg>`,
   tts: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <path d="M10 10h54a6 6 0 0 1 6 6v32a6 6 0 0 1-6 6H34L18 68V54h-8a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6Z"/>
     <path d="M16 26v-5h24v5m-12-5v22m-6 0h12" fill="none" stroke-width="3" stroke-linecap="round"/>

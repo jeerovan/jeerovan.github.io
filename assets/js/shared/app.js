@@ -55,7 +55,7 @@ const pdf = pdfEditor(sections.pdf,icons.pdf,editImage)
 workspace.replaceChildren(...Object.values(sections))
 
 let current
-let transcription,subtitles,studio
+let transcription,subtitles,studio,dubbing
 const positions = {}
 function display() {
   if (location.pathname.endsWith('/index.html')) {
@@ -63,6 +63,11 @@ function display() {
   }
   const next = routes.get(location.pathname) || 'home'
   if (current === next) return
+  if (next === 'dubbing' && !dubbing) {
+    import('../dubbing/editor.js').then(({dubbingStudio})=>{
+      if (current==='dubbing') dubbing??=dubbingStudio(sections.dubbing)
+    }).catch(()=>{sections.dubbing.textContent='Could not open Dubbing Studio. Check your connection and reload.'})
+  }
   if (next === 'tts') {
     speechTool().then(tool=>tool.refresh()).catch(()=>{
       if(!studio) sections.tts.textContent='Could not open Text-to-Speech Studio. Check your connection and reload.'
@@ -143,6 +148,7 @@ function display() {
     if (current === 'transcription') transcription?.cancel()
     if (current === 'subtitles') subtitles?.cancel()
     if (current === 'tts') studio?.cancel()
+    if (current === 'dubbing') dubbing?.cancel()
     if (current === 'signature') signature.cancel()
     if (current === 'invoice') billing.cancel()
   }
