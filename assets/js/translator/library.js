@@ -75,6 +75,16 @@ export function library(find,engine,relevant) {
   return {open,ensure:languageLoader(find,engine),remove,refresh}
 }
 
+export function downloadDialog(id) {
+  return `<dialog class="tr-download" aria-labelledby="${id}">
+    <form method="dialog">
+      <h2 id="${id}">Download language files?</h2>
+      <p class="tr-prompt"></p><ul></ul><p class="tr-source"></p>
+      <div class="row spread"><button value="cancel">Cancel</button><button value="ok" class="primary">Download</button></div>
+    </form>
+  </dialog>`
+}
+
 export function languageLoader(find,engine) {
   const prompt=find('.tr-download')
   function consent(missing,info,signal) {

@@ -1,5 +1,6 @@
 import {icons,pages} from '../shared/pages.mjs'
 import {languages,names} from '../translator/languages.mjs'
+import {downloadDialog} from '../translator/library.js'
 
 const button=(id,label,primary=false)=>`<button data-s="${id}" ${primary?'class="primary"':''}>${label}</button>`
 const languagesFor=(key,label)=>`<label>${label}<select data-s="${key}"></select></label>`
@@ -102,13 +103,7 @@ export function view(root) {
       <div class="se-list" data-s="list"></div>
       <div class="row spread se-pages">${button('earlier','Previous page') }<span data-s="page"></span>${button('later','Next page')}</div>
     </div>
-    <dialog class="tr-download" aria-labelledby="se-prompt">
-      <form method="dialog">
-        <h2 id="se-prompt">Download language files?</h2>
-        <p class="tr-prompt"></p><ul></ul><p class="tr-source"></p>
-        <div class="row spread"><button value="cancel">Cancel</button><button value="ok" class="primary">Download</button></div>
-      </form>
-    </dialog>`
+    ${downloadDialog('se-prompt')}`
   const get=key=>root.querySelector('[data-s="'+key+'"]')
   get('prev').setAttribute('aria-label','Previous subtitle')
   get('next').setAttribute('aria-label','Next subtitle')

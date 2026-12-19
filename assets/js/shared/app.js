@@ -55,7 +55,7 @@ const pdf = pdfEditor(sections.pdf,icons.pdf,editImage)
 workspace.replaceChildren(...Object.values(sections))
 
 let current
-let transcription,subtitles
+let transcription,subtitles,studio
 const positions = {}
 function display() {
   if (location.pathname.endsWith('/index.html')) {
@@ -63,6 +63,11 @@ function display() {
   }
   const next = routes.get(location.pathname) || 'home'
   if (current === next) return
+  if (next === 'tts') {
+    speechTool().then(tool=>tool.refresh()).catch(()=>{
+      if(!studio) sections.tts.textContent='Could not open Text-to-Speech Studio. Check your connection and reload.'
+    })
+  }
   if (next === 'subtitles' && !subtitles) {
     subtitleTool().catch(()=>{sections.subtitles.textContent='Could not open Subtitle Editor. Check your connection and reload.'})
   }
@@ -102,7 +107,7 @@ function display() {
     },
     openPDF(file) { if (pdf.load([file])) navigate(pages.pdf.path) }
   })
-  if (next === 'words' && !words) words = wordCounter(sections.words)
+  if (next === 'words' && !words) words = wordCounter(sections.words,sendSpeech)
   if (next === 'generator') {
     if (!generator) generator = qrGenerator(sections.generator)
     else generator.resume()
@@ -137,6 +142,7 @@ function display() {
     if (current === 'translator') conversation?.cancel()
     if (current === 'transcription') transcription?.cancel()
     if (current === 'subtitles') subtitles?.cancel()
+    if (current === 'tts') studio?.cancel()
     if (current === 'signature') signature.cancel()
     if (current === 'invoice') billing.cancel()
   }
@@ -170,6 +176,17 @@ function display() {
   current = next
 }
 
+async function speechTool() {
+  const {speechStudio}=await import('../tts/editor.js')
+  return studio??=speechStudio(sections.tts,file=>{
+    navigate(pages.audio.path)
+    audio.receive(file)
+  })
+}
+async function sendSpeech(text) {
+  const tool=await speechTool()
+  if(current==='words' && tool.receive(text)) navigate(pages.tts.path)
+}
 async function subtitleTool() {
   const {subtitleEditor}=await import('../subtitles/editor.js')
   return subtitles??=subtitleEditor(sections.subtitles)
@@ -179,7 +196,7 @@ async function sendSubtitles(rows,file,code) {
   if(current==='transcription' && tool.receive(rows,file,code)) navigate(pages.subtitles.path)
 }
 function sendText(target,text) {
-  if(target==='words') words ??= wordCounter(sections.words)
+  if(target==='words') words ??= wordCounter(sections.words,sendSpeech)
   else comparison ??= textCompare(sections.compare)
   if((target==='words'?words:comparison).receive(text)) navigate(pages[target].path)
 }

@@ -1,4 +1,4 @@
-import {languages,names,native,voiceNames,international,voiceName,mithi,basicPack} from './languages.mjs'
+import {languages,names,native,voiceOptions} from './languages.mjs'
 
 const paths={
   mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>',
@@ -31,15 +31,6 @@ export function labelPanel(side,lang,to) {
   play.title='Play '+names[lang]
   go.title='Translate to '+names[to]
   go.setAttribute('aria-label','Translate '+names[lang])
-}
-
-export function voiceOptions(lang) {
-  const voices=[]
-  if(mithi.includes(lang)) voiceNames.forEach((name,i)=>voices.push([name.toLowerCase(),name+' · '+(i<5?'Female':'Male')]))
-  for(const pack of international(lang)) voices.push([pack,voiceName(pack)])
-  voices.push(['device','Device voice'])
-  if(basicPack(lang)) voices.push([basicPack(lang),'Basic · robotic'])
-  return voices
 }
 
 export function settingsVoice(lang,selected) {

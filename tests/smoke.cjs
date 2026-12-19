@@ -72,7 +72,7 @@ async function test(browser) {
     'Image','PDF','Collage Maker','Favicon','QR Scanner','QR Generator','Word Counter','Color Picker',
     'GIF Maker','Signature Maker','Invoice & Estimate Maker','Meme Generator','Barcode Generator & Label Printer',
     'Audio Cutter & Splitter','Résumé Builder','Video Maker & Editor','Text Compare','OCR','Translator','Transcription',
-    'Subtitle Editor & Translator'
+    'Subtitle Editor & Translator','Text-to-Speech Studio'
   ])
   await layout('candidate')
   await page.click('.choice[href="/image-editor/"]')

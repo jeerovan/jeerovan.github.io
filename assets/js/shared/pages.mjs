@@ -220,6 +220,17 @@ export const pages = {
       'Attach local audio or video to check timing. Use Set to mark a start or end at the playback position. Split uses the text cursor and the playback position inside the subtitle, or the midpoint. Shift all timings to fix a constant delay.',
       'Choose the original language and the language you want. Approve any missing model downloads. Translation uses the same local files as Translator. Review the results, especially when translating through English.',
       'Choose the original, translation or both languages for preview and download. Save your work before reloading. SRT and WebVTT include timestamps. TXT contains only text.']
+  },
+  tts: {
+    path:'/text-to-speech/',label:'Text-to-Speech Studio',name:'Jeerovan Text-to-Speech Studio',
+    title:'Text to Speech Online – MP3 and WAV Voice Generator | Jeerovan',
+    summary:'Turn a script into a voiceover with different voices and pauses.',
+    description:'Turn text into speech on your device. Mix languages and voices, adjust speed and pauses, then download your narration as MP3 or WAV.',
+    guide:['How to turn text into speech',
+      'Type or paste your script, open a UTF-8 TXT file, or import the words from SRT or WebVTT subtitles. Subtitle timing is discarded. For images and PDFs, extract the text in Word Counter and choose Text to speech.',
+      'Pick a language that matches your text and preview the voice. Approve any missing voice files. These downloads are shared with Translator and can be removed in its settings. Some languages only offer a basic robotic voice.',
+      'Add a part for each change of voice, speed or language. Set the pause between parts. Save the script to keep the text and settings for another session.',
+      'Choose Generate speech and listen to the result. Download MP3, WAV, timed SRT captions or separate MP3 parts. Open the narration in Audio Cutter to trim it or mix in music.']
   }
 }
 
@@ -268,6 +279,10 @@ export function metadata(key) {
 }
 
 export const icons = {
+  tts: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <path d="M10 10h54a6 6 0 0 1 6 6v32a6 6 0 0 1-6 6H34L18 68V54h-8a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6Z"/>
+    <path d="M16 26v-5h24v5m-12-5v22m-6 0h12" fill="none" stroke-width="3" stroke-linecap="round"/>
+    <path d="M47 31v4m7-11v18m7-25v32m7-26v20m7-16v12m7-8v4" stroke="var(--warning)" stroke-width="3.5" stroke-linecap="round"/></svg>`,
   subtitles: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <rect x="5" y="10" width="78" height="59" rx="8"/>
     <path d="M37 20v21l17-10.5Z" fill="var(--action)"/>

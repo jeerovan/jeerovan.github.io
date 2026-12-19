@@ -1,10 +1,10 @@
 import {engines,installed} from './engines.js'
-import {languages,mithi,names,modelIds,micPack,basicPack,international,required} from './languages.mjs'
+import {languages,mithi,names,modelIds,micPack,basicPack,international,required,voiceOptions,downloadable} from './languages.mjs'
 import {greeting} from './previews.mjs'
 import {library} from './library.js'
 import {inventory,labels} from './packs.js'
 import {localVoice,sound} from './sound.js'
-import {icon,view,labelPanel,settingsVoice,voiceOptions} from './view.js'
+import {icon,view,labelPanel,settingsVoice} from './view.js'
 
 export function translator(root) {
   const {find,panels}=view(root)
@@ -32,8 +32,7 @@ export function translator(root) {
   function voiceFor(lang) {
     const id=selected(lang)
     if(id==='device') return {device:localVoice(lang)}
-    if(id===basicPack(lang) || id.startsWith('piper-')) return {pack:id}
-    return {pack:'neural',id}
+    return downloadable(lang,id)
   }
   function relevant() {
     return Object.keys(sides).flatMap(lang=>[

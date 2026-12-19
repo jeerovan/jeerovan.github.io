@@ -20,7 +20,7 @@ const changes = {
   'Clean up spaces': text => text.split('\n').map(line=>line.trim().replace(/\s+/g,' ')).join('\n').trim()
 }
 
-export function wordCounter(root) {
+export function wordCounter(root,sendSpeech) {
   root.className = 'counter'
   const labels = {words:'Words',characters:'Characters',compact:'Without spaces',sentences:'Sentences',
     paragraphs:'Paragraphs',lines:'Lines',reading:'Reading time',speaking:'Speaking time'}
@@ -41,6 +41,7 @@ export function wordCounter(root) {
     </div>
     <div class="row actions">
       <button id="text-copy" class="primary">Copy text</button><button id="text-save">Save TXT</button>
+      <button id="text-speech">Text to speech</button>
       <button id="text-undo">Undo</button><button id="text-clear">Clear</button>
     </div>
     <p role="status"></p>
@@ -84,7 +85,7 @@ export function wordCounter(root) {
     showLimit()
     message(status,'')
     $('#text-undo').disabled = previous===undefined
-    for (const button of root.querySelectorAll('[data-change],#text-save,#text-copy,#text-clear')) button.disabled = !field.value
+    for (const button of root.querySelectorAll('[data-change],#text-save,#text-copy,#text-clear,#text-speech')) button.disabled = !field.value
     if (!field.value) render({words:0,characters:0,compact:0,sentences:0,paragraphs:0,lines:0})
     else timer = setTimeout(()=>worker.postMessage({id:revision,text:field.value}),60)
   }
@@ -163,6 +164,10 @@ export function wordCounter(root) {
       field.select()
       message(status,'Text selected. Use Copy on your device.')
     }
+  }
+  $('#text-speech').onclick = async ()=>{
+    try {await sendSpeech(field.value)}
+    catch(error) {message(status,error.message,'error')}
   }
   $('#text-save').onclick = ()=>{
     const signal = draft.start()

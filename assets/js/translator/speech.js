@@ -9,21 +9,30 @@ export function speech() {
   async function initialize(pack,signal) {
     close()
     const assets=await loadAssets(required(pack),signal)
+    signal.throwIfAborted()
     worker=new Worker(new URL('./voices.js',import.meta.url),{type:'module'})
     await exchange(worker,signal,()=>worker.postMessage({assets,pack},Object.values(assets)),msg=>msg.ready,120000)
     loaded=pack
   }
 
-  async function play(ctx,text,lang,choice,speed,signal,playing) {
+  // Translator streams each piece to the speakers. The studio collects the
+  // same samples for editing and encoding without capturing system audio.
+  async function synthesize(text,lang,choice,speed,signal,receive) {
     if(loaded!==choice.pack) await initialize(choice.pack,signal)
     const voice=choice.id,code=basicCode(lang)
+    await exchange(worker,signal,()=>worker.postMessage({text,voice,lang,code,speed}),msg=>{
+      if(msg.done) return true
+      receive(msg.audio,msg.rate)
+    },180000)
+  }
+
+  async function play(ctx,text,lang,choice,speed,signal,playing) {
     // Play each sentence as soon as it is ready, in order, with a brief pause.
     let next=0
     const playback=[]
-    await exchange(worker,signal,()=>worker.postMessage({text,voice,lang,code,speed}),msg=>{
-      if(msg.done) return true
-      const buffer=ctx.createBuffer(1,msg.audio.length,msg.rate)
-      buffer.copyToChannel(msg.audio,0)
+    await synthesize(text,lang,choice,speed,signal,(audio,rate)=>{
+      const buffer=ctx.createBuffer(1,audio.length,rate)
+      buffer.copyToChannel(audio,0)
       const source=ctx.createBufferSource()
       source.buffer=buffer
       source.connect(ctx.destination)
@@ -34,7 +43,7 @@ export function speech() {
       source.start(start)
       next=start+buffer.duration+.14
       playing()
-    },180000)
+    })
     signal.throwIfAborted()
     let timer
     const stopped=new Promise((_,reject)=>{
@@ -51,5 +60,5 @@ export function speech() {
     worker?.terminate()
     worker=loaded=null
   }
-  return {play,close}
+  return {play,synthesize,close}
 }

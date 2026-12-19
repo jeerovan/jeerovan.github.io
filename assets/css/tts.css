@@ -1,0 +1,40 @@
+main:has(.tts-studio:not([hidden])) { max-width:50rem }
+.tts-files { margin:20px 0 10px }
+.tts-sheet { padding:clamp(12px,3vw,22px); border-radius:12px; border:1px solid var(--line); background:var(--surface) }
+.tts-tabs { display:flex; flex:1; gap:6px; overflow:auto; padding:5px; margin:-5px }
+.tts-tabs button { flex:none; white-space:nowrap; max-width:none }
+.tts-studio button { display:inline-flex; gap:8px; align-items:center }
+.tts-studio button[aria-current] { background:var(--selected); color:var(--action); border-color:var(--action) }
+.tts-studio svg { width:20px; height:20px; stroke:currentColor; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round }
+.tts-studio [data-tts=earlier] svg { transform:rotate(180deg) }
+.tts-tools { margin:12px 0 6px }
+.tts-tools .row { flex-wrap:nowrap }
+.tts-tools button { width:44px; padding:8px }
+.tts-studio label { font-weight:600 }
+.tts-studio textarea { display:block; width:100%; resize:vertical; font:inherit; min-height:8rem; padding:12px; border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--ink); line-height:1.6 }
+.tts-studio textarea::placeholder { color:var(--secondary) }
+.tts-options { display:grid; gap:12px; grid-template-columns:1.5fr 1.5fr .8fr .85fr }
+.tts-options select { display:block; margin-top:4px; font-weight:400; padding-inline:8px }
+.tts-options:has([hidden]) { grid-template-columns:2fr 2fr 1fr }
+.tts-meta, .tts-note, .tts-studio [data-tts=size], .tts-studio [data-tts=duration] { font-size:.9rem; color:var(--secondary) }
+.tts-meta { margin:6px 0 14px }
+.tts-actions { margin-top:16px }
+.tts-progress { margin:8px 0 }
+.tts-progress p { flex:1 }
+.tts-studio audio { display:block; margin:8px 0 16px; width:100% }
+.tts-studio dialog { padding:20px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--ink); width:min(92vw,28rem); max-height:88svh }
+.tts-studio dialog::backdrop { background:#29271f80 }
+@media (max-width:44rem) {
+  .tts-options, .tts-options:has([hidden]) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .tts-options:has([hidden]) label:first-child { grid-column:1/-1 }
+  .tts-studio textarea { height:9rem }
+}
+@media (max-width:23rem) {
+  .tts-options label:nth-child(-n+2) { grid-column:1/-1 }
+}
+@media (max-width:30rem) {
+  .tts-files { margin-top:10px }
+  .tts-actions button, .tts-studio [data-tts=output] button { width:100% }
+  .tts-options { gap:8px }
+  .tts-options select { padding-inline:4px }
+}

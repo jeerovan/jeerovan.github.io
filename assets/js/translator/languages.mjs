@@ -26,6 +26,20 @@ export function voiceName(id) {
   return name[0].toUpperCase()+name.slice(1).replaceAll('_',' ')+' ('+region+')'
 }
 
+export function voiceOptions(lang,includeDevice=true) {
+  const voices=[]
+  if(mithi.includes(lang)) voiceNames.forEach((name,i)=>voices.push([name.toLowerCase(),name+' · '+(i<5?'Female':'Male')]))
+  for(const pack of international(lang)) voices.push([pack,voiceName(pack)])
+  if(includeDevice) voices.push(['device','Device voice'])
+  if(basicPack(lang)) voices.push([basicPack(lang),'Basic · robotic'])
+  return voices
+}
+
+export function downloadable(lang,id) {
+  if(id===basicPack(lang) || id.startsWith('piper-')) return {pack:id}
+  return {pack:'neural',id}
+}
+
 // Each direction is independent. Only pivot when a direct model is unavailable.
 export function route(from,to) {
   if(from===to) return []
