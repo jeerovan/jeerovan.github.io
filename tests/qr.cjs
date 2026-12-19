@@ -35,7 +35,7 @@ async function run(browser) {
   }
   await mobile.goto(base+'/')
   await capture('home')
-  await mobile.click('.choice[href="/qr-scanner/"]')
+  await mobile.click('.choice[href="/qr-code-scanner/"]')
   for (const width of [320,360,390,768]) {
     await mobile.setViewportSize({width,height:844})
     await capture('qr-'+width)
@@ -51,7 +51,7 @@ async function run(browser) {
   await mobile.waitForSelector(contents)
   assert.equal(await mobile.inputValue(contents),url)
   assert.equal(await mobile.getAttribute('#qr-open','href'),url)
-  assert.equal(mobile.url(),base+'/qr-scanner/')
+  assert.equal(mobile.url(),base+'/qr-code-scanner/')
   await capture('result')
   await mobile.click('#qr-copy')
   assert.equal(await mobile.evaluate(()=>window.copied),url)
@@ -107,7 +107,7 @@ async function run(browser) {
 
   const desktop = await browser.newPage()
   listen(desktop)
-  await desktop.goto(base+'/qr-scanner/')
+  await desktop.goto(base+'/qr-code-scanner/')
   await desktop.evaluate(async data=>{
     const img = new Image()
     img.src = 'data:image/png;base64,'+data
@@ -158,7 +158,7 @@ async function run(browser) {
   await desktop.waitForSelector('#qr-capture:enabled')
   await desktop.click('.back')
   assert.equal(await desktop.evaluate(()=>window.track.readyState),'ended')
-  await desktop.click('.choice[href="/qr-scanner/"]')
+  await desktop.click('.choice[href="/qr-code-scanner/"]')
   await desktop.evaluate(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new Error('Denied')}})
   await desktop.click('#qr-camera')
   await desktop.locator('.qr [role=status]').filter({hasText:'Camera unavailable'}).waitFor()

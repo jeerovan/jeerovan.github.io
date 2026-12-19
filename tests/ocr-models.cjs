@@ -68,7 +68,7 @@ async function audit(browser) {
   assert.equal(await text(),mixed)
   corrupt=false
   console.log('Mixed English/French import, on-demand download and rejection of invalid model bytes passed.')
-  await page.goto(base+'/ocr/')
+  await page.goto(base+'/ocr-text-extractor/')
   const roundTrips=await page.evaluate(async()=>{
     const {recognizer,layout}=await import('/assets/js/ocr/engine.js')
     const {searchable}=await import('/assets/js/ocr/searchable.js')

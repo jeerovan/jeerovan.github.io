@@ -80,7 +80,7 @@ async function test(browser) {
       return play.apply(this,args)
     }
   },{urls,local})
-  await p.goto(origin+'translator/')
+  await p.goto(origin+'voice-and-text-translator/')
   const select=(label,lang)=>p.getByLabel(label+' panel language').selectOption(lang)
   const field=label=>p.getByLabel(label+' text',{exact:true})
   const click=name=>p.getByRole('button',{name,exact:true}).click()

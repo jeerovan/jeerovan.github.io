@@ -88,7 +88,7 @@ export function pdfEditor(root,icon,send) {
       <p>Measure a file saved from the print dialog. This checks size only.</p>
       <input type="file" id="size-file" aria-label="Check saved file size"><p id="measured" aria-live="polite"></p>
     </details>
-    <a href="/image/">Edit an image</a>`
+    <a href="${pages.image.path}">Edit an image</a>`
   const $=selector=>root.querySelector(selector)
   const status=$('[role=status]')
   const alert=$('[role=alert]')

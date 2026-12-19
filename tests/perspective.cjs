@@ -92,7 +92,7 @@ async function test(browser) {
   },buffer.toString('base64'))
 
   try {
-    await page.goto(base+'/image/')
+    await page.goto(base+'/image-editor/')
     const geometry=await page.evaluate(async()=>{
       const {orient,validCorners,fullFrame,projection,rectify}=await import('/assets/js/image/perspective.js')
       const points=[[.12,.07],[.91,.15],[.95,.98],[.03,.9]]
@@ -183,7 +183,7 @@ async function test(browser) {
     assert.ok(await $('#image-pdf').isVisible())
     console.log('Image adjustment, verified pixels, re-edit, reset, rotation, mobile sizes and text passed')
     await page.setViewportSize({width:1280,height:920})
-    await page.goto(base+'/pdf/')
+    await page.goto(base+'/pdf-editor/')
     await uploadPhoto('#photo-files')
     await $('#page-view canvas').waitFor()
     await find('#page-perspective')
@@ -280,7 +280,7 @@ async function test(browser) {
     }
     for(const name of ['sample-large-image.jpg','NVME.HEIC']) {
       if(!fs.existsSync(name)) continue
-      await page.goto(base+'/image/')
+      await page.goto(base+'/image-editor/')
       await $('.editor input[type=file]').setInputFiles(name)
       await click('#image-perspective')
       await control('ratio').selectOption({label:'A4 · portrait'})

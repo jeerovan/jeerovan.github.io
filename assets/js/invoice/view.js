@@ -87,7 +87,7 @@ export function view() {
         ${area('terms','Terms and conditions',3)}
         ${area('notes','Notes',3)}
         <div class="row bill-file">${action('signature','Upload signature') }${file('signature',imageAccept) }${action('use','Use current signature') }${action('no-signature','Remove signature')}</div>
-        <p>Create a signature in <a href="/signature-maker/">Signature Maker</a>, return here and choose Use current signature.</p>`)}
+        <p>Create a signature in <a href="${pages.signature.path}">Signature Maker</a>, return here and choose Use current signature.</p>`)}
       ${group('Template & appearance',`
         ${fields(select('template','Template',designs),select('paper','Page size'))}
         ${fields(input('accent','Accent color','color'),select('font','Font'))}

@@ -1,5 +1,7 @@
 # Browser utility checks
 
+Run `node tests/background.cjs <fixtures> <runtime>` with Playwright Core and Microsoft Edge. Use a scratch folder containing `coffee.png`, `astronaut.png` and `chelsea.png` from [scikit-image v0.22.0](https://github.com/scikit-image/scikit-image/tree/v0.22.0/skimage/data), plus the [pinned models](../assets/vendor/README.md#background-removal) saved as `u2netp.onnx` and `model_fp16.onnx`. The runtime directory contains the three [shared ONNX Runtime assets](../assets/js/shared/ort-files.mjs) by basename. The test serves these fixtures locally. It checks consent, real output pixels, touch brushes, edits, replacement backgrounds, batch rotation, model reuse, cancellation and rejected downloads. See [model measurements](background-results.md) for the selection criteria and remaining phone checks.
+
 For the full Hindi neural speech test append the Mithi scratch directory from the [dependency notes](../assets/vendor/README.md) as the fourth argument to the recorded microphone test below. This also checks voice preview, stop, switching, persistence, cache reuse, automatic Hindi playback and removal. The recordings use local fixtures. Assess the voice quality by listening to **Settings → Hindi voice → Preview** on a speaker or headphones.
 
 Run `node tests/translator.cjs` with Playwright Core and Microsoft Edge for Translator’s English and Hindi pair. It tests real local translation models, opt-in and canceled downloads, damaged files, cache reuse, both directions, layouts, swapping, clearing and leaving the page. It also simulates installed recognition and slow downloads to check that recording ends before translation, stalled requests time out and active transfers can continue.
@@ -90,9 +92,9 @@ node tests/smoke.cjs $work
 node tests/workflows.cjs $work
 ```
 
-GitHub Pages serves the homepage, browser utilities and the standalone CSS Animation Sequencer. Edit the shared page copy and paths in `assets/js/shared/pages.mjs`, then run `node scripts/render-pages.mjs` to refresh the generated pages and `sitemap.xml`. The sequencer has its own HTML. The `--check` option compares the generated files without writing them.
+GitHub Pages serves the homepage and browser utilities. Edit the shared page copy and paths in `assets/js/shared/pages.mjs`, then run `node scripts/render-pages.mjs` to refresh the generated pages and `sitemap.xml`. The `--check` option compares the generated files without writing them.
 
-Run `node scripts/render-previews.cjs` with the Edge setup above after changing headings, summaries, icons or brand colors. Commit the 1200 × 630 PNGs in `assets/previews` alongside the generated HTML. The search test checks the sitemap, verification file, old converter redirect, internal links, headings, social previews and metadata with JavaScript disabled, then verifies in-tab navigation and browser history in Edge.
+Run `node scripts/render-previews.cjs` with the Edge setup above after changing headings, summaries, icons or brand colors. Commit the 1200 × 630 PNGs in `assets/previews` alongside the generated HTML. The search test checks the sitemap, verification file, internal links, headings, social previews and metadata with JavaScript disabled, then verifies in-tab navigation and browser history in Edge.
 
 After deployment check that the public sitemap and new tools return HTTP 200. Use URL Inspection in Google Search Console to check the indexed and live versions separately. A local Lighthouse SEO score covers technical checks only.
 
@@ -122,7 +124,7 @@ Tested on Windows build 26300, Node 26.13.1 and headless Edge 158.0.4370.61 with
 
 | Plan checks | Evidence and remaining work |
 | --- | --- |
-| T01 | Three home links, direct entries and the old `/image/#collage` alias work. The converter bookmark redirects to PDF. The game and legacy editor URLs returned 404 locally. |
+| T01 | Check every home link, direct utility URL and back arrow. Retired utility paths, the old converter and the game should return 404 locally. |
 | T02, T03 | Checked EXIF rotation, long edge, crop positioning, ratios, zoom, transparency approval, optional size reduction, decimal limits, stale results, impossible size, cancel and retry. The measured 350 × 350 JPEG was 13,917 bytes under a 50 KB limit. HEIC/HEIF needs a supported single-frame decoder. |
 | T04 | Three photos and text survived undo, clipboard denial and a return home. A 1200 × 1200 PNG contained no selection outline. Exercised crop zoom, swapping, sepia, grid margins, gaps, borders, rounding, JPEG fitting and PDF handoff. |
 | T05, T08 | Compared pages 8 and 9 and kept both. Approved exclusion of page 3 and rotated page 5. Four verified downloads contained 2, 3, 4 and 2 pages. History restored page 2 and group 2. Replacing with an invalid, protected or interactive PDF preserved the current review. The full-resolution PNG handoff exceeded a six-second timeout on one run. Switched to a readback-optimized canvas and retested. Image and manual ranges worked with PDF assets blocked. |

@@ -1,4 +1,4 @@
-// All URLs are local blobs created from the verified, pinned pack.
+// Worker modules and runtime URLs are local blobs from verified model files.
 export function resources(assets) {
   const urls=[]
   function resource(name,type='text/javascript') {

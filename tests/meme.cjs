@@ -332,7 +332,7 @@ async function run(browser) {
     await shot('mobile-edit')
     await page.setViewportSize({width:1280,height:960})
     await act('pdf')
-    await page.waitForURL(base+'/pdf/')
+    await page.waitForURL(base+'/pdf-editor/')
     await page.waitForSelector('#page-view canvas:visible',{timeout:10000})
     assert.deepEqual(errors,[])
     console.log('Recovery, saved layers, invalid file handling, permission denial and PDF handoff passed')

@@ -86,7 +86,7 @@ async function run(browser) {
     await field('outline').check()
     await field('outlineWidth').fill('2')
   }
-  await page.goto(base+'/image/')
+  await page.goto(base+'/image-editor/')
   const original=await page.evaluate(()=>{
     const c=document.createElement('canvas')
     c.width=900
@@ -200,7 +200,7 @@ async function run(browser) {
   const handedOff=await stats(await pdf.evaluate(c=>c.toDataURL()))
   assert(handedOff.blue>100 && handedOff.green>100)
   await click('.back')
-  await click('.choice[href="/image/"]')
+  await click('.choice[href="/image-editor/"]')
   await page.fill('[name=limit]','')
   await click('#image-text summary')
   console.log('Reduced-size PNG and PDF handoff preserved styled text.')

@@ -19,7 +19,7 @@ async function run(browser) {
   page.setDefaultTimeout(45000)
   // Exercise both the native element route and the real worker without WebCodecs.
   await page.addInitScript(()=>Object.defineProperty(window,'ImageDecoder',{value:undefined}))
-  await page.goto(base+'/image/')
+  await page.goto(base+'/image-editor/')
   assert(!requests.some(r=>r.url().includes('libheif-js')))
   const pick = input=>page.setInputFiles(input,file)
   const input='.editor input[type=file]'
@@ -47,14 +47,14 @@ async function run(browser) {
   await page.goto(base+'/collage-maker/')
   await pick('#image-upload')
   await page.waitForSelector('#selection:visible')
-  await page.goto(base+'/pdf/')
+  await page.goto(base+'/pdf-editor/')
   await pick('#photo-files')
   await page.waitForSelector('#page-view canvas')
   await page.waitForFunction(()=>document.querySelector('#analysis-progress').textContent.includes('1 of 1'))
   console.log('Malformed and sequence rejection, batch, collage and PDF intake passed.')
 
   // Simulate native image-element support independent of createImageBitmap.
-  await page.goto(base+'/image/')
+  await page.goto(base+'/image-editor/')
   await page.evaluate(()=>{
     const native=HTMLImageElement.prototype.decode
     const sample=document.createElement('canvas')

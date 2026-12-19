@@ -9,7 +9,7 @@ const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}
 export function batchEditor(root,sendPhotos) {
   root.innerHTML=`
     <summary>Process several images</summary>
-    <p>Review scans, apply a shared preset and download each result separately.</p>
+    <p>Review scans, remove backgrounds or apply shared settings. Download each result separately.</p>
     <input id="batch-picker" type="file" multiple accept="${imageAccept}" hidden>
     <div class="row">
       <button id="batch-add">Add images</button><button id="batch-undo">Undo</button><button id="batch-clear">Clear batch</button>
@@ -26,6 +26,14 @@ export function batchEditor(root,sendPhotos) {
         <label>Limit per photo<input id="batch-limit" inputmode="decimal" placeholder="No limit"></label>
         <label>Unit<select id="batch-unit"><option>KB</option><option>MB</option><option>B</option></select></label>
       </div>
+      <label>Remove backgrounds
+        <select id="batch-background">
+          <option value="">Off</option>
+          <option value="objects">Products, pets and objects</option>
+          <option value="people">People and portraits</option>
+        </select>
+      </label>
+      <p id="batch-bg-note" hidden>Each photo is processed locally. Use PNG to keep transparency. Fit all included files before sending the results to PDF.</p>
       <label class="check"><input id="batch-fill" type="checkbox">Allow white backgrounds for transparent JPEG conversions</label>
       <label class="check"><input id="batch-reduce" type="checkbox">Allow up to 50% smaller dimensions to meet limits</label>
       <div class="row">
@@ -182,6 +190,24 @@ export function batchEditor(root,sendPhotos) {
   async function process(only) {
     if (!only) invalidate()
     const signal=start()
+    const kind=$('#batch-background').value
+    let background
+    try {
+      if(kind) {
+        message(status,'Checking background model…')
+        const {batchBackground}=await import('./background-batch.js')
+        signal.throwIfAborted()
+        background=await batchBackground(kind,signal,text=>message(status,text))
+      }
+      await fitJobs(only,signal,background)
+      finish(signal)
+    } catch(e) {
+      if(signal.aborted) return
+      finish(signal)
+      message(status,e.name==='AbortError'?'Canceled. You can retry.':e.message,e.name==='AbortError'?'':'error')
+    } finally {background?.close()}
+  }
+  async function fitJobs(only,signal,background) {
     for (const job of jobs()) {
       const {item,type,name}=job
       if (only && item!==only) continue
@@ -189,7 +215,7 @@ export function batchEditor(root,sendPhotos) {
       const token=draft.start()
       record.set(item.id,draft)
       const result=item.output
-      let image
+      let image,cutout
       try {
         message(status,'Fitting '+name+'…')
         result.replaceChildren()
@@ -200,11 +226,19 @@ export function batchEditor(root,sendPhotos) {
         await detect(item.file)
         image=await decode(item.file,signal)
         signal.throwIfAborted()
-        const safe=initialSize(image)
+        if (type==='image/jpeg' && !$('#batch-fill').checked && (background || hasAlpha(image)))
+          throw new Error('Approve the white background or select PNG.')
+        if(background) {
+          message(status,'Removing background from '+name+'…')
+          cutout=await background.remove(image,item.turns)
+          image.close?.()
+          image=null
+        }
+        const source=cutout || image
+        const safe=initialSize(source)
         const maximum=Math.max(safe.width,safe.height)
-        const frame=geometry(image,{edge:Math.min(edge || maximum,maximum),turns:item.turns})
-        if (type==='image/jpeg' && !$('#batch-fill').checked && hasAlpha(image)) throw new Error('Approve the white background or select PNG.')
-        const candidate=await fitImage(image,{frame,limit,type,fill:type==='image/jpeg'?'#ffffff':null},65,$('#batch-reduce').checked,signal,()=>{})
+        const frame=geometry(source,{edge:Math.min(edge || maximum,maximum),turns:item.turns})
+        const candidate=await fitImage(source,{frame,limit,type,fill:type==='image/jpeg'?'#ffffff':null},65,$('#batch-reduce').checked,signal,()=>{})
         const verified=await verifyImage(draft,token,item.file,candidate,type,candidate.frame,limit)
         verified.close?.()
         signal.throwIfAborted()
@@ -215,19 +249,34 @@ export function batchEditor(root,sendPhotos) {
         result.append('✓ '+bytes(draft.result.bytes)+' · ',button)
       } catch(e) {
         if (signal.aborted) return
+        // A timed-out prediction can still reply. Close this worker before another photo runs.
+        if (background && e.name==='TimeoutError') throw e
         const retry=document.createElement('button')
         retry.textContent='Retry'
         retry.onclick=()=>process(item)
         result.append('Failed. '+e.message+' ',retry)
-      } finally {image?.close?.()}
+      } finally {
+        image?.close?.()
+        if(cutout) cutout.width=0
+      }
     }
-    finish(signal)
   }
   root.oninput=e=>{if (e.target.type!=='file') invalidate()}
+  $('#batch-background').oninput=e=>{
+    const enabled=!!e.target.value
+    $('#batch-bg-note').hidden=!enabled
+    if(enabled) $('#batch-type').value='image/png'
+  }
   $('#batch-fit').onclick=()=>process()
   $('#batch-stop').onclick=cancel
   $('#batch-pdf').onclick=()=>{
     const files=items.filter(i=>!i.excluded)
+    if($('#batch-background').value) {
+      const results=files.map(item=>record.get(item.id)?.result)
+      if(results.some(result=>!result)) return message(status,'Fit all included images before opening PDF.','warning')
+      sendPhotos(results.map(({blob,name})=>new File([blob],name,{type:blob.type})),results.map(()=>0))
+      return
+    }
     sendPhotos(files.map(i=>i.file),files.map(i=>i.turns))
   }
   $('#batch-clear').onclick=()=>{

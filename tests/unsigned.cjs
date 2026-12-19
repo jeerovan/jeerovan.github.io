@@ -93,7 +93,7 @@ async function run(browser) {
     },bytes.toString('base64'))
   }
   try {
-    await p.goto(base+'/pdf/')
+    await p.goto(base+'/pdf-editor/')
     const unsigned=await fixture(false),signed=await fixture(true)
     await open(unsigned)
     await checked(2)

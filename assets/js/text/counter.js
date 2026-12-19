@@ -51,7 +51,7 @@ export function wordCounter(root) {
     <details>
       <summary>How counts work</summary>
       <p>Characters include spaces and line breaks. Without spaces excludes all whitespace. Blank lines separate paragraphs. Reading time assumes 200 words per minute and speaking time assumes 130.</p>
-      <p>Open UTF-8 text, a photo or a PDF. OCR reads images and pages without selectable text. To adjust the crop or check uncertain words, open <a href="/ocr/">OCR</a>. Everything stays in this tab.</p>
+      <p>Open UTF-8 text, a photo or a PDF. OCR reads images and pages without selectable text. To adjust the crop or check uncertain words, open <a href="${pages.ocr.path}">OCR</a>. Everything stays in this tab.</p>
     </details>`
   const $ = selector=>root.querySelector(selector)
   const field = $('textarea'), limit = $('[type=number]'), exclude = $('[type=checkbox]')

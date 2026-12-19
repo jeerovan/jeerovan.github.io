@@ -37,7 +37,7 @@ async function run(browser) {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+' '+width)
     await page.screenshot({path:path.join(dir,label+'-'+width+'.png'),fullPage:true})
   }
-  await page.goto(base+'/qr-generator/')
+  await page.goto(base+'/qr-code-generator/')
   const link = 'https://example.org/a?i=2&n=3'
   await set('text',link)
   await click('[data-shape=round]')
@@ -68,11 +68,11 @@ async function run(browser) {
   await page.setInputFiles('#qr-scan-file',path.join(dir,'logo.png'))
   assert.equal(await ready(),link)
   await click('.back')
-  await click('.choice[href="/qr-scanner/"]')
+  await click('.choice[href="/qr-code-scanner/"]')
   await page.setInputFiles('#qr-gallery',path.join(dir,'logo.svg'))
   await click('#qr-redesign')
   assert.equal(await ready(),link)
-  assert.equal(page.url(),base+'/qr-generator/')
+  assert.equal(page.url(),base+'/qr-code-generator/')
   await set('text','https://example.org/')
   await page.setInputFiles('[data-art=photo] input','tests/baseline/converted.jpg')
   await ready()

@@ -305,7 +305,7 @@ async function run(browser) {
   assert(await page.isHidden('#gif-result'))
   await click('#gif-create')
   await click('.back')
-  await click('.choice[href="/image/"]')
+  await click('.choice[href="/image-editor/"]')
   await click('.back')
   await click('.choice[href="/gif-maker/"]')
   assert(await page.isHidden('#gif-result'))

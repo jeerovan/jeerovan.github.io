@@ -1,5 +1,5 @@
 import {frontend} from './hindi-text.mjs'
-import {resources} from './runtime.js'
+import {resources} from '../shared/model-runtime.js'
 
 function send(audio,rate) {
   if(!audio.length || !audio.every(Number.isFinite)) throw Error('Empty speech')

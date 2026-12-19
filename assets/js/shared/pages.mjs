@@ -8,20 +8,22 @@ export const pages = {
   },
   image: {
     heading:'Image Editor',
-    guide:['How to resize a photo for an application',
+    guide:['How to edit a photo for an application',
       'For a document photographed at an angle, choose Perspective correction and align all four corners. Then set the required width and height in pixels and adjust the crop.',
+      'Choose Remove background and select a portrait or object model. Approve the download once per model. Your photo stays in the browser. Use Refine edges to erase or restore details, then choose transparency, a color, a gradient, a photo or a blurred background.',
+      'Apply the background, then use Fit and verify to download a PNG with transparency. Large photos are scaled to fit the 16-megapixel editor. For a group of photos, use Process several images and select Remove backgrounds.',
       'For a maximum file size, open File size limit and enter the limit shown on the form. Choose Fit and verify, then check the dimensions and size before downloading.'],
-    path:'/image/', label:'Image', name:'Jeerovan Image Editor',
-    title:'Resize, Crop and Compress Images Online | Jeerovan',
-    summary:'Crop, resize or compress photos.',
-    description:'Resize, crop, compress or correct perspective in photos. Add styled text and edit HEIC, JPEG, PNG and WebP images in your browser.'
+    path:'/image-editor/', label:'Image', name:'Jeerovan Image Editor',
+    title:'Remove Backgrounds, Resize and Compress Images | Jeerovan',
+    summary:'Remove backgrounds, crop, resize or compress photos.',
+    description:'Remove backgrounds with on-device AI. Resize, crop, compress, correct perspective and add text to HEIC, JPEG, PNG and WebP photos in your browser.'
   },
   pdf: {
     heading:'PDF Tools',
     guide:['How to split, merge and export PDFs',
       'To merge files, open them together and check the page order. For digitally signed PDFs, choose Open unsigned copy to work on a separate file. To split a PDF, select a page and choose Split before page.',
       'Use Perspective correction to straighten a scan. Only the corrected page becomes an image. Review the groups and choose Verify PDFs under Prepare files, then Download PDF for each group.'],
-    path:'/pdf/', label:'PDF', name:'Jeerovan PDF Tools',
+    path:'/pdf-editor/', label:'PDF', name:'Jeerovan PDF Tools',
     title:'Split and Merge PDFs or Convert Photos to PDF | Jeerovan',
     summary:'Split or merge PDFs and turn photos into a PDF.',
     description:'Split or merge PDFs and turn photos into a PDF. Rotate pages, correct perspective on scans, remove pages and review the result before saving.'
@@ -40,7 +42,7 @@ export const pages = {
     guide:['How to install your favicon',
       'Start with a square logo at least 512 pixels wide. Check the small browser tab preview and the icon for the Home Screen before downloading the ZIP.',
       'Extract the icons into your site, copy the link tags from the included instructions into the page head and adjust the paths if your site runs in a subfolder.'],
-    path:'/favicon/', label:'Favicon', name:'Jeerovan Favicon Generator',
+    path:'/favicon-generator/', label:'Favicon', name:'Jeerovan Favicon Generator',
     title:'Free Favicon Generator for Browsers, iOS and Android | Jeerovan',
     summary:'Turn a logo or photo into a set of site icons.',
     description:'Create favicons for browser tabs, Safari, iPhone and Android from one image. Download a ZIP with the icons, web manifest and installation instructions.'
@@ -50,7 +52,7 @@ export const pages = {
     guide:['How to scan a QR code on the same phone',
       'Save a screenshot with the entire QR code and its white border. Select Choose image to read it from your gallery. On a computer, you can also paste the screenshot.',
       'Check the destination before opening a link. To scan a printed code, use Take photo on a secure HTTPS page and allow camera access.'],
-    path:'/qr-scanner/', label:'QR Scanner', name:'Jeerovan QR Scanner',
+    path:'/qr-code-scanner/', label:'QR Scanner', name:'Jeerovan QR Scanner',
     title:'Scan a QR Code from a Photo or Screenshot | Jeerovan',
     summary:'Read a QR code from a photo or screenshot.',
     description:'Use your camera or choose an image to read a QR code. Check the link, copy the text or restyle the code without uploading your image.'
@@ -60,7 +62,7 @@ export const pages = {
     guide:['How to create and print QR codes',
       'Choose a link, Wi-Fi network, contact card or another content type. Add a logo or a grayscale photo and check the encoded text. A photo decorates the code. Scanning returns the content you entered.',
       'For labels, select Batch list or CSV and use one link per line. Download a ZIP or prepare an A4 PDF. Test a printed copy with a phone at the intended size.'],
-    path:'/qr-generator/', label:'QR Generator', name:'Jeerovan QR Generator',
+    path:'/qr-code-generator/', label:'QR Generator', name:'Jeerovan QR Generator',
     title:'QR Code Generator for Wi-Fi, Contacts and Logos | Jeerovan',
     summary:'Design QR codes with logos and photos, or print labels in bulk.',
     description:'Create or restyle QR codes for links, Wi-Fi, contacts and more. Add a logo or photo, then save a PNG, SVG or printable PDF.'
@@ -180,13 +182,13 @@ export const pages = {
     guide:['How to extract text from photos and scanned PDFs',
       'Choose up to 25 pages of printed text. Check the crop and rotation. Under Printed language, search by name or code. Turn on Multiple languages for a mixed document, select the main language first, then choose Apply. Only selected models load when OCR runs.',
       'PDF pages with selectable text open directly. Use Reread this page to scan them again. Check the highlighted words, names and numbers. Download the corrected text or make a new searchable PDF. The visible page stays an image, so editing the text does not redact the original.'],
-    path:'/ocr/',label:'OCR',name:'OCR',
+    path:'/ocr-text-extractor/',label:'OCR',name:'OCR',
     title:'OCR',
     summary:'Extract and edit printed text in over 100 languages.',
     description:'Extract text from images and scanned PDFs in over 100 languages with on-device OCR. Review uncertain words and download a searchable PDF.'
   },
   translator: {
-    path:'/translator/',label:'Translator',name:'Voice and Text Translator',
+    path:'/voice-and-text-translator/',label:'Translator',name:'Voice and Text Translator',
     title:'Voice and Text Translator in 61 Languages | Jeerovan',
     summary:'Translate between 61 languages on one device.',
     description:'Translate text between 61 languages in your browser. Speak and listen in supported languages, including English and Hindi. Download only the models you need.',
@@ -215,8 +217,7 @@ export function guideContent(key) {
   const guide = pages[key].guide
   if (!guide) return ''
   const [question,...steps] = guide
-  const related = key==='image' ? '<a href="/css-animations.html" target="_blank" rel="noopener">Animate an image with the CSS Animation Sequencer ↗</a>' : ''
-  return `<details><summary>${question}</summary>${steps.map(step=>`<p>${step}</p>`).join('')}${related}</details>`
+  return `<details><summary>${question}</summary>${steps.map(step=>`<p>${step}</p>`).join('')}</details>`
 }
 
 export function metadata(key) {

@@ -1,4 +1,4 @@
-import {resources} from './runtime.js'
+import {resources} from '../shared/model-runtime.js'
 import {recognizer} from './conformer.js'
 import {translator} from './indic.js'
 

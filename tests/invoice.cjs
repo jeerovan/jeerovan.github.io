@@ -240,7 +240,7 @@ async function run(browser) {
     }
   }
   await act('send')
-  await page.waitForURL(base+'/pdf/')
+  await page.waitForURL(base+'/pdf-editor/')
   await page.waitForSelector('#page-view canvas:visible',{timeout:10000})
   assert.deepEqual(errors,[])
   console.log('Logo, signature, presets, responsive layouts and PDF handoff passed.')

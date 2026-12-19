@@ -47,7 +47,7 @@ async function run(browser) {
     assert.equal(await p.locator('#'+id).evaluate(el=>el.value),code)
   }
   try {
-    await p.goto(base+'/ocr/')
+    await p.goto(base+'/ocr-text-extractor/')
     await oc('open').waitFor()
     assert.equal(await p.title(),'OCR')
     assert.equal(await p.textContent('h1'),'OCR')
@@ -218,7 +218,7 @@ async function run(browser) {
     await add(img('again.png',english))
     await click('run')
     await p.locator('.back').click()
-    await p.locator('.choice[href="/ocr/"]').click()
+    await p.locator('.choice[href="/ocr-text-extractor/"]').click()
     assert(await oc('stop').isHidden())
     // Import on the target pages without navigating through the OCR tool.
     await p.goto(base+'/word-counter/')

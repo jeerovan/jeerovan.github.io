@@ -10,8 +10,13 @@ const icons = {
   '/apple-touch-icon.png':'apple-touch-icon',
   '/safari-pinned-tab.svg':'mask-icon'
 }
-const paths = ['/','/image/','/pdf/','/collage-maker/','/favicon/','/qr-scanner/','/qr-generator/','/word-counter/','/color-picker/','/gif-maker/','/signature-maker/','/invoice-generator/','/meme-generator/','/barcode-generator/','/audio-cutter/','/resume-builder/','/video-maker/','/text-compare/','/ocr/']
-const standalone = '/css-animations.html'
+const paths = [
+  '/','/image-editor/','/pdf-editor/','/collage-maker/','/favicon-generator/',
+  '/qr-code-scanner/','/qr-code-generator/','/word-counter/','/color-picker/',
+  '/gif-maker/','/signature-maker/','/invoice-generator/','/meme-generator/',
+  '/barcode-generator/','/audio-cutter/','/resume-builder/','/video-maker/',
+  '/text-compare/','/ocr-text-extractor/','/voice-and-text-translator/'
+]
 
 async function checkHeading(page,path) {
   const back=page.locator('.back[href="/"][aria-label="Back to home"]')
@@ -23,7 +28,7 @@ async function checkHeading(page,path) {
   assert(Math.abs((arrow.y+arrow.height/2)-(title.y+title.height/2))<1,path)
 }
 
-async function inspect(page,path) {
+async function inspect(page,path,interactive=false) {
   for (const [href,rel] of Object.entries(icons)) {
     assert.equal(await page.locator(`head link[rel="${rel}"][href="${href}"]`).count(),1)
   }
@@ -43,7 +48,11 @@ async function inspect(page,path) {
   assert.equal(new URL(data.image).origin,origin)
   assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'),'summary_large_image')
   assert.equal(await page.locator('a:not([href])').count(),0)
-  if(path==='/ocr/') assert.equal(title,'OCR')
+  const links = await page.locator('a[href^="/"]:not([href^="/assets/"])').evaluateAll(anchors=>anchors.map(a=>a.pathname))
+  for (const target of links) {
+    assert(paths.includes(target),`Unexpected internal link on ${path} to ${target}`)
+  }
+  if(path==='/ocr-text-extractor/') assert.equal(title,'OCR')
   else assert(title.includes('Jeerovan'))
   assert(description.length>60)
   assert.equal(await page.locator('meta[name=robots][content*=noindex]').count(),0)
@@ -56,9 +65,13 @@ async function inspect(page,path) {
   } else {
     assert.equal(data.offers.price,0)
     assert(await page.isVisible('#guide summary'))
-    assert.equal(await page.locator('#guide p').count(),2)
+    assert(await page.locator('#guide p').count()>=2,path)
     await checkHeading(page,path)
-    assert(await page.getByText(description,{exact:true}).isVisible())
+    if (interactive && path==='/voice-and-text-translator/') {
+      await page.waitForSelector('.tr-pair')
+    } else {
+      assert(await page.getByText(description,{exact:true}).isVisible(),path)
+    }
   }
   return {title,description,canonical,data,heading:await page.locator('h1:visible').textContent(),guide:await page.locator('#guide').textContent()}
 }
@@ -71,21 +84,14 @@ async function run(browser) {
   assert.match(robots,/User-agent: \*\s+Allow: \/\s/)
   assert(robots.includes('Sitemap: '+origin+'/sitemap.xml'))
   await plain.goto(base+'/sitemap.xml')
-  assert.deepEqual(await plain.locator('loc').allTextContents(),[...paths,standalone].map(path=>origin+path))
+  assert.deepEqual(await plain.locator('loc').allTextContents(),paths.map(path=>origin+path))
   const verification = 'google5137161877a4dc1d.html'
   assert.equal((await (await plain.request.get(base+'/'+verification)).text()).trim(),'google-site-verification: '+verification)
-  assert.equal((await plain.goto(base+standalone)).status(),200)
-  assert.equal(await plain.locator('link[rel=canonical]').getAttribute('href'),origin+standalone)
-  await checkHeading(plain,standalone)
-  assert((await plain.locator('meta[name=description]').getAttribute('content')).length>60)
-  await plain.goto(base+'/pdf-and-image-converter/')
-  await plain.waitForURL(base+'/pdf/')
   const pages = new Map()
   for (const path of paths) {
     const response = await plain.goto(base+path)
     assert.equal(response.status(),200)
     pages.set(path,await inspect(plain,path))
-    if (path==='/image/') assert.equal(await plain.locator('#guide a[href="'+standalone+'"]').count(),1)
     const preview = await plain.request.get(base+new URL(pages.get(path).data.image).pathname)
     assert.equal(preview.headers()['content-type'],'image/png')
     const png = await preview.body()
@@ -102,7 +108,7 @@ async function run(browser) {
   const verify = async path => {
     await page.waitForURL(base+path)
     await page.waitForSelector('#workspace section:visible')
-    assert.deepEqual(await inspect(page,path),pages.get(path))
+    assert.deepEqual(await inspect(page,path,true),pages.get(path))
   }
   await page.goto(base+'/')
   await verify('/')
@@ -132,6 +138,9 @@ async function run(browser) {
   await verify(paths.at(-1))
   await page.goForward()
   await verify('/')
+  await page.goto(base+'/image-editor/index.html?source=test#photo')
+  await page.waitForURL(base+'/image-editor/?source=test#photo')
+  assert.deepEqual(await inspect(page,'/image-editor/',true),pages.get('/image-editor/'))
   assert.deepEqual(errors,[])
   console.log('Page titles, descriptions, canonical links and JSON-LD matched through navigation and history.')
 }

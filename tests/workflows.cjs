@@ -23,21 +23,23 @@ async function test(browser) {
   const click=s=>page.click(s)
   const wait=(s,text)=>page.locator(s).filter({hasText:text}).first().waitFor()
   const photos=await require('./fixtures.cjs')(page,dir)
-  for (const alias of ['/pdf-and-image-converter','/pdf-and-image-converter/','/pdf-and-image-converter/index.html']) {
-    await page.goto(base+alias)
-    await page.waitForURL(base+'/pdf/')
-    await wait('h1','PDF')
-  }
-  for (const route of ['image','pdf','collage-maker','favicon','qr-scanner','qr-generator','word-counter','color-picker','gif-maker','signature-maker','invoice-generator','meme-generator','barcode-generator','audio-cutter','resume-builder','video-maker','text-compare','ocr','translator']) {
-    await page.goto(base+'/'+route)
-    await page.waitForURL(base+'/'+route+'/')
+  const {pages,tools}=await import('../assets/js/shared/pages.mjs')
+  for (const key of tools) {
+    const route=pages[key].path
+    await page.goto(base+route.slice(0,-1))
+    await page.waitForURL(base+route)
+    await wait('h1',pages[key].heading || pages[key].label)
     await click('.back')
     await wait('h1','Utilities')
   }
-  for (const retired of ['/tictactoe/','/tictactoe/index.html','/collage-maker/legacy.html','/collage-maker/script.js']) {
+  for (const retired of [
+    '/tictactoe/','/tictactoe/index.html','/collage-maker/legacy.html','/collage-maker/script.js',
+    '/pdf-and-image-converter/','/image/','/pdf/','/favicon/','/qr-scanner/','/qr-generator/',
+    '/ocr/','/translator/','/css-animations.html','/css-animation-generator/','/css-animation-generator/index.html'
+  ]) {
     assert.equal(await page.evaluate(async path=>(await fetch(path)).status,retired),404)
   }
-  console.log('Legacy bookmarks, direct routes and retired files passed')
+  console.log('Direct routes and retired files passed')
   const checked=n=>page.waitForFunction(n=>!document.querySelector('fieldset').disabled && document.querySelector('#page-count').offsetHeight && document.querySelector('#analysis-progress').textContent==='Checked '+n+' of '+n+' pages.',n)
   const finished=()=>page.waitForFunction(()=>!document.querySelector('fieldset').disabled)
   const view=async name=>{
@@ -71,7 +73,7 @@ async function test(browser) {
     }
     throw new Error('Review did not finish')
   }
-  await page.goto(base+'/pdf/')
+  await page.goto(base+'/pdf-editor/')
   await open(sample('review.pdf'))
   await checked(12)
   await click('#pages-pane summary')
@@ -130,7 +132,7 @@ async function test(browser) {
   await dismiss()
   await verify(1)
   console.log('Multiple PDF sources merged with link retained')
-  await page.goto(base+'/image/')
+  await page.goto(base+'/image-editor/')
   await page.setInputFiles('.editor input[type=file]',photos[0])
   await wait('#metadata','1200')
   await page.selectOption('[name=aspect]','1:1')
@@ -177,7 +179,7 @@ async function test(browser) {
   await page.check('#order')
   await verify(1)
   console.log('Image framing, optional reduction, collage crop, spacing and both PDF handoffs passed')
-  await page.goto(base+'/pdf/')
+  await page.goto(base+'/pdf-editor/')
   // Incompressible PNG low bits produce a large input while retaining readable highlights.
   const inputBytes=await page.evaluate(async()=>{
     const files=new DataTransfer()
@@ -240,7 +242,7 @@ async function test(browser) {
   await click('#outputs button:text-is("Approve quality")')
   assert(await page.isEnabled('#outputs .primary'))
   console.log('Photo PDF',inputBytes,fs.statSync(sample('photo-set.pdf')).size,'bytes. Scan approval passed.')
-  await page.goto(base+'/image/')
+  await page.goto(base+'/image-editor/')
   await click('#batch summary')
   await page.setInputFiles('#batch-picker',[photos[0],photos[0],photos[1],sample('broken.pdf')])
   await wait('#batch-count','4 imported')
@@ -269,7 +271,7 @@ async function test(browser) {
   await verify(1)
   console.log('Batch duplicate, partial failure, undo and selected photos passed')
   await page.route('**/vendor/**',route=>route.abort())
-  await page.goto(base+'/pdf/')
+  await page.goto(base+'/pdf-editor/')
   await page.setInputFiles('#photo-files',photos.slice(0,2))
   await checked(2)
   await dismiss()

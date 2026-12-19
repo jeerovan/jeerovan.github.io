@@ -34,7 +34,7 @@ sections.image.innerHTML = '<div class="editor"></div><details id="batch"></deta
 sections.collage.innerHTML = '<div class="editor"></div>'
 
 function sendPhotos(files,turns) {
-  if (pdf.load(files,true,turns)) navigate('/pdf/')
+  if (pdf.load(files,true,turns)) navigate(pages.pdf.path)
 }
 const image = imageEditor(sections.image.querySelector('.editor'),icons.image,sendPhotos)
 const batch = batchEditor(sections.image.querySelector('#batch'),sendPhotos)
@@ -44,7 +44,7 @@ async function editImage(file,signal) {
   try {
     if (await image.load(file)) {
       signal.throwIfAborted()
-      navigate('/image/')
+      navigate(pages.image.path)
     }
   } finally {
     signal.removeEventListener('abort',image.cancel)
@@ -58,10 +58,7 @@ let current
 const positions = {}
 function display() {
   if (location.pathname.endsWith('/index.html')) {
-    history.replaceState(null,'',location.pathname.slice(0,-10) + location.hash)
-  }
-  if (location.pathname === '/image/' && location.hash === '#collage') {
-    history.replaceState(null,'','/collage-maker/')
+    history.replaceState(null,'',location.pathname.slice(0,-10) + location.search + location.hash)
   }
   const next = routes.get(location.pathname) || 'home'
   if (current === next) return
@@ -94,7 +91,7 @@ function display() {
       const canvas=signature?.currentImage()
       return canvas && signatureFile(canvas)
     },
-    openPDF(file) { if (pdf.load([file])) navigate('/pdf/') }
+    openPDF(file) { if (pdf.load([file])) navigate(pages.pdf.path) }
   })
   if (next === 'words' && !words) words = wordCounter(sections.words)
   if (next === 'generator') {
@@ -102,7 +99,7 @@ function display() {
     else generator.resume()
   }
   if (next === 'qr' && !qr) qr = qrReader(sections.qr,icons.qr,text=>{
-    navigate('/qr-generator/')
+    navigate(pages.generator.path)
     generator.restyle(text)
   })
   if (next === 'favicon' && !favicon) favicon = faviconEditor(sections.favicon,icons.favicon)

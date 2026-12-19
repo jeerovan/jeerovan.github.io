@@ -70,7 +70,7 @@ async function deviceRecognition(browser,origin) {
         })
       }})
     })
-    await page.goto(origin+'/translator/')
+    await page.goto(origin+'/voice-and-text-translator/')
     const button=name=>page.getByRole('button',{name,exact:true})
     await button('Settings').click()
     await page.getByLabel('Speak translations automatically').uncheck()
@@ -89,7 +89,7 @@ async function slowDownload(browser,origin) {
   const page=await browser.newPage()
   try {
     await page.clock.install()
-    await page.goto(origin+'/translator/')
+    await page.goto(origin+'/voice-and-text-translator/')
     await page.evaluate(async()=>{
       const {download}=await import('/assets/js/translator/packs.js')
       const fetchFile=window.fetch
@@ -142,7 +142,7 @@ async function test(browser) {
   page.on('request',r=>requests.push(r.url()))
   page.setDefaultTimeout(12000)
   await page.goto(origin+'/')
-  const link=page.locator('.choice[href="/translator/"]')
+  const link=page.locator('.choice[href="/voice-and-text-translator/"]')
   assert.equal(await link.count(),1)
   await link.click()
   await page.getByRole('heading',{name:'Translator',exact:true}).waitFor()

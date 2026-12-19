@@ -85,7 +85,7 @@ async function run(browser) {
   console.log('Counts, Unicode, limits, cleanup, TXT and PDF import, failed replacement and TXT export passed.')
 
   await click('.back')
-  await click('.choice[href="/qr-generator/"]')
+  await click('.choice[href="/qr-code-generator/"]')
   const text = 'https://example.org/photos?item=7&tag=one'
   const payload = '.generator textarea'
   const verified = async ()=>{
@@ -140,7 +140,7 @@ async function run(browser) {
   await click('#qr-reset')
   assert(await page.isHidden('#qr-files'))
   await click('.back')
-  await click('.choice[href="/qr-scanner/"]')
+  await click('.choice[href="/qr-code-scanner/"]')
   for (const [name,expected] of [['photo-circle.svg',text],['unicode.png',unicode]]) {
     await page.setInputFiles('#qr-gallery',path.join(dir,name))
     await page.waitForFunction(value=>document.querySelector('.qr textarea').value===value,expected)

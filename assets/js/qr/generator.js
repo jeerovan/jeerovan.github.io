@@ -28,7 +28,7 @@ export function qrGenerator(root) {
         <details id="qr-data" hidden><summary>Inspect encoded text</summary><pre dir="auto"></pre></details>
       </div>
     </div>
-    <div class="row actions"><button id="qr-reset">Reset</button><a href="/qr-scanner/">Open QR Scanner</a></div>`
+    <div class="row actions"><button id="qr-reset">Reset</button><a href="${pages.qr.path}">Open QR Scanner</a></div>`
   const $ = selector => root.querySelector(selector)
   const status = $('[role=status]'), preview = $('#qr-art')
   const files = $('#qr-files')

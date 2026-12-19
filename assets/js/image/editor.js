@@ -27,6 +27,7 @@ export function imageEditor(root, icon, sendPhotos) {
         <button id="rotate-left" aria-label="Rotate left 90 degrees">↶ 90°</button>
         <button id="rotate" aria-label="Rotate right 90 degrees">↷ 90°</button>
         <button id="image-perspective">Perspective correction</button>
+        <button id="image-background">Remove background</button>
         <button id="pixels" aria-pressed="false">100%</button>
         <button id="image-add-text">Add text</button>
       </div>
@@ -106,7 +107,9 @@ export function imageEditor(root, icon, sendPhotos) {
   const draft = new Draft()
   let source, encoded, turns, original, settings
   let corrected,correction,previousFrame,closePerspective
-  const working=()=>corrected || source.image
+  let background,cutout,cutoutAlpha,previousFormat,closeBackground
+  const base=()=>corrected || source.image
+  const working=()=>cutout || base()
   const canvas = $('canvas')
   const text = textTools($('#image-text'),canvas,$('#image-add-text'),update)
   let pixels = false
@@ -114,6 +117,7 @@ export function imageEditor(root, icon, sendPhotos) {
   function idle() {
     $('#cancel').hidden = true
     $('#image-perspective').disabled=false
+    $('#image-background').disabled=false
     $('#fit').disabled = false
   }
 
@@ -178,12 +182,15 @@ export function imageEditor(root, icon, sendPhotos) {
         pad:f.frame.value === 'pad', edge:edge ? size : null
       })
       const {width,height,scale,w,h,pad} = frame
-      const initial = initialSize({width:w,height:h})
-      if ((w !== initial.width || h !== initial.height) && width === initial.width && height === initial.height) {
+      const raw=base()
+      const input=turns%2?{width:raw.height,height:raw.width}:raw
+      const initial = initialSize(input)
+      if ((input.width !== initial.width || input.height !== initial.height) && width === initial.width && height === initial.height) {
         $('#scaled').hidden = false
         $('#scaled').textContent = 'Automatically scaled to ' + width + ' × ' + height + ' px to fit the editor. Your original is unchanged.'
       }
-      const needsFill = type === 'image/jpeg' && (source.alpha || (pad && width*h !== height*w))
+      if(cutout && type==='image/jpeg' && cutoutAlpha===undefined) cutoutAlpha=hasAlpha(cutout)
+      const needsFill = type === 'image/jpeg' && ((cutout?cutoutAlpha:source.alpha) || (pad && width*h !== height*w))
       $('#flatten').hidden = !needsFill
       $('#enlarge').hidden = scale <= 1
       const limit = f.limit.value === '' ? Infinity : byteLimit(f.limit.value, f.unit.value, f.rule.value)
@@ -191,7 +198,7 @@ export function imageEditor(root, icon, sendPhotos) {
         ? [f.rule.selectedOptions[0].text, f.limit.value, f.unit.value].join(' ')
         : 'No file limit'
       $('#maximum').textContent = Number.isFinite(limit) ? maximum + ' · ' + exactBytes(limit) + ' maximum' : maximum
-      $('#frame').textContent = (correction?'Perspective corrected · ':'') + width + ' × ' + height + ' px · ' + f.format.selectedOptions[0].text + ' · ' + maximum
+      $('#frame').textContent = (correction?'Perspective corrected · ':'') + (background?'Background edited · ':'') + width + ' × ' + height + ' px · ' + f.format.selectedOptions[0].text + ' · ' + maximum
       settings = {type, frame, limit, fill:needsFill ? f.fill.value : null,paint:text.prepare(frame)}
       const floor = Number(f.quality.value)
       if (type !== 'image/png' && (!Number.isInteger(floor) || floor < 1 || floor > 100)) {
@@ -206,6 +213,43 @@ export function imageEditor(root, icon, sendPhotos) {
     preview(false)
   }
 
+  function clearBackground() {
+    if(cutout) cutout.width=0
+    if(background && f.format.value==='image/png') f.format.value=previousFormat
+    background=cutout=null
+    $('#image-background').textContent='Remove background'
+  }
+  $('#image-background').onclick=async()=>{
+    const button=$('#image-background')
+    button.disabled=true
+    const cancel=()=>{closeBackground=null;button.disabled=false}
+    closeBackground=cancel
+    try {
+      const {backgroundDialog}=await import('./background.js')
+      if(closeBackground!==cancel) return
+      closeBackground=backgroundDialog({
+        image:base(),turns,current:background,onClose:cancel,
+        apply(state,canvas) {
+          if(!state) clearBackground()
+          else {
+            if(!background) previousFormat=f.format.value
+            if(cutout) cutout.width=0
+            background=state
+            cutout=canvas
+            cutoutAlpha=undefined
+            f.format.value='image/png'
+            f.flatten.checked=false
+            button.textContent='Edit background'
+          }
+          update()
+        }
+      })
+    } catch {
+      cancel()
+      message(status,'Could not open background removal. Check the connection or close other tabs.','error')
+    }
+  }
+
   function clearCorrection() {
     if(corrected) corrected.width=0
     corrected=correction=previousFrame=null
@@ -215,7 +259,8 @@ export function imageEditor(root, icon, sendPhotos) {
     draw(view,source.image,geometry(source.image,{edge:1400,turns}))
     closePerspective=perspectiveDialog({
       canvas:view,turns,correction,
-      note:'Correction uses the original photo before cropping. Applying it resets the crop and dimensions. Text stays editable.',
+      note:'Correction uses the original photo before cropping. Applying it resets the crop and dimensions.'+
+        (background?' This will also reset your background edit.':'')+' Text stays editable.',
       async apply(value,signal,progress) {
         if(value) {
           const raw=Object.assign(document.createElement('canvas'),initialSize(source.image))
@@ -245,12 +290,14 @@ export function imageEditor(root, icon, sendPhotos) {
             [f.width.value,f.height.value]=[f.height.value,f.width.value]
           clearCorrection()
         }
+        clearBackground()
         update()
       }
     })
   }
 
   function reset() {
+    clearBackground()
     clearCorrection()
     text.reset()
     turns = 0
@@ -341,6 +388,7 @@ export function imageEditor(root, icon, sendPhotos) {
     if (!confirm('Discard this image and its edits?')) return
     invalidate()
     text.reset()
+    clearBackground()
     clearCorrection()
     source.image.close?.()
     source = null
@@ -353,10 +401,12 @@ export function imageEditor(root, icon, sendPhotos) {
 
   async function load(file) {
     if (source && !confirm('Replace the current image and discard its edits?')) return false
+    closeBackground?.()
     invalidate()
     const signal = draft.start()
     $('#cancel').hidden = false
     $('#image-perspective').disabled=true
+    $('#image-background').disabled=true
     $('#fit').disabled = true
     message(status,'Reading image…')
     let image
@@ -390,13 +440,14 @@ export function imageEditor(root, icon, sendPhotos) {
   $('#fit').onclick = async () => {
     const signal = draft.start()
     $('#image-perspective').disabled=true
+    $('#image-background').disabled=true
     const {type, frame, limit, fill} = settings
     let {width,height} = frame
     $('#cancel').hidden = false
     $('#fit').disabled = true
     try {
       let candidate
-      if (!correction && !settings.paint && !turns && frame.scale===1 && type === source.type && source.file.type === type && source.file.size <= limit &&
+      if (!background && !correction && !settings.paint && !turns && frame.scale===1 && type === source.type && source.file.type === type && source.file.size <= limit &&
           width === source.image.width && height === source.image.height) {
         candidate = {blob:source.file}
       } else {
@@ -430,6 +481,7 @@ export function imageEditor(root, icon, sendPhotos) {
     sendPhotos([new File([blob],name,{type})])
   }
   function cancel() {
+    closeBackground?.()
     closePerspective?.()
     if ($('#cancel').hidden) return
     if (source) update()

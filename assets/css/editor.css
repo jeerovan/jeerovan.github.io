@@ -195,6 +195,66 @@ body:has(.pc-dialog[open]) { overflow:hidden }
   box-shadow: 0 0 0 1px #0009; border-radius: 3px
 }
 #image-add-text { color: var(--action); border-color: var(--action) }
+#image-background { color:var(--action); border-color:var(--action) }
+body:has(.bg-dialog[open]) { overflow:hidden }
+.bg-dialog {
+  width:min(96vw,64rem); max-width:96vw; max-height:96svh; padding:0 18px;
+  color:var(--ink); background:var(--paper); border:1px solid var(--line);
+  border-radius:14px; overscroll-behavior:contain
+}
+.bg-dialog::backdrop { background:#161915a8 }
+.bg-dialog[open] { display:flex; flex-direction:column }
+.bg-dialog .bg-body { min-height:0 }
+.bg-dialog :is(.bg-heading,.bg-footer) { flex-shrink:0 }
+.bg-heading,.bg-footer { position:sticky; background:var(--paper); padding:12px 0; z-index:2 }
+.bg-heading { top:0 }
+.bg-heading h2 { margin:0; font-size:1.6rem }
+.bg-heading button { font-size:1.4rem; padding:4px }
+.bg-footer { bottom:0; justify-content:flex-end }
+.bg-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(17rem,32%); gap:18px }
+.bg-stage { border-radius:9px; background:var(--inset); display:flex; overflow:auto; height:min(62svh,36rem); position:relative }
+.bg-tools { overflow:auto; padding:3px 5px; margin:0 -5px; overscroll-behavior:contain }
+.bg-stage canvas { flex:none; margin:auto; display:block; max-width:100%; max-height:min(62svh,36rem) }
+.bg-stage canvas.bg-active { touch-action:none; cursor:crosshair }
+.bg-stage canvas.bg-pan { cursor:grab }
+.bg-stage canvas.bg-zoom { max-width:none; max-height:none }
+.bg-ring { position:absolute; pointer-events:none; transform:translate(-50%,-50%); border-radius:50%; border:1.5px solid white; box-shadow:0 0 0 1px #171810 }
+.bg-tabs,.bg-brush,.bg-history { margin-top:9px; gap:5px }
+.bg-tools .row button { padding-inline:8px; font-size:.94rem }
+.bg-tabs button,.bg-brush button { flex:auto }
+.bg-tabs button::before,.bg-brush button::before { display:none }
+.bg-tools :is(.bg-tabs,.bg-brush) button[aria-pressed=true] { background:var(--action); color:var(--surface) }
+.bg-history select { flex:1 }
+.bg-history button { font-size:1.3rem }
+.bg-tools output { float:right; font-variant-numeric:tabular-nums }
+.bg-tools [data-bg=remove] { margin-top:10px }
+.bg-dialog p { font-size:.925rem; line-height:1.4 }
+.bg-dialog p:empty { display:none }
+.bg-tools label:not(.check) { display:block; margin:10px 0 }
+.bg-tools input[type=color] { padding:3px }
+.bg-tools .bg-swatches { gap:5px }
+.bg-swatches button { flex:1; padding:6px; display:flex; align-items:center; gap:5px; font-size:.9rem }
+.bg-swatches button::before { content:''; width:15px; height:15px; border-radius:50%; border:1px solid #0003; background:var(--swatch) }
+.bg-tools .bg-caption { margin-bottom:4px; font-size:.85rem }
+.bg-tools .primary { width:100%; margin:6px 0 }
+@media (max-width:46rem) {
+  .bg-dialog { padding:0 10px }
+  .bg-body { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); gap:9px }
+  .bg-stage { height:min(34svh,23rem) }
+  .bg-stage canvas { max-height:min(34svh,23rem) }
+  .bg-dialog button { padding-inline:9px; font-size:.94rem }
+  .bg-heading,.bg-footer { padding:8px 0 }
+  .bg-heading h2 { font-size:1.35rem }
+}
+@media (max-height:540px) {
+  .bg-stage,.bg-stage canvas { max-height:50svh }
+}
+@media (max-width:46rem) and (max-height:540px) {
+  .bg-dialog[open] { display:block }
+  .bg-body { grid-template-rows:auto auto }
+  .bg-tools { overflow:visible }
+  .bg-heading { position:relative; top:auto }
+}
 #image-text .text-list { margin-bottom: 8px }
 .text-list select { flex: 1 1 10rem }
 .text-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; align-items: end; margin: 10px 0 }

@@ -120,7 +120,7 @@ async function run(browser) {
   assert(await page.isDisabled('#sign-save'))
   await page.fill('#sign-name','Sample')
   await click('#sign-edit')
-  await page.waitForURL(base+'/image/')
+  await page.waitForURL(base+'/image-editor/')
   assert.equal(await page.textContent('#filename'),'signature.png')
   assert.match(await page.textContent('#metadata'),/Transparent/)
   await page.goBack()

@@ -1,6 +1,6 @@
 // Run with Node after changing the public page copy. GitHub Pages serves the checked-in output.
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
-import {site,pages,metadata,homeContent,homeLinks,pageHeading,guideContent} from '../assets/js/shared/pages.mjs'
+import {pages,metadata,homeContent,homeLinks,pageHeading,guideContent} from '../assets/js/shared/pages.mjs'
 
 async function publish(path,contents) {
   const file = new URL('..'+path,import.meta.url)
@@ -69,8 +69,6 @@ ${JSON.stringify(data,null,2)}
 </html>
 `)
 }
-// Standalone utility with its own HTML and navigation.
-locations.push(`  <url><loc>${site}css-animations.html</loc></url>`)
 await publish('/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${locations.join('\n')}

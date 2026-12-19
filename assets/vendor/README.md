@@ -1,5 +1,13 @@
 # Local browser dependencies
 
+## Background removal
+
+Image uses [U²-Netp](https://github.com/xuebinqin/U-2-Net) for general subjects and [MODNet](https://github.com/ZHKKKe/MODNet) for people. Their upstream repositories provide Apache 2.0 license files. See the [object model](https://huggingface.co/BritishWerewolf/U-2-Netp/tree/7112208dbac3a3642496c8d54e2f0f9bb3dc1dc8) and [portrait model](https://huggingface.co/Xenova/modnet/tree/fa2fa546052fba4c08921230a26cc69a333fca12) for the exact ONNX distributions. The object file matches [rembg’s release](https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx) byte for byte.
+
+The [image model loader](../js/image/background-model.js) pins lengths, SHA-256 digests and revisions. Both models share the [ONNX Runtime Web 1.20.1 files](../js/shared/ort-files.mjs) in the background tool’s own removable cache. Translator uses the same runtime and verification code with independent storage. Rebuild the shared runtime manifest with the Mithi command below. Model files and runtime assets are requested from Hugging Face and jsDelivr after approval. No photos, user filenames or masks are sent with these requests.
+
+The [worker](../js/image/subject-worker.js) produces a soft subject mask. It uses RGB channels with ImageNet normalization at 320 × 320 for U²-Netp. MODNet uses RGB scaled to −1 through 1, a 512-pixel long edge and dimensions rounded to multiples of 32. The mask can be adjusted at up to 1,400 pixels on the long edge. Compositing samples the original or perspective-corrected image up to Image’s existing editing limits. See [the Edge comparison](../../tests/background-results.md).
+
 ## Translator
 
 Translator fetches the packs in [the manifest](../js/translator/files.mjs) on demand. The downloaded bytes are checked against their lengths and SHA-256 digests, including cached workers. Local `.bin` files contain gzip data so static hosts deliver them without changing the underlying files. Multilingual Whisper recognition uses the same verified assets and cache as Video Maker. The other packs have a separate removable cache. The browser can also use installed language services where it exposes on-device availability.

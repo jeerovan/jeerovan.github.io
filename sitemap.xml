@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://jeerovan.github.io/</loc></url>
-  <url><loc>https://jeerovan.github.io/image/</loc></url>
-  <url><loc>https://jeerovan.github.io/pdf/</loc></url>
+  <url><loc>https://jeerovan.github.io/image-editor/</loc></url>
+  <url><loc>https://jeerovan.github.io/pdf-editor/</loc></url>
   <url><loc>https://jeerovan.github.io/collage-maker/</loc></url>
-  <url><loc>https://jeerovan.github.io/favicon/</loc></url>
-  <url><loc>https://jeerovan.github.io/qr-scanner/</loc></url>
-  <url><loc>https://jeerovan.github.io/qr-generator/</loc></url>
+  <url><loc>https://jeerovan.github.io/favicon-generator/</loc></url>
+  <url><loc>https://jeerovan.github.io/qr-code-scanner/</loc></url>
+  <url><loc>https://jeerovan.github.io/qr-code-generator/</loc></url>
   <url><loc>https://jeerovan.github.io/word-counter/</loc></url>
   <url><loc>https://jeerovan.github.io/color-picker/</loc></url>
   <url><loc>https://jeerovan.github.io/gif-maker/</loc></url>
@@ -18,7 +18,6 @@
   <url><loc>https://jeerovan.github.io/resume-builder/</loc></url>
   <url><loc>https://jeerovan.github.io/video-maker/</loc></url>
   <url><loc>https://jeerovan.github.io/text-compare/</loc></url>
-  <url><loc>https://jeerovan.github.io/ocr/</loc></url>
-  <url><loc>https://jeerovan.github.io/translator/</loc></url>
-  <url><loc>https://jeerovan.github.io/css-animations.html</loc></url>
+  <url><loc>https://jeerovan.github.io/ocr-text-extractor/</loc></url>
+  <url><loc>https://jeerovan.github.io/voice-and-text-translator/</loc></url>
 </urlset>

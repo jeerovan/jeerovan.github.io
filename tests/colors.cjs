@@ -160,7 +160,7 @@ async function run(browser) {
   await click('[data-camera]')
   await page.waitForSelector('[data-capture]:enabled')
   await click('.back')
-  await click('.choice[href="/image/"]')
+  await click('.choice[href="/image-editor/"]')
   assert.equal(await page.evaluate(()=>window.track.readyState),'ended')
   const apply = async selector=>{
     await page.locator(selector).locator('xpath=ancestor::div[@class="palette-field"]').locator('button').first().click()
@@ -178,7 +178,7 @@ async function run(browser) {
   await click('#undo-btn')
   assert.notEqual(await page.inputValue('#text-tools [data-text=color]'),captured.toLowerCase())
   await click('.back')
-  await click('.choice[href="/qr-generator/"]')
+  await click('.choice[href="/qr-code-generator/"]')
   await click('summary:has-text("Colors & corners")')
   await apply('#qr-ink')
   await click('.back')
