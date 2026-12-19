@@ -12,6 +12,7 @@ async function render() {
   try {
     const page = await browser.newPage({viewport:{width:1200,height:630}})
     for (const [key,item] of Object.entries(pages)) {
+      if (process.argv.length>2 && !process.argv.slice(2).includes(key)) continue
       const title = key==='home' ? 'Free browser utilities' : item.heading || item.label
       const copy = item.summary || 'Image, PDF, collage, favicon, QR and text tools.'
       const artwork = icons[key] || ['image','pdf','generator','words'].map(id=>icons[id]).join('')

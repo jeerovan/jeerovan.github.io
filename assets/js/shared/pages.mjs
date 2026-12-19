@@ -184,6 +184,18 @@ export const pages = {
     title:'OCR',
     summary:'Extract and edit printed text in over 100 languages.',
     description:'Extract text from images and scanned PDFs in over 100 languages with on-device OCR. Review uncertain words and download a searchable PDF.'
+  },
+  translator: {
+    path:'/translator/',label:'Translator',name:'Voice and Text Translator',
+    title:'Voice and Text Translator in 61 Languages | Jeerovan',
+    summary:'Translate between 61 languages on one device.',
+    description:'Translate text between 61 languages in your browser. Speak and listen in supported languages, including English and Hindi. Download only the models you need.',
+    guide:['How to translate a conversation on one device',
+      'Select a language for each person. Selecting the other person’s language swaps the panels. Use Face to face to turn the upper half toward the other person.',
+      'Tap a microphone, speak one short phrase and pause. Tap Stop to finish early. You can also type or correct the words and tap the arrow to translate. Use review mode to check names and numbers before translating.',
+      'Tap a speaker to hear that side. In Settings, preview a voice for each language. One Mithi download includes ten voices for Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. Other languages offer Piper, basic or installed voices where available.',
+      'All 61 languages support text. Microphone and playback options vary by language and device. Downloaded models translate through English when neither language is English. Check important translations, especially for experimental Assamese, Odia and Punjabi models.',
+      'Change playback speed or remove saved language files in Settings. Downloads need a connection and may need to be repeated if the browser clears its storage. Your speech and text stay on this device.']
   }
 }
 
@@ -233,6 +245,11 @@ export function metadata(key) {
 }
 
 export const icons = {
+  translator: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <path d="M10 6h40a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H28L15 52V42h-5a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6Z"/>
+    <path d="m19 34 9-20h3l9 20m-17-7h13" fill="none" stroke-width="2.6"/>
+    <path d="M42 33h35a6 6 0 0 1 6 6v21a6 6 0 0 1-6 6h-6v9l-12-9H42a6 6 0 0 1-6-6V39a6 6 0 0 1 6-6Z" fill="var(--surface)"/>
+    <path d="M47 49v3m6-7v10m6-15v20m6-15v10m6-6v3" stroke="var(--warning)" stroke-width="3" stroke-linecap="round"/></svg>`,
   ocr: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <path d="M20 9h38l10 10v52H20z"/><path d="M58 9v11h10M30 26h18M30 36h28M30 46h24M30 56h18" fill="none"/>
     <path d="M10 25V14h10M68 14h10v11M10 55v11h10M68 66h10V55" fill="none" stroke-width="3"/>

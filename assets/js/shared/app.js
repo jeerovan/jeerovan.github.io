@@ -38,7 +38,7 @@ function sendPhotos(files,turns) {
 }
 const image = imageEditor(sections.image.querySelector('.editor'),icons.image,sendPhotos)
 const batch = batchEditor(sections.image.querySelector('#batch'),sendPhotos)
-let collage, favicon, qr, words, generator, colors, gif, signature, billing, meme, barcode, audio, resume, video, comparison, ocr
+let collage, favicon, qr, words, generator, colors, gif, signature, billing, meme, barcode, audio, resume, video, comparison, ocr, conversation
 async function editImage(file,signal) {
   signal.addEventListener('abort', image.cancel, {once:true})
   try {
@@ -65,6 +65,16 @@ function display() {
   }
   const next = routes.get(location.pathname) || 'home'
   if (current === next) return
+  if (next === 'translator') {
+    if (conversation) conversation.resume()
+    else import('../translator/editor.js').then(({translator})=>{
+      if (current !== 'translator' || conversation) return
+      conversation=translator(sections.translator)
+      conversation.resume()
+    }).catch(()=>{
+      if (!conversation) sections.translator.textContent='Could not load Translator. Check your connection and reload.'
+    })
+  }
   if (next === 'colors' && !colors) colors = colorPicker(sections.colors)
   if (next === 'gif' && !gif) gif = gifMaker(sections.gif,icons.gif)
   if (next === 'meme' && !meme) meme=memeMaker(sections.meme,sendPhotos)
@@ -118,6 +128,7 @@ function display() {
     if (current === 'video') video.cancel()
     if (current === 'compare') comparison.cancel()
     if (current === 'ocr') ocr.cancel()
+    if (current === 'translator') conversation?.cancel()
     if (current === 'signature') signature.cancel()
     if (current === 'invoice') billing.cancel()
   }
