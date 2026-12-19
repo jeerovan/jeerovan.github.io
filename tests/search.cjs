@@ -15,7 +15,7 @@ const paths = [
   '/qr-code-scanner/','/qr-code-generator/','/word-counter/','/color-picker/',
   '/gif-maker/','/signature-maker/','/invoice-generator/','/meme-generator/',
   '/barcode-generator/','/audio-cutter/','/resume-builder/','/video-maker/',
-  '/text-compare/','/ocr-text-extractor/','/voice-and-text-translator/'
+  '/text-compare/','/ocr-text-extractor/','/voice-and-text-translator/','/audio-video-transcription/'
 ]
 
 async function checkHeading(page,path) {
@@ -108,6 +108,7 @@ async function run(browser) {
   const verify = async path => {
     await page.waitForURL(base+path)
     await page.waitForSelector('#workspace section:visible')
+    if(path==='/audio-video-transcription/') await page.waitForSelector('.transcription [data-pick]')
     assert.deepEqual(await inspect(page,path,true),pages.get(path))
   }
   await page.goto(base+'/')

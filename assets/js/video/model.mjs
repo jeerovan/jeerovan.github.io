@@ -152,12 +152,19 @@ export function parseCaptions(text) {
   if(!list.length) throw Error('No captions found.')
   return list.sort((a,b)=>a.start-b.start)
 }
-const stamp=s=>new Date(Math.round(s*1000)).toISOString().slice(11,23).replace('.',',')
-export function subtitles(captions,duration=maxDuration) {
+export function subtitles(captions,duration=maxDuration,format='srt') {
+  const vtt=format==='vtt'
+  const stamp=s=>{
+    const ms=Math.round(s*1000)
+    const hours=String(Math.floor(ms/3600000)).padStart(2,'0')
+    return hours+new Date(ms).toISOString().slice(13,23).replace('.',vtt?'.':',')
+  }
   const visible=captions.filter(c=>c.start<duration && c.text.trim())
   if(!visible.length) throw Error('Add caption text within the video before saving subtitles.')
-  return visible.sort((a,b)=>a.start-b.start).map((c,i)=>{
-    const text=c.text.trim().replace(/\n\s*\n/g,'\n')
+  const body=visible.sort((a,b)=>a.start-b.start).map((c,i)=>{
+    let text=c.text.trim().replace(/\n\s*\n/g,'\n')
+    if(vtt) text=text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
     return `${i+1}\n${stamp(c.start)} --> ${stamp(Math.min(c.end,duration))}\n${text}\n`
   }).join('\n')
+  return vtt?'WEBVTT\n\n'+body:body
 }

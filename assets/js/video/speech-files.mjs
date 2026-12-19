@@ -49,7 +49,7 @@ export async function loadFiles(offline,progress) {
         const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(150000)})
         buffer=await verified(response,size,hash)
       } catch {}
-      if(!buffer) throw Error('Could not download and verify the speech model. Check your connection and retry, or import subtitles.')
+      if(!buffer) throw Error('Could not download and verify the speech model. Check your connection and retry.')
       try {await cache?.put(url,new Response(buffer))} catch {}
     }
     result.set(name,buffer)

@@ -1,0 +1,34 @@
+.transcription .tx-card {
+  border:1px solid var(--line); border-radius:10px; background:var(--surface);
+  margin:20px 0 12px; padding:clamp(12px,3vw,20px)
+}
+.tx-card p { margin:2px 0; font-size:.925rem }
+.tx-card :is(audio,video) { display:block; width:100%; max-height:38svh; margin:16px auto 8px }
+.tx-card video { background:var(--ink); border-radius:6px }
+.tx-card .row select { width:auto }
+.tx-start { display:flex; flex-wrap:wrap; align-items:end; gap:12px; border-top:1px solid var(--inset); margin-top:12px; padding-top:12px }
+.tx-start label { flex:1 1 13rem }
+.tx-start select { margin-top:5px }
+.tx-start button { flex:1 0 auto }
+.tx-model { display:flex; align-items:center; gap:6px 14px; flex-wrap:wrap; margin-bottom:12px }
+.tx-model p { font-size:.925rem; flex:1 1 19rem; margin:0 }
+.tx-progress progress { flex:1; height:16px; accent-color:var(--action) }
+.transcription [data-t=result] { margin-top:18px; border-top:1px solid var(--line); padding-top:10px }
+.tx-options { display:flex; align-items:center; gap:4px 14px; flex-wrap:wrap; margin:12px 0 }
+.tx-options [type=search] { flex:1 1 13rem }
+.tx-lines { max-height:52svh; overflow:auto; position:relative; border:1px solid var(--line); border-radius:8px; background:var(--surface) }
+.tx-line { display:grid; grid-template-columns:auto 1fr; gap:8px; padding:10px; align-items:start }
+.tx-line + .tx-line { border-top:1px solid var(--inset) }
+.tx-line[aria-current] { background:var(--selected); box-shadow:inset 4px 0 var(--action) }
+.tx-line button { padding-inline:6px; font-size:.875rem; color:var(--action); background:transparent; border-color:transparent; text-decoration:underline; text-underline-offset:4px }
+.tx-line textarea { display:block; width:100%; field-sizing:content; min-height:3.75rem; resize:vertical; font:inherit; color:var(--ink); border:1px solid var(--inset); background:var(--surface); border-radius:6px; padding:7px }
+.tx-line input { margin-bottom:6px }
+.tx-lines:not(.tx-speakers) .tx-line input { display:none }
+.tx-downloads button { flex:auto }
+@media(max-width:32rem) {
+  .tx-options [type=search] { flex-basis:100% }
+  .tx-line { padding:8px; gap:3px }
+  .tx-line button { padding-inline:2px; font-size:.8rem }
+  .tx-line textarea { min-height:5rem }
+  .tx-start button { flex-basis:100% }
+}

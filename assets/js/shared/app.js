@@ -55,6 +55,7 @@ const pdf = pdfEditor(sections.pdf,icons.pdf,editImage)
 workspace.replaceChildren(...Object.values(sections))
 
 let current
+let transcription
 const positions = {}
 function display() {
   if (location.pathname.endsWith('/index.html')) {
@@ -62,6 +63,15 @@ function display() {
   }
   const next = routes.get(location.pathname) || 'home'
   if (current === next) return
+  if (next === 'transcription') {
+    if (transcription) transcription.refresh()
+    else import('../transcription/editor.js').then(({transcriptionEditor})=>{
+      if (current !== 'transcription' || transcription) return
+      transcription=transcriptionEditor(sections.transcription,sendText)
+    }).catch(()=>{
+      if (!transcription) sections.transcription.textContent='Could not open Transcription. Check your connection and reload.'
+    })
+  }
   if (next === 'translator') {
     if (conversation) conversation.resume()
     else import('../translator/editor.js').then(({translator})=>{
@@ -80,11 +90,7 @@ function display() {
   if (next === 'resume' && !resume) resume=resumeBuilder(sections.resume)
   if (next === 'video' && !video) video=videoMaker(sections.video)
   if (next === 'compare' && !comparison) comparison=textCompare(sections.compare)
-  if (next === 'ocr' && !ocr) ocr=ocrEditor(sections.ocr,(target,text)=>{
-    if(target==='words') words ??= wordCounter(sections.words)
-    else comparison ??= textCompare(sections.compare)
-    if((target==='words'?words:comparison).receive(text)) navigate(pages[target].path)
-  })
+  if (next === 'ocr' && !ocr) ocr=ocrEditor(sections.ocr,sendText)
   if (next === 'signature' && !signature) signature = signatureMaker(sections.signature,editImage)
   if (next === 'invoice' && !billing) billing=invoiceMaker(sections.invoice,{
     getSignature() {
@@ -126,6 +132,7 @@ function display() {
     if (current === 'compare') comparison.cancel()
     if (current === 'ocr') ocr.cancel()
     if (current === 'translator') conversation?.cancel()
+    if (current === 'transcription') transcription?.cancel()
     if (current === 'signature') signature.cancel()
     if (current === 'invoice') billing.cancel()
   }
@@ -159,6 +166,11 @@ function display() {
   current = next
 }
 
+function sendText(target,text) {
+  if(target==='words') words ??= wordCounter(sections.words)
+  else comparison ??= textCompare(sections.compare)
+  if((target==='words'?words:comparison).receive(text)) navigate(pages[target].path)
+}
 function navigate(url) {
   if (new URL(url,location.href).href === location.href) return
   history.pushState(null,'',url)

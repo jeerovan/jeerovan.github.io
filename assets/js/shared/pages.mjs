@@ -198,6 +198,17 @@ export const pages = {
       'Tap a speaker to hear that side. In Settings, preview a voice for each language. One Mithi download includes ten voices for Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. Other languages offer Piper, basic or installed voices where available.',
       'All 61 languages support text. Microphone and playback options vary by language and device. Downloaded models translate through English when neither language is English. Check important translations, especially for experimental Assamese, Odia and Punjabi models.',
       'Change playback speed or remove saved language files in Settings. Downloads need a connection and may need to be repeated if the browser clears its storage. Your speech and text stay on this device.']
+  },
+  transcription: {
+    path:'/audio-video-transcription/',label:'Transcription',name:'Jeerovan Audio and Video Transcription',
+    title:'Audio and Video to Text | Free Transcription | Jeerovan',
+    summary:'Turn audio and video into editable text with timestamps.',
+    description:'Transcribe audio and video on your device. Review speech by timestamp, label speakers and download text or SRT and WebVTT subtitles.',
+    guide:['How to transcribe a recording',
+      'Choose an audio or video file, or record with your microphone. Select the spoken language if you know it. Automatic detection works best with clear speech in one language.',
+      'Approve the Whisper Tiny download on first use. Your browser can reuse the model from Video Maker and Translator. Recordings and transcripts stay on your device.',
+      'Select a timestamp to listen, then correct the words and add speaker names if needed. Speech recognition can mishear names, accents and overlapping voices.',
+      'Copy the transcript or download it before reloading this tab. Use TXT for notes and SRT or WebVTT for captions. Empty entries are skipped.']
   }
 }
 
@@ -246,6 +257,10 @@ export function metadata(key) {
 }
 
 export const icons = {
+  transcription: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <path d="M18 5h37l15 15v50a5 5 0 0 1-5 5H18a5 5 0 0 1-5-5V10a5 5 0 0 1 5-5Z"/>
+    <path d="M55 5v15h15M24 53h34M24 63h23" fill="none" stroke-width="3" stroke-linecap="round"/>
+    <path d="M24 31v4m7-10v16m7-22v28m7-23v18m7-13v8m7-6v4" stroke="var(--warning)" stroke-linecap="round" stroke-width="3"/></svg>`,
   translator: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <path d="M10 6h40a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H28L15 52V42h-5a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6Z"/>
     <path d="m19 34 9-20h3l9 20m-17-7h13" fill="none" stroke-width="2.6"/>

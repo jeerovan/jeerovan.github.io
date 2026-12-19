@@ -2,6 +2,7 @@ import {bytes} from '../shared/controls.js'
 import {length,speechCues} from './model.mjs'
 import {mix} from './sound.mjs'
 import {cacheName,cacheInfo,totalBytes} from './speech-files.mjs'
+import {openRecognizer} from './recognition.js'
 
 function deviceIssue() {
   if(!window.Worker || !window.WebAssembly || !crypto.subtle || !AbortSignal.timeout)
@@ -23,30 +24,13 @@ async function speechTrack(state,assets,signal) {
   if(voiced<640) throw Error('The clips sound silent. Check the clip volume or enter captions manually.')
   return samples
 }
-function recognize(samples,language,offline,signal,info,report) {
-  signal.throwIfAborted()
-  const worker=new Worker(new URL('./speech-worker.js',import.meta.url),{type:'module'})
-  let cancel
-  return new Promise((resolve,reject)=>{
-    cancel=()=>reject(signal.reason)
-    signal.addEventListener('abort',cancel,{once:true})
-    worker.onerror=()=>reject(Error('Could not start speech recognition. Try a different device or import subtitles.'))
-    worker.onmessage=({data})=>{
-      if(data.error) reject(Error(data.error))
-      if(data.progress) report(.7*data.progress)
-      if(data.stage) info(data.stage)
-      if(data.ready) {
-        report(.78)
-        info('Transcribing on this device. Longer clips can take a few minutes…')
-        worker.postMessage({samples,language},[samples.buffer])
-      }
-      if(data.chunks) resolve(data.chunks)
-    }
-    worker.postMessage({offline})
-  }).finally(()=>{
-    worker.terminate()
-    signal.removeEventListener('abort',cancel)
-  })
+async function recognize(samples,language,offline,signal,info,report) {
+  const session=await openRecognizer({offline,signal,info,progress:n=>report(.7*n)})
+  try {
+    report(.78)
+    info('Transcribing on this device. Longer clips can take a few minutes…')
+    return await session.transcribe(samples,language)
+  } finally {session.close()}
 }
 
 export function bindSpeech(api) {

@@ -41,6 +41,6 @@ self.onmessage=async({data})=>{
   } catch(e) {
     const message=e.message || ''
     postMessage({error:/^Could not download|^The saved caption/.test(message)?message:
-      'Speech recognition failed on this device. Try a shorter edit or import subtitles.'})
+      'Speech recognition failed on this device. Try a shorter recording or close other tabs.'})
   }
 }
