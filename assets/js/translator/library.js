@@ -20,7 +20,7 @@ function used(id,info) {
 }
 
 export function library(find,engine,relevant) {
-  const prompt=find('.tr-download'),settings=find('.tr-settings'),list=find('.tr-files')
+  const settings=find('.tr-settings'),list=find('.tr-files')
   const report=find('.tr-storage')
   let revision=0
   async function refresh() {
@@ -54,6 +54,29 @@ export function library(find,engine,relevant) {
     }
   }
 
+  async function remove(id) {
+    engine.close()
+    const ids=[id]
+    const info=await inventory()
+    info[id].missing=info[id].total
+    for(const dep of required(id)) {
+      if(common.includes(dep) && dep!==id && !used(dep,info)) ids.push(dep)
+    }
+    await removePacks(ids)
+    await refresh()
+    report.textContent=labels[id]+' removed.'
+  }
+
+  function open() {
+    report.textContent=''
+    settings.showModal()
+    refresh().catch(()=>{report.textContent='Could not read saved files.'})
+  }
+  return {open,ensure:languageLoader(find,engine),remove,refresh}
+}
+
+export function languageLoader(find,engine) {
+  const prompt=find('.tr-download')
   function consent(missing,info,signal) {
     const total=missing.reduce((n,key)=>n+info[key].missing,0)
     find('.tr-prompt').textContent=size(total)+' needed. Only language files are downloaded. Your voice and words stay on this device.'
@@ -85,7 +108,7 @@ export function library(find,engine,relevant) {
   }
 
   async function ensure(ids,signal,status,optionalVoice) {
-    if(!window.isSecureContext || !window.crypto?.subtle) throw Error('Open Translator over HTTPS to use language files.')
+    if(!window.isSecureContext || !window.crypto?.subtle) throw Error('Use HTTPS or localhost to use language files.')
     if(!window.Worker || !window.WebAssembly || !window.DecompressionStream) throw Error('Use a current browser with WebAssembly and gzip support.')
     const main=new Set(ids.flatMap(required))
     const all=[...new Set([...main,...(optionalVoice?required(optionalVoice):[])])]
@@ -125,23 +148,5 @@ export function library(find,engine,relevant) {
       await engine.prepare(lang,signal,missing.includes(lang),amount=>status('Loading Whisper speech · '+Math.round(amount*100)+'%'))
     }
   }
-  async function remove(id) {
-    engine.close()
-    const ids=[id]
-    const info=await inventory()
-    info[id].missing=info[id].total
-    for(const dep of required(id)) {
-      if(common.includes(dep) && dep!==id && !used(dep,info)) ids.push(dep)
-    }
-    await removePacks(ids)
-    await refresh()
-    report.textContent=labels[id]+' removed.'
-  }
-
-  function open() {
-    report.textContent=''
-    settings.showModal()
-    refresh().catch(()=>{report.textContent='Could not read saved files.'})
-  }
-  return {open,ensure,remove,refresh}
+  return ensure
 }

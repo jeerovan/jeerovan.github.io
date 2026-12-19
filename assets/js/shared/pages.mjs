@@ -209,6 +209,17 @@ export const pages = {
       'Approve the Whisper Tiny download on first use. Your browser can reuse the model from Video Maker and Translator. Recordings and transcripts stay on your device.',
       'Select a timestamp to listen, then correct the words and add speaker names if needed. Speech recognition can mishear names, accents and overlapping voices.',
       'Copy the transcript or download it before reloading this tab. Use TXT for notes and SRT or WebVTT for captions. Empty entries are skipped.']
+  },
+  subtitles: {
+    path:'/subtitle-editor/',label:'Subtitle Editor & Translator',name:'Jeerovan Subtitle Editor and Translator',
+    title:'Subtitle Editor and Translator for SRT and WebVTT | Jeerovan',
+    summary:'Sync captions, translate subtitles and export both languages.',
+    description:'Edit SRT and WebVTT subtitles, adjust timing against audio or video and translate captions on your device. Download one language or both.',
+    guide:['How to edit and translate subtitles',
+      'Open a UTF-8 SRT or WebVTT file or start with a blank subtitle. To generate captions, open Transcription, transcribe your recording and choose Edit subtitles. Text and timing are imported without styling or positioning.',
+      'Attach local audio or video to check timing. Use Set to mark a start or end at the playback position. Split uses the text cursor and the playback position inside the subtitle, or the midpoint. Shift all timings to fix a constant delay.',
+      'Choose the original language and the language you want. Approve any missing model downloads. Translation uses the same local files as Translator. Review the results, especially when translating through English.',
+      'Choose the original, translation or both languages for preview and download. Save your work before reloading. SRT and WebVTT include timestamps. TXT contains only text.']
   }
 }
 
@@ -257,6 +268,10 @@ export function metadata(key) {
 }
 
 export const icons = {
+  subtitles: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <rect x="5" y="10" width="78" height="59" rx="8"/>
+    <path d="M37 20v21l17-10.5Z" fill="var(--action)"/>
+    <path d="M15 49h17m7 0h34M21 59h28m7 0h11" fill="none" stroke="var(--warning)" stroke-width="3" stroke-linecap="round"/></svg>`,
   transcription: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <path d="M18 5h37l15 15v50a5 5 0 0 1-5 5H18a5 5 0 0 1-5-5V10a5 5 0 0 1 5-5Z"/>
     <path d="M55 5v15h15M24 53h34M24 63h23" fill="none" stroke-width="3" stroke-linecap="round"/>

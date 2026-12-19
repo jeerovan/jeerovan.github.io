@@ -70,6 +70,7 @@ export function view(root) {
         <label class="check"><input data-t="times" type="checkbox">Timestamps in text</label>
         <button data-t="copy">Copy text</button>
         <button data-t="words">Word Counter</button>
+        <button data-t="subtitles">Edit subtitles</button>
       </div>
       <div class="row tx-downloads">
         <button data-format="txt" class="primary">Download TXT</button>

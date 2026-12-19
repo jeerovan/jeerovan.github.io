@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict'
+import {cue,parse,stamp,seconds,split,merge,shift,output,issues} from '../assets/js/subtitles/model.mjs'
+
+const srt='\uFEFF1\r\n00:00:00,123 --> 00:00:04,234\r\nHello\r\nworld\r\n\r\n2\r\n02:03:04,005 --> 02:03:06,000\r\nGoodbye'
+const rows=parse(srt)
+assert.deepEqual(rows,[cue(.123,4.234,'Hello\nworld'),cue(7384.005,7386,'Goodbye')])
+assert.equal(stamp(7384.005),'02:03:04.005')
+assert.equal(seconds('12,50'),12.5)
+assert.equal(seconds('09:23.021'),563.021)
+assert(Number.isNaN(seconds('00:66:00')))
+assert(Number.isNaN(seconds('-1')))
+assert.throws(()=>cue(5,4))
+assert.throws(()=>parse('WEBVTT\n\nNOTE note'))
+assert.throws(()=>parse('00:00:00,123 --> 00:00:02,234\nHello\n2\n00:00:03,123 --> 00:00:04,234\nNext'))
+assert.throws(()=>parse('1\n00:00:02,000 --> 00:00:01,000\nInvalid'))
+const vtt='WEBVTT\n\nNOTE speaker\n\nSTYLE\n::cue {}\n\nintro\n00:01.200 --> 00:03.000 align:start\n<v Joe><b>Hello</b> &amp; goodbye</v>'
+assert.deepEqual(parse(vtt),[cue(1.2,3,'Hello & goodbye')])
+for(const format of ['srt','vtt']) assert.deepEqual(parse(output(rows,'source',format)),rows)
+assert.equal(shift(rows,.75)[0].start,.873)
+assert.throws(()=>shift(rows,-1))
+assert.equal(rows[0].start,.123)
+assert.throws(()=>output(rows,'both','srt'),/missing/i)
+assert.throws(()=>output([cue(1,2)],'source','vtt'),/empty/i)
+const row=cue(3,7,'Hello world','नमस्ते दुनिया')
+const parts=split(row,5,5)
+assert.deepEqual(parts,[cue(3,5,'Hello','नमस्ते'),cue(5,7,'world','दुनिया')])
+assert.equal(merge(...parts).text,'Hello\nworld')
+assert.equal(merge(...parts).target,'नमस्ते\nदुनिया')
+assert.equal(output([row],'both','txt'),'Hello world\nनमस्ते दुनिया')
+assert.match(issues([row,cue(6,8)],7),/overlapping.*beyond/)
+assert.equal(issues(rows,8000),'')
+console.log('SRT and WebVTT imports, long timestamps, invalid input, timing shifts, splits, merges and bilingual exports passed.')

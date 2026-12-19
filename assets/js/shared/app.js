@@ -55,7 +55,7 @@ const pdf = pdfEditor(sections.pdf,icons.pdf,editImage)
 workspace.replaceChildren(...Object.values(sections))
 
 let current
-let transcription
+let transcription,subtitles
 const positions = {}
 function display() {
   if (location.pathname.endsWith('/index.html')) {
@@ -63,11 +63,14 @@ function display() {
   }
   const next = routes.get(location.pathname) || 'home'
   if (current === next) return
+  if (next === 'subtitles' && !subtitles) {
+    subtitleTool().catch(()=>{sections.subtitles.textContent='Could not open Subtitle Editor. Check your connection and reload.'})
+  }
   if (next === 'transcription') {
     if (transcription) transcription.refresh()
     else import('../transcription/editor.js').then(({transcriptionEditor})=>{
       if (current !== 'transcription' || transcription) return
-      transcription=transcriptionEditor(sections.transcription,sendText)
+      transcription=transcriptionEditor(sections.transcription,sendText,sendSubtitles)
     }).catch(()=>{
       if (!transcription) sections.transcription.textContent='Could not open Transcription. Check your connection and reload.'
     })
@@ -133,6 +136,7 @@ function display() {
     if (current === 'ocr') ocr.cancel()
     if (current === 'translator') conversation?.cancel()
     if (current === 'transcription') transcription?.cancel()
+    if (current === 'subtitles') subtitles?.cancel()
     if (current === 'signature') signature.cancel()
     if (current === 'invoice') billing.cancel()
   }
@@ -166,6 +170,14 @@ function display() {
   current = next
 }
 
+async function subtitleTool() {
+  const {subtitleEditor}=await import('../subtitles/editor.js')
+  return subtitles??=subtitleEditor(sections.subtitles)
+}
+async function sendSubtitles(rows,file,code) {
+  const tool=await subtitleTool()
+  if(current==='transcription' && tool.receive(rows,file,code)) navigate(pages.subtitles.path)
+}
 function sendText(target,text) {
   if(target==='words') words ??= wordCounter(sections.words)
   else comparison ??= textCompare(sections.compare)

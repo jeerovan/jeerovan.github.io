@@ -5,7 +5,7 @@ import {clock,segments,transcript} from './model.mjs'
 import {view,entries} from './view.js'
 import {record} from './record.js'
 
-export function transcriptionEditor(root,sendText) {
+export function transcriptionEditor(root,sendText,sendSubtitles) {
   const get=view(root),status=get('status'),progress=root.querySelector('progress')
   const info=(text,kind)=>message(status,text,kind)
   const ready=window.Worker && window.WebAssembly && crypto.subtle && AbortSignal.timeout
@@ -33,6 +33,7 @@ export function transcriptionEditor(root,sendText) {
     for(const key of ['language','clear','replace','forget','record']) get(key).disabled=!!job
     root.querySelector('[data-pick]').disabled=!!job
     get('start').disabled=!!job || !source || !ready
+    get('subtitles').disabled=!!job
     get('start').textContent=!cached?'Download & transcribe':draft.rows.length?'Transcribe again':'Transcribe'
   }
   function cancel() {
@@ -173,6 +174,12 @@ export function transcriptionEditor(root,sendText) {
   const saved=get('saved')
   const text=()=>transcript(draft.rows,get('times').checked?'timed':'txt')
   const empty=()=>message(saved,'Enter some text in the transcript first.','warning')
+  get('subtitles').onclick=async()=>{
+    const rows=draft.rows.filter(row=>row.text.trim()).map(row=>({...row,text:transcript([row],'txt')}))
+    if(!rows.length) return empty()
+    try {await sendSubtitles(rows,source.file,get('language').value)}
+    catch(e) {message(saved,e.message || 'Could not open the subtitle editor.','error')}
+  }
   get('copy').onclick=async()=>{
     const value=text()
     if(!value) return empty()

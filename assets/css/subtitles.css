@@ -1,0 +1,80 @@
+main:has(.subtitles:not([hidden])) { max-width:60rem }
+.subtitles [data-s=empty] { max-width:44rem; margin-inline:auto }
+.subtitles .empty a { text-decoration:underline }
+.subtitles h2 { font-size:1.55rem; margin:0 0 10px }
+.subtitles .empty h2 { font-size:1.85rem }
+.subtitles label:not(.row) { display:grid; gap:4px; color:var(--secondary); font-size:.95rem }
+.subtitles :is(input,textarea,select) { font-size:1rem }
+.subtitles textarea {
+  display:block; font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line);
+  border-radius:6px; width:100%; padding:8px 10px; resize:vertical; min-height:4.75rem; field-sizing:content
+}
+.subtitles [aria-invalid=true] { border:2px solid var(--error) }
+.se-session { margin-top:16px }
+.se-work { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(310px,1fr); gap:20px; margin:12px 0 }
+.se-tools,.se-preview { display:grid; align-content:start; gap:12px }
+.se-pair { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+.se-card { background:var(--surface); padding:16px; border:1px solid var(--line); border-radius:10px; margin:0 }
+.se-card .row { margin-top:12px }
+.se-card select[data-s=scope] { flex:1 1 10rem }
+.se-card summary { display:list-item; line-height:44px }
+.se-card[open] summary { margin-bottom:10px }
+.se-tools details { padding-block:5px }
+.se-tools details[open] { padding-bottom:16px }
+.se-tools details button { margin-top:10px }
+.se-small { font-size:.91rem; margin:8px 0 0 }
+.se-preview .se-small { margin:-6px 0 0 }
+.se-screen { color:var(--surface); background:var(--ink); border-radius:10px; overflow:hidden }
+.se-screen :is(video,audio) { display:block; width:100%; max-height:35svh }
+.se-caption { min-height:96px; text-align:center; padding:14px; font-size:clamp(1.05rem,2vw,1.25rem); font-weight:600; line-height:1.35; white-space:pre-line; display:grid; align-items:center }
+.se-screen:has(video) .se-caption { min-height:4.25rem }
+.se-media .row select { width:auto }
+.se-media label { font-size:.9rem }
+.se-nav { border-block:1px solid var(--inset); padding-block:8px }
+.se-nav .row { flex-wrap:nowrap; white-space:nowrap }
+.se-nav .row button { flex:none }
+.se-time { display:flex; gap:5px }
+.se-time input { font-variant-numeric:tabular-nums; padding:8px }
+.se-actions button,.se-files button { flex:auto }
+.se-actions button[data-s=delete] { color:var(--error); flex:none; display:grid; place-items:center }
+.se-busy { padding:12px 0 }
+.subtitles [data-s=feedback]:has(.se-busy:not([hidden])) { position:sticky; bottom:8px; z-index:1 }
+.subtitles [data-s=feedback] p:empty,.se-tools p:empty { display:none }
+.se-busy:not([hidden]) { background:var(--surface); padding-inline:12px }
+.se-busy progress { flex:1; accent-color:var(--action) }
+.subtitles [role=status]:not(:empty) { background:var(--surface); border-left:4px solid currentColor; padding:8px 12px }
+.subtitles [data-s=browse] { margin-top:20px }
+.se-find { margin-bottom:12px }
+.se-find input { flex:1 1 12rem }
+.se-list { display:grid; gap:6px; max-height:52svh; overflow:auto; padding:4px }
+.se-list button { display:grid; width:100%; grid-template-columns:9rem 1fr 1fr; gap:10px; text-align:left; padding:10px; align-items:start; font-weight:400; white-space:pre-line }
+.se-list button[aria-current=true] { background:var(--selected); border-color:var(--action); box-shadow:inset 4px 0 var(--action) }
+.se-list strong { font-size:.875rem; color:var(--action); font-variant-numeric:tabular-nums }
+.se-list span:empty { display:none }
+.se-list span:nth-child(2):last-child { grid-column:2/-1 }
+.se-pages { margin-top:10px }
+.subtitles dialog { background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:12px; width:min(92vw,28rem); max-height:88svh; padding:20px }
+.subtitles dialog::backdrop { background:#29271f80 }
+@media(max-width:49rem) {
+  .se-work { grid-template-columns:1fr }
+  .se-card { padding:12px }
+  .se-list button { grid-template-columns:1fr }
+  .se-list span:nth-child(2):last-child { grid-column:auto }
+  .se-media { gap:6px }
+  .se-actions button,.se-nav button,.se-time button { padding-inline:6px }
+  .se-actions { gap:6px }
+  .se-actions button { font-size:.925rem }
+  .se-card select[data-s=scope] { flex-basis:9rem }
+  .se-nav { gap:5px }
+  .se-nav .row { gap:5px }
+  .se-time { flex-wrap:wrap }
+  .se-time input { flex:1 1 8rem }
+  .se-time button { flex:auto }
+  .se-find [type=search] { flex-basis:100% }
+  .se-find input { flex-basis:8rem }
+}
+@media(max-width:23rem) {
+  .se-card .primary { flex:auto }
+  .se-time input { padding-inline:4px }
+  .se-nav .row { flex:1 1 auto; justify-content:center }
+}
