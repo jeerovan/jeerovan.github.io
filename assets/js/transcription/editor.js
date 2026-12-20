@@ -113,9 +113,10 @@ export function transcriptionEditor(root,sendText,sendSubtitles) {
     player.defaultPlaybackRate=player.playbackRate=Number(get('speed').value)
     get('player').replaceChildren(player)
   }
-  picker(root,'audio/*,video/*,.mp3,.m4a,.wav,.ogg,.flac,.mp4,.mov,.mkv,.webm',file=>{
+  function receive(file) {
     if(!job && discard()) run('load',signal=>load(file,signal))
-  })
+  }
+  picker(root,'audio/*,video/*,.mp3,.m4a,.wav,.ogg,.flac,.mp4,.mov,.mkv,.webm',receive)
   get('record').hidden=!canRecord
   get('record').onclick=()=>run('record',async signal=>{
     get('elapsed').textContent='Waiting for microphone…'
@@ -201,5 +202,5 @@ export function transcriptionEditor(root,sendText,sendSubtitles) {
   }
   window.addEventListener('pagehide',cancel)
   refresh()
-  return {cancel,refresh}
+  return {cancel,refresh,receive}
 }

@@ -56,6 +56,12 @@ workspace.replaceChildren(...Object.values(sections))
 
 let current
 let transcription,subtitles,studio,dubbing,separator
+const localEditors={}
+const openLocal={
+  remover:async()=> (await import('../remover/editor.js')).objectRemover,
+  upscale:async()=> (await import('../upscale/editor.js')).upscaler,
+  noise:async()=> (await import('../noise/editor.js')).noiseEditor
+}
 const positions = {}
 function display() {
   if (location.pathname.endsWith('/index.html')) {
@@ -63,6 +69,14 @@ function display() {
   }
   const next = routes.get(location.pathname) || 'home'
   if (current === next) return
+  if(openLocal[next]) {
+    if(localEditors[next]) localEditors[next].refresh()
+    else openLocal[next]().then(create=>{
+      if(current===next) localEditors[next]??=create(sections[next],next==='noise'?sendClean:editImage)
+    }).catch(()=>{
+      sections[next].textContent='Could not open the editor. Check your connection and reload.'
+    })
+  }
   if (next === 'separator') {
     if(separator) separator.refresh()
     else import('../separation/editor.js').then(({audioSeparator})=>{
@@ -156,6 +170,7 @@ function display() {
     if (current === 'tts') studio?.cancel()
     if (current === 'dubbing') dubbing?.cancel()
     if (current === 'separator') separator?.cancel()
+    localEditors[current]?.cancel()
     if (current === 'signature') signature.cancel()
     if (current === 'invoice') billing.cancel()
   }
@@ -192,6 +207,20 @@ function display() {
 function sendAudio(files) {
   navigate(pages.audio.path)
   audio.receive(files)
+}
+async function sendClean(target,file) {
+  if(target==='audio') return sendAudio(file)
+  if(target==='transcription' && !transcription) {
+    const {transcriptionEditor}=await import('../transcription/editor.js')
+    transcription??=transcriptionEditor(sections.transcription,sendText,sendSubtitles)
+  }
+  if(target==='dubbing' && !dubbing) {
+    const {dubbingStudio}=await import('../dubbing/editor.js')
+    dubbing??=dubbingStudio(sections.dubbing)
+  }
+  if(current!=='noise') return
+  navigate(pages[target].path)
+  return (target==='dubbing'?dubbing:transcription).receive(file)
 }
 async function speechTool() {
   const {speechStudio}=await import('../tts/editor.js')

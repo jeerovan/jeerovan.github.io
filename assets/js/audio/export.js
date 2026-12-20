@@ -7,7 +7,8 @@ export const safeName=name=>name.replace(/[\x00-\x1f<>:"/\\|?*]/g,'_').trim().sl
 export async function exportAudio({buffer,clips,settings,name,separate,mix,read},signal,progress) {
   const {format,kbps}=settings,channels=mix?.channels ?? buffer.numberOfChannels
   const total=mix?.total ?? length(clips)
-  const size=total*(format==='wav'?2*channels:kbps*1000/8/rate)
+  const sampleRate=settings.sampleRate??rate
+  const size=total*(format==='wav'?2*channels:kbps*1000/8/sampleRate)
   if(size>budget()/(separate?3:2)) throw Error('This export needs too much memory. Try a shorter selection or MP3.')
   const worker=new Worker(new URL('./encoder.js',import.meta.url),{type:'module'})
   let completed=0
@@ -30,7 +31,7 @@ export async function exportAudio({buffer,clips,settings,name,separate,mix,read}
   }
   async function encode(parts) {
     const chunks=[]
-    const first=await send({init:true,channels,total:length(parts),format,kbps})
+    const first=await send({init:true,channels,total:length(parts),format,kbps,sampleRate})
     if(first) chunks.push(first)
     for(const part of parts) {
       const size=part.end-part.start

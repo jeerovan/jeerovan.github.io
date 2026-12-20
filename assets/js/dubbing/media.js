@@ -100,7 +100,7 @@ async function* blocks(task) {
   } finally {await original?.return?.()}
 }
 
-export async function mix(task) {
+export async function mix(task,stream=blocks(task)) {
   const {media,signal,report}=task
   const target=new BufferTarget()
   const out=new Output({format:format(media),target})
@@ -109,7 +109,7 @@ export async function mix(task) {
   await out.start()
   let seconds=0
   try {
-    for await(const buffer of blocks(task)) {
+    for await(const buffer of stream) {
       signal.throwIfAborted()
       await track.add(buffer)
       seconds+=buffer.duration

@@ -1,5 +1,15 @@
 # Browser utility checks
 
+Run `node tests/noise-model.mjs`, `node tests/upscaler-model.mjs` and `node tests/remover-model.mjs` for audio timing, pause handling, tile coverage, size limits, edge crops and model input masks.
+
+The three Edge tests below require Playwright Core, FFmpeg and a scratch directory. They intercept model requests using local fixtures, block other external requests and check that media stays on the device. Use an isolated directory because the tests write recordings, images and screenshots there.
+
+- `node tests/noise.cjs <scratch>` uses `utterance.wav` (a clear five-second voice clip) and `rnnoise.mjs` from the [noise manifest](../assets/js/noise/media.js). The test generates a noisy track, measures noise in gaps and checks that speech stays aligned. It also checks microphone input, shortened pauses, WAV, MP3, unchanged video frames and three handoffs.
+- `node tests/upscaler.cjs <scratch>` uses `upscale.onnx` from the [upscaler manifest](../assets/js/upscale/editor.js). It checks tile boundaries, alpha, comparison, zoom, export formats and Image Editor.
+- `node tests/remover.cjs <scratch>` uses `lama.onnx` from the [remover manifest](../assets/js/remover/fill.js). It marks an object on the test photo and checks removal, pixel preservation outside the selection, brush editing, cancellation and undo.
+
+Both image suites expect the 512 × 512 [scikit-image astronaut image](https://github.com/scikit-image/scikit-image/blob/v0.22.0/skimage/data/astronaut.png) as `photo.png` and the [three ONNX Runtime files](../assets/js/shared/ort-files.mjs) by basename under `<scratch>/../translator/neural-hi/`. Use the [dependency notes](../assets/vendor/README.md) to check the sources. Also assess real-world speech, photo texture and object fills visually or by ear. Automated signal and pixel checks alone cannot judge perceived quality.
+
 Run `node tests/separation-model.mjs` for stereo reconstruction, silent and invalid predictions, and partial windows. Run `node tests/separation.cjs <separation-directory> <translator-fixtures>` with Playwright Core, Edge and FFmpeg. Supply the four `*.fp16.onnx` files from the [pinned release](../assets/js/separation/files.mjs) in the separation directory and save the [Spleeter demo](https://github.com/deezer/spleeter/blob/master/audio_example.mp3) as `example.mp3` there. The [upstream project](https://github.com/deezer/spleeter#quick-start) credits “Slow Motion Dream” by Steven M Bryant and collaborators under CC BY 3.0. Use the translator directory described below with `utterance.wav`, ONNX Runtime and the basic eSpeak files in `neural-hi/`.
 
 The Edge suite serves the verified models locally, checks consent, playback, WAV and MP3 downloads, ZIP reconstruction across processing windows, 48 kHz resampling, narrow layouts, Audio Cutter, video input, Dubbing Studio and cache removal. Also listen for residual vocals, reverb and missing instruments on a representative song. Reconstruction checks timeline accuracy and cannot measure how well individual sounds were isolated.

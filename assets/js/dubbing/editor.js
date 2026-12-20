@@ -122,7 +122,7 @@ export function dubbingStudio(root) {
     }
   }
 
-  picker(root,'video/*,.m4v,.mov,.mkv,.webm',file=>run(async({signal})=>{
+  const receive=file=>run(async({signal})=>{
     report('Checking video…')
     const next=await inspect(file,signal)
     if(!confirmReplace()) {next.close();return}
@@ -139,7 +139,8 @@ export function dubbingStudio(root) {
     get('session').hidden=false
     get('mode').value='source'
     editor.refresh(0)
-  },'Cancel'))
+  },'Cancel')
+  picker(root,'video/*,.m4v,.mov,.mkv,.webm',receive)
   get('replace').onclick=()=>get('file').click()
   get('import').onclick=()=>get('script').click()
   get('script').onchange=()=>{
@@ -258,5 +259,5 @@ export function dubbingStudio(root) {
   })
   get('video').onclick=()=>downloadFile(result,status)
   get('audio').onclick=()=>downloadFile(sound,status)
-  return {cancel}
+  return {cancel,receive}
 }

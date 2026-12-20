@@ -1,5 +1,15 @@
 # Local browser dependencies
 
+## Audio and photo enhancement
+
+All three utilities ask before downloading models, verify fresh and cached files and expose separate cache removal controls. See [credits and licenses](enhancement/NOTICE.txt). Their models are downloaded from the pinned sources and stay out of the repository.
+
+- Noise Remover uses [Shiguredo RNNoise WebAssembly 2025.1.5](https://www.npmjs.com/package/@shiguredo/rnnoise-wasm/v/2025.1.5) from jsDelivr, approximately 4.83 MB. The [manifest and processing loop](../js/noise/media.js) send ten-second windows of mono 48 kHz speech to a dedicated worker. The processor accounts for a two-frame delay measured with this build. Recheck timing before changing versions. Room tail reduction attenuates quiet decay, with a short hold after speech. Shortening pauses affects audio exports only.
+- Image Upscaler uses the [General x4v3 ONNX export](https://huggingface.co/vlad-grig/realesr-general-x4v3-onnx/tree/0e95d93e454cf6b5de9bdf5a1c9e7ec340d38231) of [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN). It processes overlapping RGB tiles at 4× and resizes the centers to the [requested output](../js/upscale/editor.js). The original alpha mask is reapplied at the output dimensions.
+- Object Remover uses the [512-pixel quantized LaMa export](https://huggingface.co/g-ronimo/lama/tree/7be723c92809c3b52f1bc11c1c403081b5243656). The [fill operation](../js/remover/fill.js) uses a square crop with extra image context and composites through the selection mask. It estimates plausible content under the object.
+
+Each photo tool requests its model and [ONNX Runtime Web 1.20.1](../js/shared/ort-files.mjs). The first downloads are approximately 16.19 MB for upscaling and 73.39 MB for inpainting. The dedicated caches let users remove either tool independently. Update hashes, file sizes and cache versions together.
+
 ## Vocal removal and audio separation
 
 Vocal Remover and the optional background mix in Dubbing Studio use [Deezer Spleeter](https://github.com/deezer/spleeter). The authors describe the code and pretrained models as MIT licensed in [their paper](https://joss.theoj.org/papers/10.21105/joss.02154.pdf). The [Best-Practice ONNX conversion](https://huggingface.co/Best-Practice/spleeter-4stems-onnx/tree/486643021f18a4d057d282fff1d11b89a30e9887) uses the Apache 2.0 license. See [model credits](spleeter/NOTICE.txt), [MIT](spleeter/LICENSE-Deezer.txt) and [Apache 2.0](spleeter/LICENSE-Apache-2.0.txt).

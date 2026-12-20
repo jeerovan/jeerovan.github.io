@@ -254,6 +254,42 @@ export const pages = {
       'Listen to the instrumental on its own or mute vocals in the mix. Compare the result with the original. Reverb, backing singers and overlapping instruments can leave traces. Lead and backing vocals share a track.',
       'If flute or other music remains in the vocals, open Clean up vocals. Listen to suggested passages or set your own times. Move instrument-only sections to Instrumental or Other instruments. Moving a section also moves any singing in it. Undo restores it.',
       'Separate the full selection. Download individual tracks, a ZIP or your mix. Open the tracks in Audio Cutter for timing and fades. For long recordings, try a shorter range or choose MP3 to reduce memory use.']
+  },
+  noise: {
+    path:'/audio-noise-remover/',
+    label:'Noise Remover & Voice Enhancer',
+    name:'Jeerovan Audio Noise Remover and Voice Enhancer',
+    title:'Remove Background Noise from Audio and Video | Jeerovan',
+    summary:'Clean up speech, balance volume and shorten pauses in recordings.',
+    description:'Reduce background noise in audio, video or microphone recordings. Compare speech before and after, adjust levels and save the result on your device.',
+    guide:['How to reduce noise in a recording',
+      'Choose a file or record with your microphone. Check the model size before downloading RNNoise. Your media stays in this browser.',
+      'Adjust the strength and choose Enhance voice. Compare the same words in Original and Enhanced. Lower the strength if speech sounds unnatural. Room tail reduction softens quiet reverberation and cannot undo strong echoes or separate overlapping speakers.',
+      'Shorten long pauses for audio exports. Keep the full timing to save a compatible MP4 or WebM or to open it in Dubbing Studio. Audio is optimized for a single voice and exported in mono.']
+  },
+  upscale: {
+    path:'/ai-image-upscaler/',
+    label:'Image Upscaler & Photo Enhancer',
+    name:'Jeerovan AI Image Upscaler and Photo Enhancer',
+    title:'AI Image Upscaler and Photo Enhancer · 2× and 4× | Jeerovan',
+    summary:'Enlarge images, restore detail and compare the result at actual size.',
+    description:'Upscale images up to 4× or enhance a photo at its original size. Compare details, adjust the effect and save PNG, JPEG or WebP locally in your browser.',
+    guide:['How to enlarge an image with AI',
+      'Open a photo and choose 2× or 4× enlargement, or enhance without resizing. The exact output dimensions are shown before processing. Very large photos are fitted to the 16 megapixel canvas limit.',
+      'Approve the Real-ESRGAN model download. Processing runs in overlapping tiles on your device. Large images may take several minutes.',
+      'Drag the comparison slider and inspect at actual size. AI can invent texture and distort text or faces. Reduce the detail strength for a more natural result. Save a PNG or WebP to retain transparency.']
+  },
+  remover: {
+    path:'/ai-object-remover/',
+    label:'Object Remover',
+    name:'Jeerovan AI Object Remover',
+    title:'AI Object Remover for Photos in Your Browser | Jeerovan',
+    summary:'Paint over unwanted objects and fill the area with nearby scenery.',
+    description:'Remove distractions from photos with a brush or rectangle. Preview the AI fill, undo changes and export the image in your browser without uploading it.',
+    guide:['How to remove an object from a photo',
+      'Paint over the entire object, including its shadow. Zoom in and use Erase to protect nearby details. Choose Pan to move around the photo.',
+      'Choose Remove object and approve the LaMa model download. The model uses the surrounding scene to estimate a fill. Processing runs locally and can take a moment.',
+      'Compare the result with the original. Undo and adjust the selection if needed. Remove distant objects in separate passes to give each one more detail. Save as PNG for a lossless export.']
   }
 }
 
@@ -302,6 +338,9 @@ export function metadata(key) {
 }
 
 export const icons = {
+  remover: `<svg viewBox="0 0 88 80" aria-hidden="true"><rect x="5" y="10" width="78" height="61" rx="9"/><path d="m7 59 18-18 11 9 14-15 31 27" stroke-width="3"/><path d="M31 24h26v34H31z" stroke-dasharray="4 4" fill="var(--surface)"/><path d="m65 6 4 10 11 4-11 4-4 10-4-10-11-4 11-4z" fill="var(--warning)"/></svg>`,
+  upscale: `<svg viewBox="0 0 88 80" aria-hidden="true"><rect x="6" y="9" width="75" height="61" rx="9"/><circle cx="29" cy="29" r="8"/><path d="m8 62 20-17 12 9 16-20 23 25v4H8Z" fill="var(--action)"/><path d="m64 5 4 10 11 4-11 4-4 10-4-10-11-4 11-4z" fill="var(--warning)"/></svg>`,
+  noise: `<svg viewBox="0 0 88 80" aria-hidden="true"><rect x="4" y="9" width="80" height="62" rx="12"/><path d="M14 35v10m8-19v28m9-37v46m9-33v20m9-25v30m9-18v6" stroke-width="4" stroke-linecap="round"/><path d="m68 15 3 9 8 3-8 3-3 9-3-9-8-3 8-3z" fill="var(--warning)"/></svg>`,
   separator: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <rect x="5" y="7" width="78" height="66" rx="8"/>
     <path d="M14 24h60M14 40h60M14 56h60" stroke-width="3" stroke-linecap="round"/>

@@ -1,6 +1,7 @@
 import {modelCache} from '../shared/model-cache.js'
 import {bytes} from '../shared/controls.js'
 import {rate,frames} from '../audio/timeline.mjs'
+import {windowSamples} from '../audio/window.js'
 import {files} from './files.mjs'
 import {block,pad,span} from './spectrum.mjs'
 
@@ -63,40 +64,6 @@ function request(worker,data,transfer,signal,progress) {
   })
 }
 
-// Assemble packets on their native timeline before resampling. Resampling
-// individual packets can double or drop a sample at each packet boundary.
-// An integer-second origin keeps adjacent windows on the same sample grid.
-async function windowSamples(media,start,end,signal) {
-  const first=Math.floor(start/rate),offset=start-first*rate
-  const context=new OfflineAudioContext(2,offset+span,rate)
-  const last=Math.min(media.duration,end/rate)
-  let source
-  function schedule() {
-    if(!source) return
-    const node=context.createBufferSource()
-    node.buffer=source
-    node.connect(context.destination)
-    node.start()
-  }
-  for await(const {buffer,timestamp} of media.parts(Math.max(0,first),last)) {
-    signal.throwIfAborted()
-    const {sampleRate,numberOfChannels}=buffer
-    const position=Math.round((timestamp-media.origin-first)*sampleRate)
-    if(position+buffer.length<=0) continue
-    if(sampleRate!==source?.sampleRate || numberOfChannels!==source.numberOfChannels) {
-      schedule()
-      source=context.createBuffer(numberOfChannels,Math.ceil(context.length*sampleRate/rate),sampleRate)
-    }
-    if(position>=source.length) break
-    for(let c=0;c<numberOfChannels;c++)
-      source.copyToChannel(buffer.getChannelData(c).subarray(Math.max(0,-position)),c,Math.max(0,position))
-  }
-  schedule()
-  const audio=await context.startRendering()
-  signal.throwIfAborted()
-  return [audio.getChannelData(0).slice(offset),audio.getChannelData(1).slice(offset)]
-}
-
 // Crossfade adjacent predictions. Both sides refer to the same source samples.
 const overlap=8192
 export async function* separate(media,plan,{start=0,end=frames(media.duration),four=false,scan=false,signal,report}) {
@@ -115,7 +82,7 @@ export async function* separate(media,plan,{start=0,end=frames(media.duration),f
         report('Separating audio · '+Math.floor(fraction*100)+'%',fraction)
       }
       progress(0)
-      const input=await windowSamples(media,pos-pad,pos-pad+span,signal)
+      const input=await windowSamples(media,pos-pad,pos-pad+span,signal,rate,2)
       const {channels,scores}=await request(worker,{input,length,four,scan:scan?step:0},input.map(c=>c.buffer),signal,progress)
       if(previous) for(const [i,stem] of channels.entries()) for(const [c,pcm] of stem.entries()) {
         const last=previous[i][c]

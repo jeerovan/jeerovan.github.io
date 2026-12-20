@@ -1,0 +1,49 @@
+main:has(.local-tool:not([hidden])) { max-width:52rem }
+.local-empty,.local-panel { background:var(--surface); border:1px solid var(--line); padding:clamp(12px,3vw,22px); border-radius:12px; margin:12px 0 }
+.local-empty { text-align:center; border-style:dashed; padding-block:36px }
+.local-empty svg { width:88px; fill:var(--selected); stroke:var(--action); stroke-width:2; stroke-linejoin:round }
+.local-empty .row { justify-content:center }
+.local-empty p { margin:14px auto 0 }
+.local-head { margin-top:20px }
+.local-head>div:first-child { min-width:0; overflow-wrap:anywhere }
+.local-tool small,.local-tool .hint { display:block; color:var(--secondary); font-size:.91rem; margin:4px 0 }
+.local-panel h2,.local-panel h3 { margin-top:0 }
+.local-panel .row+.row,.local-panel .row+label,.local-panel p+.row,.local-panel label+.row { margin-top:12px }
+.local-tool :is(audio,progress) { width:100% }
+.local-slide { display:block; margin-block:14px }
+.local-slide input { display:block; width:100%; margin:0; padding:0 }
+.local-slide output { float:right; color:var(--action); font-variant-numeric:tabular-nums }
+.local-tool label:has(input[type=checkbox]) { display:flex; gap:8px; align-items:center; min-height:44px }
+.local-job:has([data-local=cancel]:not([hidden])) { position:sticky; bottom:8px; top:8px; z-index:3 }
+.local-job:has(p:not(:empty)) { background:var(--surface); border-left:4px solid currentColor; margin:12px 0; padding:8px 12px }
+.local-job p { flex:1; margin:2px 0 }
+.local-job p:empty { display:none }
+.local-model { margin:14px 0 }
+.local-tool dialog { width:min(92vw,28rem); color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px }
+.local-tool dialog::backdrop { background:#29271f80 }
+.local-controls { display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.local-controls>* { min-width:0 }
+.photo-scroll { overflow:auto; max-height:58svh; background:repeating-conic-gradient(#dedbd6 0 25%,#f6f5ef 0 50%) 0/20px 20px; border-radius:6px }
+.up-picture { margin:auto; position:relative; overflow:hidden }
+.up-picture canvas { display:block; width:100% }
+.up-picture canvas+canvas { position:absolute; inset:0; height:100% }
+.up-picture i { position:absolute; top:0; bottom:0; width:2px; background:white; box-shadow:0 0 3px black }
+.up-scale button { flex:1 }
+.up-scale button:first-child { flex:1.8 }
+.rm-layers { position:relative; overflow:hidden }
+.rm-layers canvas { display:block; width:100% }
+.rm-layers [data-local=mask] { position:absolute; inset:0; opacity:.6; touch-action:none }
+.rm-layers [data-local=cursor] { position:absolute; border-radius:50%; border:2px solid white; box-shadow:0 0 0 1px black; aspect-ratio:1; transform:translate(-50%,-50%); pointer-events:none }
+.rm-selection { margin:12px 0 }
+.rm-bar { margin-bottom:12px }
+.rm-bar>.row:last-child { flex-wrap:nowrap; margin:0; flex:none }
+.rm-bar output { min-width:3.3rem; text-align:center }
+.remover .local-panel button { padding-inline:9px }
+@media(max-width:32rem) {
+  .local-controls { grid-template-columns:1fr }
+  .local-panel>.row>button { flex:1 1 8rem }
+  .local-panel>.up-scale>button { flex:1 1 0 }
+  .local-panel>.up-scale>button:first-child { flex:2 1 0 }
+  .local-tool .row { gap:6px }
+  .local-tool button { padding-inline:9px }
+}
