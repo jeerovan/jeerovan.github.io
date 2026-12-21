@@ -22,6 +22,10 @@ All three suites check desktop and narrow layouts. Use a real phone to confirm c
 
 ## Media tools
 
+Run `node tests/recorder-model.mjs` to verify sample counts, pause and stop behavior, the 90-minute boundary, waveform peaks, silence cuts and bookmark positions.
+
+Run `node tests/recorder.cjs <scratch>` in the Edge setup with FFmpeg on PATH and the [RNNoise runtime](../assets/js/noise/media.js) saved as `rnnoise.mjs` in the scratch directory. The suite uses Edge's simulated microphone. It checks input selection, pause, resume, playback, bookmarks, cleanup, WAV and MP3, both handoffs, mobile widths, interrupted recording recovery, cross-tab deletion, navigation, device loss, storage failure and permission changes. Confirm physical microphone quality and mobile interruptions separately over HTTPS or localhost.
+
 Run `node tests/noise-model.mjs`, `node tests/upscaler-model.mjs` and `node tests/remover-model.mjs` for audio timing, pause handling, tile coverage, size limits, edge crops and model input masks.
 
 The three Edge tests below require Playwright Core, FFmpeg and a scratch directory. They intercept model requests using local fixtures, block other external requests and check that media stays on the device. Use an isolated directory because the tests write recordings, images and screenshots there.

@@ -1,0 +1,38 @@
+main:has(.recorder:not([hidden])) {max-width:43rem}
+.recorder :is(.voice-device,.voice-title) {align-items:end}
+.recorder :is(.voice-device,.voice-title) label {flex:1 1 14rem}
+.recorder :is(.voice-device,.voice-title) button {flex:1 1 auto}
+.recorder :is(input,select) {display:block}
+.recorder .voice-display {text-align:center;margin:20px 0 14px;padding:14px clamp(12px,3vw,22px) 8px;border-radius:10px;background:var(--selected)}
+.recorder [data-local=state] {font-weight:600;color:var(--action)}
+.recorder [data-local=state][data-live=true] {color:var(--error)}
+.recorder [role=timer] {font-size:clamp(2rem,9vw,3.6rem);line-height:1.32;letter-spacing:.025em;font-weight:500}
+.recorder [role=timer] span {font-size:.65em;color:var(--secondary)}
+.recorder canvas {width:100%;height:clamp(58px,13vw,82px);margin:6px 0;display:block}
+.recorder canvas.can-seek {cursor:pointer}
+.recorder .voice-controls {justify-content:center}
+.recorder .voice-controls button {display:flex;align-items:center;gap:7px;min-height:50px}
+.recorder .voice-controls [data-local=start],.recorder .voice-controls [data-local=stop] {
+  background:var(--error);color:var(--surface);border-color:var(--error)
+}
+.recorder .voice-controls [data-local=start] {min-width:min(200px,100%);font-size:1.125rem;border-radius:99px}
+.recorder .voice-controls :is([data-local=start],[data-local=stop]):hover {background:#762f28}
+.recorder :is([data-local=start],[data-local=stop])::before {content:"";width:14px;height:14px;background:currentColor}
+.recorder [data-local=start]::before {border-radius:50%}
+.recorder [data-local=liveHint] {text-align:center;margin-top:12px}
+.recorder .voice-save button {flex:1 1 9rem}
+.recorder audio {margin-top:12px}
+.recorder [data-local=bookmarks] {margin-top:18px;border-top:1px solid var(--inset);padding-top:14px}
+.recorder .voice-entry {display:flex;gap:6px;align-items:center;margin-top:9px}
+.recorder .voice-entry input {flex:1}
+.recorder .voice-entry button {flex:none}
+.recorder .voice-entry button:last-child {display:grid;place-items:center;color:var(--error);padding:6px}
+.recorder .voice-library .voice-entry button:first-child {flex:1;text-align:left;overflow-wrap:anywhere}
+.recorder .voice-library [aria-current] {border-color:var(--action);background:var(--selected)}
+.recorder .voice-library small {font-weight:400}
+.recorder .voice-library h2 {margin:0}
+@media(max-width:32rem) {
+  .recorder .voice-controls button {flex:1 0 auto;padding-inline:7px}
+  .recorder .voice-controls [data-local=mark] {flex-basis:100%}
+  .recorder .voice-display {margin-top:14px}
+}

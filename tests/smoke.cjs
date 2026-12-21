@@ -71,7 +71,7 @@ async function test(browser) {
   assert.deepEqual(await page.locator('.choice strong').allTextContents(),[
     'Image','PDF','Collage Maker','Favicon','QR Scanner','QR Generator','Word Counter','Color Picker',
     'GIF Maker','Signature Maker','Invoice & Estimate Maker','Meme Generator','Barcode Generator & Label Printer',
-    'Audio Cutter & Splitter','Résumé Builder','Video Maker & Editor','Text Compare','OCR','Translator','Transcription',
+    'Audio Cutter & Splitter','Voice Recorder','Résumé Builder','Video Maker & Editor','Text Compare','OCR','Translator','Transcription',
     'Subtitle Editor & Translator','Text-to-Speech Studio','Video Translator & Dubbing Studio','Vocal Remover & Audio Separator',
     'Noise Remover & Voice Enhancer',
     'Image Upscaler & Photo Enhancer',

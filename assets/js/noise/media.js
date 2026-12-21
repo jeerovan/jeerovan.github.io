@@ -24,6 +24,14 @@ export async function inspect(file,signal) {
   return media
 }
 
+async function readBlock(media,pos,end,total,signal) {
+  if(media.pcm) return samples(media.pcm,pos,end-pos)
+  // Include the packet crossing either boundary, even on a seek into AAC.
+  const first=Math.max(0,pos-4800)
+  const [window]=await windowSamples(media,first,Math.min(total,end+4800),signal,rate,1)
+  return window.subarray(pos-first,end-first)
+}
+
 export async function enhance(media,settings,{runtime},signal,report) {
   const total=Math.round(media.duration*rate),chunks=[],gaps=[]
   await withWorker(new URL('./worker.js',import.meta.url),signal,async send=>{
@@ -31,10 +39,7 @@ export async function enhance(media,settings,{runtime},signal,report) {
     await send({runtime,settings},[runtime])
     for(let pos=0;pos<total;pos+=rate*10) {
       const end=Math.min(pos+rate*10,total)
-      // Include the packet crossing either boundary, even on a seek into AAC.
-      const first=Math.max(0,pos-4800)
-      const [window]=await windowSamples(media,first,Math.min(total,end+4800),signal,rate,1)
-      const input=window.subarray(pos-first,end-first)
+      const input=await readBlock(media,pos,end,total,signal)
       const result=await send({pcm:input,last:end===total},[input.buffer])
       chunks.push(new Blob([result.pcm]))
       gaps.push(...result.gaps)
@@ -57,8 +62,8 @@ async function samples(pcm,start,count) {
   const bytes=await pcm.slice(start*2,(start+count)*2).arrayBuffer()
   return Float32Array.from(new Int16Array(bytes),value=>value/32768)
 }
-export function mp3(media,pcm,signal,report) {
-  return exportAudio({name:media.label,settings:{format:'mp3',kbps:128,sampleRate:rate},
+export function mp3(media,pcm,signal,report,kbps=128) {
+  return exportAudio({name:media.label,settings:{format:'mp3',kbps,sampleRate:rate},
     mix:{channels:1,total:pcm.size/2,scale:1},read:async(start,count)=>[await samples(pcm,start,count)]},
     signal,n=>report('Encoding MP3 · '+n+'%',n/100))
 }

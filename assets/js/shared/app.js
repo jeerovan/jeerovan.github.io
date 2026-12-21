@@ -57,8 +57,9 @@ workspace.replaceChildren(...Object.values(sections))
 let current
 let transcription,subtitles,studio,dubbing,separator
 const localEditors={}
-const handoffs={noise:sendClean,fill:()=>signature?.currentImage(),upscale:editImage,remover:editImage}
+const handoffs={noise:sendRecording,recorder:sendRecording,fill:()=>signature?.currentImage(),upscale:editImage,remover:editImage}
 const openLocal={
+  recorder:async()=> (await import('../recorder/editor.js')).voiceRecorder,
   wordpdf:async()=> (await import('../wordpdf/editor.js')).wordPDF,
   compress:async()=> (await import('../compress/editor.js')).compressor,
   csv:async()=> (await import('../csv/editor.js')).csvEditor,
@@ -215,7 +216,8 @@ function sendAudio(files) {
   navigate(pages.audio.path)
   audio.receive(files)
 }
-async function sendClean(target,file) {
+async function sendRecording(target,file) {
+  const source=current
   if(target==='audio') return sendAudio(file)
   if(target==='transcription' && !transcription) {
     const {transcriptionEditor}=await import('../transcription/editor.js')
@@ -225,7 +227,7 @@ async function sendClean(target,file) {
     const {dubbingStudio}=await import('../dubbing/editor.js')
     dubbing??=dubbingStudio(sections.dubbing)
   }
-  if(current!=='noise') return
+  if(current!==source) return
   navigate(pages[target].path)
   return (target==='dubbing'?dubbing:transcription).receive(file)
 }

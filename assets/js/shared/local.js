@@ -6,13 +6,11 @@ export const button=(key,label,primary=false)=>`<button data-local="${key}"${pri
 export const slider=(id,label,value,min=0,max=100)=>`<label class="local-slide">${label}
   <output>${value}%</output><input type="range" data-local="${id}" min="${min}" max="${max}" value="${value}"></label>`
 
-// The model cache belongs to the tool. No downloads on page or media load.
-export function localTool(root,{key,model,files,hosts,prompt,formats,extra='',body,stop}) {
-  const cache=modelCache('jeerovan-'+key+'-1')
+// Related tools may share a model cache. No downloads on page or media load.
+export function localTool(root,{key,model,files,hosts,prompt,formats,extra='',body,stop,workspace,cacheKey=key}) {
+  const cache=modelCache('jeerovan-'+cacheKey+'-1')
   root.className='local-tool '+key
-  root.innerHTML=`<link rel="stylesheet" href="/assets/css/local.css">
-    <p>${pages[key].description}</p><input type="file" hidden>
-    <div data-local="work">
+  const content=workspace??`<input type="file" hidden>
       <div class="local-empty" data-local="empty">
         ${icons[key]}<h2>${prompt}</h2>
         <div class="row"><button data-pick class="primary">Choose ${key==='noise'?'audio or video':'image'}</button>${extra}</div>
@@ -23,8 +21,10 @@ export function localTool(root,{key,model,files,hosts,prompt,formats,extra='',bo
           <div class="row">${button('change','Change file')}${button('clear','Clear')}</div>
         </div>
         ${body}
-      </div>
-    </div>
+      </div>`
+  root.innerHTML=`<link rel="stylesheet" href="/assets/css/local.css">
+    <p>${pages[key].description}</p>
+    <div data-local="work">${content}</div>
     <div class="local-job">
       <div class="row"><p role="status"></p><button data-local="cancel" hidden>Cancel</button></div>
       <progress max="1" hidden></progress>
@@ -96,7 +96,7 @@ export function localTool(root,{key,model,files,hosts,prompt,formats,extra='',bo
       refresh()
     }
   }
-  get('change').onclick=()=>root.querySelector('input[type=file]').click()
+  if(!workspace) get('change').onclick=()=>root.querySelector('input[type=file]').click()
   get('remove').onclick=()=>run(async()=>{await cache.clear();return 'Model removed.'})
   get('cancel').onclick=cancel
   window.addEventListener('pagehide',cancel)

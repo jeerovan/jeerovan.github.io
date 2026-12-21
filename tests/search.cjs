@@ -14,7 +14,7 @@ const paths = [
   '/','/image-editor/','/pdf-editor/','/collage-maker/','/favicon-generator/',
   '/qr-code-scanner/','/qr-code-generator/','/word-counter/','/color-picker/',
   '/gif-maker/','/signature-maker/','/invoice-generator/','/meme-generator/',
-  '/barcode-generator/','/audio-cutter/','/resume-builder/','/video-maker/',
+  '/barcode-generator/','/audio-cutter/','/voice-recorder/','/resume-builder/','/video-maker/',
   '/text-compare/','/ocr-text-extractor/','/voice-and-text-translator/','/audio-video-transcription/','/subtitle-editor/','/text-to-speech/',
   '/video-translator-and-dubbing/','/vocal-remover-and-audio-splitter/',
   '/audio-noise-remover/',
@@ -124,6 +124,7 @@ async function run(browser) {
     if(path==='/video-translator-and-dubbing/') await page.waitForSelector('.dubbing [data-pick]')
     if(path==='/vocal-remover-and-audio-splitter/') await page.waitForSelector('.separator [data-pick]')
     if(path==='/audio-noise-remover/') await page.waitForSelector('.noise [data-pick]')
+    if(path==='/voice-recorder/') await page.waitForSelector('.recorder [data-local=start]')
     if(path==='/ai-image-upscaler/') await page.waitForSelector('.upscale [data-pick]')
     if(path==='/ai-object-remover/') await page.waitForSelector('.remover [data-pick]')
     if(path==='/word-to-pdf/') await page.waitForSelector('.wordpdf [data-pick]')

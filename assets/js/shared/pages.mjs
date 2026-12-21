@@ -147,6 +147,16 @@ export const pages = {
     summary:'Trim recordings, mix tracks or save separate audio clips.',
     description:'Trim, split and mix audio tracks in your browser. Preview the mix and download WAV or MP3 files without uploading your recordings.'
   },
+  recorder: {
+    path:'/voice-recorder/',label:'Voice Recorder',name:'Jeerovan Voice Recorder',
+    title:'Online Voice Recorder | Record and Save MP3 or WAV | Jeerovan',
+    summary:'Record voice notes, mark moments and save MP3 or WAV.',
+    description:'Record from your microphone, pause and add bookmarks. Reduce noise, shorten silent pauses and save MP3 or WAV on your device.',
+    guide:['How to record and save your voice',
+      'Select a microphone or use the system default. Press Record and allow microphone access. Keep this tab open and the screen awake. Pause to skip a break and add bookmarks to find important moments.',
+      'Press Stop to listen. Tap a bookmark to jump to it. Try noise reduction or shorten long pauses, then save MP3 for a smaller file or WAV for editing. You can also open the audio in Audio Cutter or Transcription.',
+      'Originals and bookmarks are saved in this browser when storage is available. If interrupted, reopen a recording from the list to recover saved audio. Download important recordings before clearing browser data.']
+  },
   resume: {
     heading:'Résumé Builder',
     guide:['How to make a résumé for a job application',
@@ -459,6 +469,11 @@ export const icons = {
     <rect x="17" y="5" width="54" height="70" rx="4"/>
     <circle cx="33" cy="21" r="5"/>
     <path d="M24 34c1-9 17-9 18 0M48 19h15m-15 7h10M26 43h36M26 51h29M26 59h36M26 67h21" fill="none" stroke-linecap="round"/>
+  </svg>`,
+  recorder: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <rect x="32" y="6" width="24" height="42" rx="12"/>
+    <path d="M25 33v3a19 19 0 0 0 38 0v-3M44 55v13m-12 0h24M6 31v9m6-16v23m6-18v13m52-13v13m6-18v23m6-16v9" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="44" cy="18" r="5" fill="var(--error)" stroke="none"/>
   </svg>`,
   audio: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <rect x="19" y="10" width="50" height="60" rx="4"/>

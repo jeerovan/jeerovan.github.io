@@ -21,6 +21,8 @@ The npm tarball integrity values are `sha512-HNdo5+2eSTEm7iLcfXUd2mjZX3Oe+5mJ0uD
 
 ## Audio and photo enhancement
 
+Voice Recorder reuses Noise Remover's RNNoise model and cache for optional cleanup. Removing the model in either utility clears the shared download. Recording, bookmarks, silence shortening and MP3 or WAV export work without it.
+
 All three utilities ask before downloading models, verify fresh and cached files and expose separate cache removal controls. See [credits and licenses](enhancement/NOTICE.txt). Their models are downloaded from the pinned sources and stay out of the repository.
 
 - Noise Remover uses [Shiguredo RNNoise WebAssembly 2025.1.5](https://www.npmjs.com/package/@shiguredo/rnnoise-wasm/v/2025.1.5) from jsDelivr, approximately 4.83 MB. The [manifest and processing loop](../js/noise/media.js) send ten-second windows of mono 48 kHz speech to a dedicated worker. The processor accounts for a two-frame delay measured with this build. Recheck timing before changing versions. Room tail reduction attenuates quiet decay, with a short hold after speech. Shortening pauses affects audio exports only.
