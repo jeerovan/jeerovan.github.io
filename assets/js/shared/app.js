@@ -59,6 +59,9 @@ let transcription,subtitles,studio,dubbing,separator
 const localEditors={}
 const handoffs={noise:sendClean,fill:()=>signature?.currentImage(),upscale:editImage,remover:editImage}
 const openLocal={
+  wordpdf:async()=> (await import('../wordpdf/editor.js')).wordPDF,
+  compress:async()=> (await import('../compress/editor.js')).compressor,
+  csv:async()=> (await import('../csv/editor.js')).csvEditor,
   pdfword:async()=> (await import('../pdfword/editor.js')).wordConverter,
   scanner:async()=> (await import('../scanner/editor.js')).documentScanner,
   fill:async()=> (await import('../fill/editor.js')).fillEditor,

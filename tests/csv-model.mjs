@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict'
+import {readText,writeCSV,view,clean,uniqueNames} from '../assets/js/csv/table.mjs'
+import {csv} from '../assets/js/shared/table.mjs'
+const {rows,sep}=readText('\ufeffName;ID;Notes\r\n"A; B";001;"blue\nline"\r\nÉ;002;"he said ""yes"""')
+assert.equal(sep,';')
+assert.deepEqual(rows,[['Name','ID','Notes'],['A; B','001','blue\nline'],['É','002','he said "yes"']])
+assert.deepEqual(readText(writeCSV(rows,',',false)).rows,rows)
+assert.deepEqual(readText('a\tb\tc\n0\t1\t\n\t\t').rows,[['a','b','c'],['0','1',''],['','','']])
+assert.deepEqual(readText('\tUnits\n12" display\t2').rows,[['','Units'],['12" display','2']])
+assert.deepEqual(readText('Austin, TX, USA\t1,400\nDallas, TX, USA\t34').rows,[['Austin, TX, USA','1,400'],['Dallas, TX, USA','34']])
+assert.equal(readText('"part\ttype",quantity\n"pen",3').sep,',')
+assert.throws(()=>csv('12" display\t2','\t'),/quote/)
+assert.deepEqual(uniqueNames(['ID','id','','ID','ID_2']),['ID','id_2','Column 3','ID_3','ID_2_2'])
+const values=[['ALPHA','12'],['ALPHA','2'],['Alpha','1'],['Beta','0'],['',''],['ALPHA','12']]
+assert.deepEqual(view(values,{term:'alpha',column:0,sort:1,direction:1}),[2,1,0,5])
+assert.equal(clean(values,'unique',-1).length,5)
+assert.equal(clean(values,'unique',0).length,4)
+assert.equal(clean(values,'blank',-1).length,5)
+assert.deepEqual(clean([['  a ','  b  ']],'trim',1),[['  a ','b']])
+assert.match(writeCSV([['=1+1','-23',' +SUM(A2)']],',',true),/^'=1\+1,-23,' /)
+const large='order,name,price\n'+'000321,Sample item,24\n'.repeat(80000)
+assert.equal(readText(large).rows.length,80001)
+assert.throws(()=>csv(large),/smaller/)
+assert.throws(()=>readText('a,b\n"open'),/quote/)
+console.log('CSV delimiters, quotes, Unicode, stable sort, cleanup, text safety and 80,000 rows passed')

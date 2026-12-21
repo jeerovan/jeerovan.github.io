@@ -22,7 +22,10 @@ const paths = [
   '/ai-object-remover/',
   '/fill-and-sign-pdf/',
   '/document-scanner/',
-  '/pdf-to-word/'
+  '/pdf-to-word/',
+  '/csv-editor/',
+  '/pdf-compressor/',
+  '/word-to-pdf/'
 ]
 
 async function checkHeading(page,path) {
@@ -123,6 +126,9 @@ async function run(browser) {
     if(path==='/audio-noise-remover/') await page.waitForSelector('.noise [data-pick]')
     if(path==='/ai-image-upscaler/') await page.waitForSelector('.upscale [data-pick]')
     if(path==='/ai-object-remover/') await page.waitForSelector('.remover [data-pick]')
+    if(path==='/word-to-pdf/') await page.waitForSelector('.wordpdf [data-pick]')
+    if(path==='/pdf-compressor/') await page.waitForSelector('.compress [data-pick]')
+    if(path==='/csv-editor/') await page.waitForSelector('.csv [data-pick]')
     if(path==='/pdf-to-word/') await page.waitForSelector('.pdfword [data-pick]')
     if(path==='/document-scanner/') await page.waitForSelector('.scanner [data-pick]')
     if(path==='/fill-and-sign-pdf/') await page.waitForSelector('.fill [data-pick]')

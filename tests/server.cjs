@@ -8,6 +8,7 @@ types['.txt'] = 'text/plain; charset=utf-8'
 types['.ico'] = 'image/x-icon'
 types['.png'] = 'image/png'
 types['.woff2'] = 'font/woff2'
+types['.wasm'] = 'application/wasm'
 const server = http.createServer((req,res) => {
   const url = new URL(req.url,'http://localhost')
   if (/^\/(?:sample-large-image\.jpg|sample-digitally-signed\.pdf|to-buggers\.mp4|[^/]*\.hei[cf])$/i.test(url.pathname)) return res.writeHead(404).end()

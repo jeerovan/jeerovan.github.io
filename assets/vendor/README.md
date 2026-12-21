@@ -1,5 +1,24 @@
 # Local browser dependencies
 
+## SQLite and Word conversion
+
+The CSV Editor starts a dedicated worker for SQLite export. [sql.js 1.17.0](https://registry.npmjs.org/sql.js/-/sql.js-1.17.0.tgz) supplies the browser loader and WebAssembly runtime. Keep both files together in [sql.js-1.17.0](sql.js-1.17.0/) with the MIT license and authors. The database is created in memory and returned as a download.
+
+Word to PDF loads a local bundle of the Word readers, layout engine and PDF writer from [Reamkit 1.38.0](https://registry.npmjs.org/reamkit/-/reamkit-1.38.0.tgz). It uses the four Liberation Sans faces in the PDF.js standard fonts directory. Font substitutions can affect pagination and glyph coverage. [LICENSES.txt](word-1.38.0/LICENSES.txt) covers the bundled modules.
+
+To reproduce the assets from the repository root, use a fresh temporary directory. The entities package omits the license file, so the build reads it from the upstream project.
+
+```powershell
+$scratch = Join-Path $env:TEMP ('jeerovan-word-' + [guid]::NewGuid())
+npm.cmd install --prefix $scratch --ignore-scripts --no-audit --no-fund --save-exact sql.js@1.17.0 reamkit@1.38.0 esbuild@0.27.4 fflate@0.8.4 fast-xml-parser@5.12.1 fast-xml-builder@1.3.2 '@nodable/entities@3.1.0' xml-naming@0.3.1 anynum@1.0.1 strnum@2.5.1 is-unsafe@2.0.3 path-expression-matcher@1.6.2
+curl.exe -fsSL https://raw.githubusercontent.com/nodable/val-parsers/main/LICENSE -o "$scratch/nodable-LICENSE"
+node scripts/build-word-engine.cjs $scratch
+$sql = Join-Path $scratch 'node_modules/sql.js'
+Copy-Item -LiteralPath "$sql/dist/sql-wasm-browser.js","$sql/dist/sql-wasm-browser.wasm","$sql/LICENSE","$sql/AUTHORS" -Destination assets/vendor/sql.js-1.17.0/
+```
+
+The npm tarball integrity values are `sha512-HNdo5+2eSTEm7iLcfXUd2mjZX3Oe+5mJ0uDgIpirS7gSLHhZIw9kWDWxNcDVeFGEIBxJlkgo525g0CZJoH8GgA==` for sql.js and `sha512-x+n1eM88pVmBLC4cEotVhshDVmyYmHs+B8vcyUB6YakzhAWS8X6yVBT/qNdhfoCrg8XghaUrY7RL2gBg1Z1vDA==` for Reamkit.
+
 ## Audio and photo enhancement
 
 All three utilities ask before downloading models, verify fresh and cached files and expose separate cache removal controls. See [credits and licenses](enhancement/NOTICE.txt). Their models are downloaded from the pinned sources and stay out of the repository.

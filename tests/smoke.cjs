@@ -78,7 +78,10 @@ async function test(browser) {
     'Object Remover',
     'PDF Fill & Sign',
     'Smart Document Scanner',
-    'PDF to Word'
+    'PDF to Word',
+    'CSV Editor & Table Converter',
+    'PDF Compressor',
+    'Word to PDF'
   ])
   await layout('candidate')
   await page.click('.choice[href="/image-editor/"]')

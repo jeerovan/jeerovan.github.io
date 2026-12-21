@@ -5,7 +5,9 @@ export const trash='<svg width="18" height="20" viewBox="0 0 20 22" fill="none" 
 
 export const button=(key,label,primary=false)=>`<button data-local="${key}"${primary?' class="primary"':''}>${label}</button>`
 
-export function documentTool(root,key,{prompt,accept='application/pdf,.pdf',extra='',body,multiple=false}) {
+export function documentTool(root,key,{prompt,accept='application/pdf,.pdf',extra='',body,multiple=false,
+  pick=multiple?'Choose photos':'Choose PDF',change=multiple?'Add photos':'Change PDF',
+  hint=multiple?'JPEG, PNG, WebP or HEIC':'Drop a PDF here',intro=''}) {
   root.className='doc-tool '+key
   root.innerHTML=`<link rel="stylesheet" href="/assets/css/documents.css">
     <p>${pages[key].description}</p>
@@ -13,12 +15,13 @@ export function documentTool(root,key,{prompt,accept='application/pdf,.pdf',extr
       <input data-local="input" type="file" accept="${accept}" ${multiple?'multiple':''} hidden>
       <div data-local="empty" class="doc-start">
         ${icons[key]}<h2>${prompt}</h2>
-        <div class="row"><button data-pick class="primary">Choose ${multiple?'photos':'PDF'}</button>${extra}</div>
-        <small>${multiple?'JPEG, PNG, WebP or HEIC':'Drop a PDF here'} · Processed on this device</small>
+        ${intro}
+        <div class="row"><button data-pick class="primary">${pick}</button>${extra}</div>
+        <small>${hint} · Processed on this device</small>
       </div>
       <div data-local="body" hidden>
         <div class="row spread doc-title"><strong data-local="name"></strong>
-          <div class="row">${button('change',multiple?'Add photos':'Change PDF')}${button('clear','Clear')}</div>
+          <div class="row">${button('change',change)}${button('clear','Clear')}</div>
         </div>
         ${body}
       </div>

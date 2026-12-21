@@ -6,6 +6,18 @@ main:has(.doc-tool:not([hidden])) {max-width:76rem}
 .doc-start svg {width:88px;stroke:var(--action);fill:var(--selected);stroke-width:2.4;stroke-linejoin:round}
 .doc-start .row {justify-content:center;margin:18px 0}
 .doc-title {margin:1rem 0}
+.pdf-batch [data-local=files] {max-height:13rem;overflow:auto;padding:6px;margin-bottom:14px}
+.pdf-batch [data-local=files] button {display:block;text-align:left;width:100%;padding:8px 12px;border-color:transparent}
+.pdf-batch [data-local=files] button[aria-current=true] {background:var(--selected);border-color:var(--action)}
+.pdf-batch [data-local=files] small {margin:3px 0;font-weight:400}
+.pdf-batch [data-local=files] button+button {margin-top:5px}
+.pdf-batch [data-local=files] .batch-warning {color:var(--error)}
+.pdf-batch [data-local=settings]>*+* {margin-top:12px}
+.pdf-batch [data-local=settings] label:not(.check) {display:block}
+.pdf-batch [data-local=surface] canvas+canvas {position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut))}
+.pdf-batch [data-local=surface] span {position:absolute;top:0;bottom:0;left:var(--cut);width:2px;background:var(--action);pointer-events:none}
+.pdf-batch [data-local=compare] {display:block;color:var(--secondary);font-size:.95rem}
+.pdf-batch :is([data-local=zip],[data-local=process]) {width:100%}
 .doc-tool .row {gap:8px}
 .doc-tool .row>* {min-width:0}
 .doc-tool .row label:not(.check) {flex:1 1 7rem}

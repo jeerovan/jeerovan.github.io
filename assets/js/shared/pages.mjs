@@ -323,6 +323,39 @@ export const pages = {
       'Choose a PDF and enter the page numbers or ranges you need. Convert up to 25 pages at a time. Choose the language of any printed scans.',
       'Review the extracted paragraphs alongside the original. Edit the wording and headings, check table cells and remove unwanted pictures. Use OCR for pages with missing text.',
       'Download an editable DOCX. Word will reflow the content. Complex columns, graphics, handwriting and merged table cells may need manual corrections.']
+  },
+  csv: {
+    path:'/csv-editor/',
+    label:'CSV Editor & Table Converter',name:'Jeerovan CSV Editor and Table Converter',
+    title:'Online CSV Editor | Paste HTML Tables & Export Excel, PDF or SQLite | Jeerovan',
+    summary:'Paste web tables, clean rows and convert to Excel, PDF or SQLite.',
+    description:'Paste a web table or edit CSV and TSV files. Extract tables from PDFs and screenshots, sort and clean rows, then export CSV, Excel, PDF or SQLite locally.',
+    guide:['How to copy a table into a spreadsheet',
+      'Select a table on a web page, copy it and paste it into the box. Merged values fill their rows. For PDF pages and screenshots, choose the printed language and check recognized cells.',
+      'Check the column headings, edit cells and choose a column to filter, sort or remove duplicates. Clear the filter to see every row. Undo reverses changes.',
+      'Download the visible rows as CSV, Excel, PDF or a SQLite database. Excel and SQLite keep text, including leading zeros, by default. Check the number of rows before saving.']
+  },
+  compress: {
+    path:'/pdf-compressor/',
+    label:'PDF Compressor',name:'Jeerovan PDF Compressor',
+    title:'Compress PDF to 200 KB, 500 KB or a Custom Size | Jeerovan',
+    summary:'Reduce PDF size for uploads while keeping selectable text and links.',
+    description:'Compress one PDF or a batch to a file size limit on your device. Compare quality, preserve selectable text and links, then save each PDF or a ZIP.',
+    guide:['How to reduce PDF file size',
+      'Choose one or more unsigned PDFs. Set the maximum size per file or leave it empty. Balanced reduces embedded photos. Lossless keeps all original image pixels.',
+      'Compare both versions with the slider. Check small text in scans. Files containing mainly text or already compressed images may shrink very little.',
+      'Download a PDF or a ZIP of successful results. Check any files above the requested limit before uploading. Keep the originals.']
+  },
+  wordpdf: {
+    path:'/word-to-pdf/',
+    label:'Word to PDF',name:'Jeerovan Word to PDF Converter',
+    title:'Convert Word to PDF Online | DOCX to PDF | Jeerovan',
+    summary:'Preview Word documents, adjust page layout and save PDFs on this device.',
+    description:'Convert DOCX documents to PDF in your browser. Review pages, adjust margins and paper size, add page numbers and download individual files or a ZIP.',
+    guide:['How to convert a Word file to PDF',
+      'Choose a DOCX file or several documents. Legacy DOC files have limited formatting support. For more reliable results use DOCX.',
+      'Keep the original paper size or choose A4 or Letter. Adjust the orientation and margins if required, then choose Convert to PDF.',
+      'Check each preview before downloading. Substituted fonts can change page breaks. Complex drawings, fields and specialized scripts may look different.']
   }
 }
 
@@ -371,6 +404,9 @@ export function metadata(key) {
 }
 
 export const icons = {
+  wordpdf: `<svg viewBox="0 0 88 80" aria-hidden="true"><path d="M14 4h37l16 16v56H14zM51 4v18h16"/><path d="m24 24 6 21 6-15 6 15 6-21M24 55h32M24 63h24" fill="none" stroke-width="3"/><path d="M71 33v22m-9-9 9 9 9-9" fill="none" stroke-width="4"/></svg>`,
+  compress: `<svg viewBox="0 0 88 80" aria-hidden="true"><path d="M20 6h34l14 14v54H20zM54 7v15h14"/><path d="M4 42h29m-9-9 9 9-9 9M84 42H55m9-9-9 9 9 9M33 62h22" fill="none" stroke-width="4"/></svg>`,
+  csv: `<svg viewBox="0 0 88 80" aria-hidden="true"><rect x="5" y="11" width="78" height="58" rx="6"/><path d="M5 27h78M5 41h78M5 55h78M32 27v42M57 27v42M14 19h9M34 19h8M59 19h10" stroke-width="2.5"/></svg>`,
   pdfword: `<svg viewBox="0 0 88 80" aria-hidden="true"><path d="M8 7h34l10 10v55H8z"/><path d="M18 23h22M18 32h16M18 41h14" stroke-width="3"/><rect x="36" y="22" width="46" height="44" rx="6"/><path d="m45 34 7 21 7-17 7 17 7-21" fill="none" stroke-width="4"/></svg>`,
   scanner: `<svg viewBox="0 0 88 80" aria-hidden="true"><path d="M7 25V8h17m40 0h17v17M7 55v17h17m40 0h17V55" fill="none" stroke-width="4"/><path d="M24 14h40v52H24z"/><path d="M32 24h24M32 30h19M32 51h24M32 57h15M5 40h78" stroke-width="3"/></svg>`,
   fill: `<svg viewBox="0 0 88 80" aria-hidden="true"><path d="M13 6h41l12 12v56H13z"/><path d="M24 22h22M24 32h30M23 62q7-23 10-13t11 5M51 6v16h15" fill="none"/><path d="m47 61 3-11 25-25 8 8-25 25z" stroke-width="3"/></svg>`,

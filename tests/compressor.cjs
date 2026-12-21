@@ -1,0 +1,105 @@
+const {test,file}=require('./local-tools.cjs')
+const {PDFDocument,PDFName,PDFString}=require('pdf-lib')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const zip=require('jszip')
+
+async function sample(page) {
+  const url=await page.evaluate(()=>{
+    const canvas=document.createElement('canvas')
+    canvas.width=1550;canvas.height=1100
+    const c=canvas.getContext('2d')
+    c.fillStyle='white';c.fillRect(0,0,1550,1100)
+    for(let i=0;i<47000;i++) {
+      c.fillStyle='hsl('+i%360+' 88% 62%)'
+      c.fillRect((i*179)%1550,((i*131)%771),24,20)
+    }
+    c.fillStyle='black';c.font='70px Arial'
+    c.fillText('Application attachment',110,920)
+    return canvas.toDataURL('image/jpeg',.99)
+  })
+  const pdf=await PDFDocument.create()
+  const jpg=await pdf.embedJpg(url)
+  const p=pdf.addPage([520,680])
+  p.drawImage(jpg,{x:25,y:200,width:470,height:335})
+  p.drawText('Copy this text after compression',{x:25,y:600,size:17})
+  const link=pdf.context.register(pdf.context.obj({Type:'Annot',Subtype:'Link',Rect:[24,590,160,620],Border:[0,0,0],
+    A:{S:'URI',Type:'Action',URI:PDFString.of('https://example.org/')}}))
+  p.node.addAnnot(link)
+  pdf.addPage().drawText('Page two',{x:42,y:620})
+  const buffer=Buffer.from(await pdf.save())
+  return {name:'application.pdf',mimeType:'application/pdf',buffer}
+}
+
+test('compress','/pdf-compressor/',new Map(),async({get,click,status,save,page,layout,idle})=>{
+  const source=await sample(page)
+  await get('input').setInputFiles(source)
+  await idle()
+  await get('target').fill('200')
+  await click('process');await idle()
+  const compressed=await save('save','compressed.pdf')
+  assert(compressed.length<200000 && compressed.length<source.buffer.length)
+  const mp=await import(require('node:url').pathToFileURL(require.resolve('mupdf')).href)
+  const doc=mp.Document.openDocument(compressed,'application/pdf')
+  assert.equal(doc.countPages(),2)
+  const first=doc.loadPage(0)
+  assert.match(first.toStructuredText().asText(),/Copy this text after compression/)
+  assert.equal(first.getLinks()[0].getURI(),'https://example.org/')
+  assert.match(doc.loadPage(1).toStructuredText().asText(),/Page two/)
+  assert(await get('compare').isVisible())
+  await layout(1160);await layout(390);await layout(320)
+  await click('next');await idle()
+  await page.evaluate(()=>{
+    document.querySelector('[data-local="process"]').click()
+    document.querySelector('[data-local="cancel"]').click()
+  })
+  assert.match(await status.innerText(),/Cancelled/)
+  assert(await get('save').isEnabled())
+  assert(await get('compare').isVisible(),'Keep the previous preview when a repeat run is cancelled')
+  assert.deepEqual(await save('save','after-cancel.pdf'),compressed)
+  await get('target').fill('1')
+  assert(await get('save').isDisabled())
+  await click('process');await idle()
+  assert.match(await get('report').innerText(),/above/i)
+  console.log('Mixed PDF compression, page text, links, quality comparison, impossible limit and layouts passed',source.buffer.length,compressed.length)
+  const transparent=await PDFDocument.create()
+  const png=await page.evaluate(()=>{
+    const canvas=document.createElement('canvas')
+    canvas.width=canvas.height=256
+    const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(256,256)
+    for(let i=0;i<65536;i++) pixels.data[4*i+3]=i*(i>>8)%256
+    ctx.putImageData(pixels,0,0)
+    return canvas.toDataURL()
+  })
+  const stamp=await transparent.embedPng(png)
+  transparent.addPage().drawImage(stamp)
+  const mask=doc=>doc.context.lookup(stamp.ref).dict.lookup(PDFName.of('SMask'))
+  await transparent.flush()
+  // The default [0 1] decode array is optional for a grayscale soft mask.
+  mask(transparent).dict.delete(PDFName.of('Decode'))
+  const original=await transparent.save()
+  const expected=Buffer.from(mask(transparent).contents)
+  assert(expected.length>1024)
+  await get('input').setInputFiles({name:'stamp.pdf',mimeType:'application/pdf',buffer:Buffer.from(original)})
+  await idle()
+  await click('process');await idle()
+  const saved=await PDFDocument.load(await save('save','stamp.pdf'))
+  assert(expected.equals(mask(saved).contents),'A soft mask must retain the original alpha channel')
+  console.log('Transparent PNG mask retained')
+  await get('input').setInputFiles([source,source,{name:'broken.pdf',mimeType:'application/pdf',buffer:Buffer.from('invalid')}])
+  await idle()
+  await get('target').fill('')
+  await get('mode').selectOption('balanced')
+  await click('process');await idle()
+  const bundle=await zip.loadAsync(await save('zip','compressed.zip'))
+  assert.equal(Object.keys(bundle.files).length,2)
+  assert.match(await get('files').innerText(),/invalid|open|PDF structure/i)
+  if(fs.existsSync('sample-digitally-signed.pdf')) {
+    await get('input').setInputFiles('sample-digitally-signed.pdf')
+    await idle(true)
+    await click('process');await idle(true)
+    assert.match(await get('files').innerText(),/signature/i)
+    assert(await get('save').isDisabled())
+  }
+  console.log('Duplicate filenames, partial batch recovery and signed file guard passed')
+}).catch(e=>{console.error(e);process.exitCode=1})

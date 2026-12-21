@@ -1,5 +1,15 @@
 # Browser utility checks
 
+## Tables and PDF conversion
+
+Run `node tests/csv-model.mjs` for parser, delimiter, quoting, formula protection, sort and cleanup checks including 80,000 rows. The browser suites below use the Edge setup in this document, Node 22.13 or later for `node:sqlite`, and JSZip from the Mammoth install. Use a separate empty output directory for each suite.
+
+- `node tests/csv.cjs <scratch>` sends synthetic clipboard events with web tables, merged cells and 15,000 rows. It also checks a 50,000-row file, editing, undo and redo, filtering, statistics, PDF extraction, screenshot OCR, CSV, XLSX cell contents, SQLite integrity and PDF text.
+- `node tests/compressor.cjs <scratch>` checks size targets, unreachable limits, cancellation, text and links in an independent PDF reader, duplicate filenames, invalid input and ZIP output. Keep `sample-digitally-signed.pdf` in the repository root to exercise the signature guard.
+- `node tests/wordpdf.cjs <scratch>` checks DOCX layout, tables, images, text, page breaks, orientation, margins, page numbers, invalid files and batch downloads.
+
+Each suite checks narrow Edge layouts. Also try copying from a real website and opening the generated files in the target spreadsheet and document viewers on a phone.
+
 ## Document tools
 
 Run each command in the Edge setup below with an empty scratch directory. The scripts create local examples, reject unexpected network requests and save the resulting files and screenshots for inspection.

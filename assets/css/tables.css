@@ -1,0 +1,28 @@
+.csv .doc-start {padding-block:1.6rem}
+.csv .doc-start textarea {font-family:monospace;background:white;border:2px dashed var(--line);padding:.8rem}
+.csv .doc-start details,.csv .doc-start label {text-align:left}
+.csv .doc-panel + .doc-panel {margin-top:14px}
+.csv .doc-panel button {padding-inline:10px}
+.csv .row {align-items:end}
+.csv .row label.check {align-self:center}
+.csv .csv-scroll {max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:8px;background:white;overscroll-behavior:contain}
+.csv table {border-spacing:0;border-collapse:separate;width:100%;margin:0;font-size:.92rem}
+.csv table :is(td,th) {padding:0;border:0;border-right:1px solid #ccc4b2;border-bottom:1px solid #ccc4b2}
+.csv th {background:var(--selected)}
+.csv thead {position:sticky;top:0;z-index:2}
+.csv tr>th:first-child {position:sticky;left:0;min-width:45px;text-align:center;z-index:1;padding-inline:6px;color:var(--secondary)}
+.csv table :is(input,textarea) {background:transparent;display:block;border-radius:0;border:0;min-width:9rem;font:inherit;color:var(--ink);min-height:42px;padding:10px 8px;line-height:1.4;vertical-align:middle}
+.csv thead input {font-weight:650}
+.csv table :is(input,textarea):focus {outline-offset:-2px;background:#fff6c9}
+.csv table button {border:0;background:transparent;color:var(--secondary)}
+.csv .csv-pages .row label:not(.check) {display:flex;align-items:center;gap:4px;flex:0 1 auto}
+.csv .csv-pages input {width:5rem}
+.csv .csv-pages .row {align-items:center}
+.csv .csv-pages button {padding-inline:8px}
+.csv .doc-panel [data-local=notice] {color:var(--warning)}
+@media(max-width:560px) {
+  .csv .csv-filters label:first-child {flex-basis:100%}
+  .csv .csv-pages input {width:4rem}
+  .csv .csv-pages .row {gap:5px}
+  .csv .doc-panel .row button {font-size:.93rem}
+}
