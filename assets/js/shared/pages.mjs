@@ -290,6 +290,39 @@ export const pages = {
       'Paint over the entire object, including its shadow. Zoom in and use Erase to protect nearby details. Choose Pan to move around the photo.',
       'Choose Remove object and approve the LaMa model download. The model uses the surrounding scene to estimate a fill. Processing runs locally and can take a moment.',
       'Compare the result with the original. Undo and adjust the selection if needed. Remove distant objects in separate passes to give each one more detail. Save as PNG for a lossless export.']
+  },
+  fill: {
+    path:'/fill-and-sign-pdf/',
+    label:'PDF Fill & Sign',name:'Jeerovan PDF Fill and Sign',
+    title:'Fill and Sign PDF Forms Online for Free | Jeerovan',
+    summary:'Complete forms, add text and sign documents on your device.',
+    description:'Fill PDF forms, add dates and checkmarks, and draw, type or import your signature. Save a copy of your PDF without uploading your document.',
+    guide:['How to fill and sign a PDF',
+      'Choose an unsigned PDF. Fill the highlighted fields or add text to a blank area of a scanned form. Drag a mark to move it and use its corner to resize.',
+      'Sign with your finger, type your name or choose a signature image. Use Repeat to place the same mark on other pages. This adds a visible signature without a digital certificate.',
+      'Save with editable fields or flatten them for sharing. A local draft includes the original file and any signatures. Delete it when you finish on a shared device.']
+  },
+  scanner: {
+    path:'/document-scanner/',
+    label:'Smart Document Scanner',name:'Jeerovan Smart Document Scanner',
+    title:'Scan Documents and ID Cards to PDF Online | Jeerovan',
+    summary:'Scan paper with your camera, straighten pages and save a searchable PDF.',
+    description:'Scan documents and ID cards from your camera or photos. Adjust corners, remove shadows, reorder pages and make a searchable PDF in your browser.',
+    guide:['How to scan documents to PDF',
+      'Photograph each page against a contrasting surface, with all four corners visible. Choose photos or use the camera. Review the detected edges and adjust corners if needed.',
+      'Rotate and reorder pages. Use Clean paper for shadowed text or Original color to keep stamps and photos. For an ID card, add the front and back and choose the two-sided layout.',
+      'Choose searchable text to recognize the printed language. Enter an optional file size limit, then download and check the result. Keep the original photos for your records.']
+  },
+  pdfword: {
+    path:'/pdf-to-word/',
+    label:'PDF to Word',name:'Jeerovan PDF to Word Converter',
+    title:'Convert PDF to Editable Word Documents with OCR | Jeerovan',
+    summary:'Turn PDFs and scans into editable Word documents with OCR.',
+    description:'Convert selected pages of a PDF to editable DOCX. Extract text, recognize scanned pages, review tables and correct the result locally before downloading.',
+    guide:['How to convert a PDF to Word',
+      'Choose a PDF and enter the page numbers or ranges you need. Convert up to 25 pages at a time. Choose the language of any printed scans.',
+      'Review the extracted paragraphs alongside the original. Edit the wording and headings, check table cells and remove unwanted pictures. Use OCR for pages with missing text.',
+      'Download an editable DOCX. Word will reflow the content. Complex columns, graphics, handwriting and merged table cells may need manual corrections.']
   }
 }
 
@@ -338,6 +371,9 @@ export function metadata(key) {
 }
 
 export const icons = {
+  pdfword: `<svg viewBox="0 0 88 80" aria-hidden="true"><path d="M8 7h34l10 10v55H8z"/><path d="M18 23h22M18 32h16M18 41h14" stroke-width="3"/><rect x="36" y="22" width="46" height="44" rx="6"/><path d="m45 34 7 21 7-17 7 17 7-21" fill="none" stroke-width="4"/></svg>`,
+  scanner: `<svg viewBox="0 0 88 80" aria-hidden="true"><path d="M7 25V8h17m40 0h17v17M7 55v17h17m40 0h17V55" fill="none" stroke-width="4"/><path d="M24 14h40v52H24z"/><path d="M32 24h24M32 30h19M32 51h24M32 57h15M5 40h78" stroke-width="3"/></svg>`,
+  fill: `<svg viewBox="0 0 88 80" aria-hidden="true"><path d="M13 6h41l12 12v56H13z"/><path d="M24 22h22M24 32h30M23 62q7-23 10-13t11 5M51 6v16h15" fill="none"/><path d="m47 61 3-11 25-25 8 8-25 25z" stroke-width="3"/></svg>`,
   remover: `<svg viewBox="0 0 88 80" aria-hidden="true"><rect x="5" y="10" width="78" height="61" rx="9"/><path d="m7 59 18-18 11 9 14-15 31 27" stroke-width="3"/><path d="M31 24h26v34H31z" stroke-dasharray="4 4" fill="var(--surface)"/><path d="m65 6 4 10 11 4-11 4-4 10-4-10-11-4 11-4z" fill="var(--warning)"/></svg>`,
   upscale: `<svg viewBox="0 0 88 80" aria-hidden="true"><rect x="6" y="9" width="75" height="61" rx="9"/><circle cx="29" cy="29" r="8"/><path d="m8 62 20-17 12 9 16-20 23 25v4H8Z" fill="var(--action)"/><path d="m64 5 4 10 11 4-11 4-4 10-4-10-11-4 11-4z" fill="var(--warning)"/></svg>`,
   noise: `<svg viewBox="0 0 88 80" aria-hidden="true"><rect x="4" y="9" width="80" height="62" rx="12"/><path d="M14 35v10m8-19v28m9-37v46m9-33v20m9-25v30m9-18v6" stroke-width="4" stroke-linecap="round"/><path d="m68 15 3 9 8 3-8 3-3 9-3-9-8-3 8-3z" fill="var(--warning)"/></svg>`,

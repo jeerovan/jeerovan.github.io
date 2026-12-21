@@ -75,7 +75,10 @@ async function test(browser) {
     'Subtitle Editor & Translator','Text-to-Speech Studio','Video Translator & Dubbing Studio','Vocal Remover & Audio Separator',
     'Noise Remover & Voice Enhancer',
     'Image Upscaler & Photo Enhancer',
-    'Object Remover'
+    'Object Remover',
+    'PDF Fill & Sign',
+    'Smart Document Scanner',
+    'PDF to Word'
   ])
   await layout('candidate')
   await page.click('.choice[href="/image-editor/"]')

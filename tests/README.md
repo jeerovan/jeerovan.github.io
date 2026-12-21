@@ -1,5 +1,17 @@
 # Browser utility checks
 
+## Document tools
+
+Run each command in the Edge setup below with an empty scratch directory. The scripts create local examples, reject unexpected network requests and save the resulting files and screenshots for inspection.
+
+- `node tests/fill.cjs <scratch>` checks form values and widget appearances, text placement on a rotated page, drawn, typed and imported signatures, draft recovery, undo, removal and flattened output. The signed document guard also runs when `sample-digitally-signed.pdf` is available.
+- `node tests/scanner.cjs <scratch>` checks edge detection, corner adjustments, rotation, a simulated camera, reordering, JPEG and PDF export, OCR readback and size limits. It also tries `sample-large-image.jpg` and `NVME.HEIC` when available.
+- `node tests/pdfword.cjs <scratch>` uses Mammoth to inspect DOCX headings, text, tables and pictures. It checks mixed native and scanned pages, manual corrections, cancellation, page ranges and export options.
+
+All three suites check desktop and narrow layouts. Use a real phone to confirm camera focus, permission prompts, keyboard behavior and downloaded files.
+
+## Media tools
+
 Run `node tests/noise-model.mjs`, `node tests/upscaler-model.mjs` and `node tests/remover-model.mjs` for audio timing, pause handling, tile coverage, size limits, edge crops and model input masks.
 
 The three Edge tests below require Playwright Core, FFmpeg and a scratch directory. They intercept model requests using local fixtures, block other external requests and check that media stays on the device. Use an isolated directory because the tests write recordings, images and screenshots there.

@@ -1,13 +1,7 @@
-import {zip} from '../favicon/zip.js'
+import {wordArchive,rel,escape} from '../shared/docx.js'
 import {fonts} from './model.mjs'
 import {jpegBytes} from './photo.js'
 
-const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-const rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships'
-const main='http://schemas.openxmlformats.org/wordprocessingml/2006/main'
-const mime='application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const relationships=content=>xml+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${content}</Relationships>`
 
 function drawing({side,size}) {
   const extent=Math.round(size*12700)
@@ -62,12 +56,5 @@ export function docx(book,style) {
     return `<w:p><w:pPr>${properties}</w:pPr>${!i && book.photo?drawing(book.photo):''}${content}</w:p>`
   })
   const page=`<w:sectPr><w:pgSz w:w="${Math.round(book.w*20)}" w:h="${Math.round(book.h*20)}"/><w:pgMar w:top="${margin}" w:bottom="${margin}" w:left="${margin}" w:right="${margin}" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr>`
-  const archive=zip({
-    ...media,
-    '[Content_Types].xml':xml+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="${mime}.main+xml"/></Types>`,
-    '_rels/.rels':relationships(`<Relationship Id="rId1" Type="${rel}/officeDocument" Target="word/document.xml"/>`),
-    'word/document.xml':xml+`<w:document xmlns:w="${main}" xmlns:r="${rel}"><w:body>${paragraphs.join('')}${page}</w:body></w:document>`,
-    'word/_rels/document.xml.rels':relationships(links.join(''))
-  })
-  return new Blob([archive],{type:mime})
+  return wordArchive(paragraphs.join('')+page,media,links)
 }

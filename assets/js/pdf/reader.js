@@ -1,7 +1,7 @@
 const base = new URL('../../vendor/pdfjs-6.5.438/',import.meta.url)
 const asset = path => new URL(path,base).href
 
-export async function openPdf(file, signal, {textOnly=false}={}) {
+export async function openPdf(file, signal, {textOnly=false,allowForms=false}={}) {
   let pdf
   try {
     pdf = await import(asset('pdf.min.mjs'))
@@ -32,7 +32,7 @@ export async function openPdf(file, signal, {textOnly=false}={}) {
       error.pages=doc.numPages
       throw error
     }
-    if (info.IsAcroFormPresent || fields)
+    if (!allowForms && (info.IsAcroFormPresent || fields))
       throw new Error('This PDF contains an interactive form. Choose a copy without form fields.')
     return doc
   } catch (error) {
@@ -75,7 +75,7 @@ export async function pdfText(file,signal,onPage,readScan) {
   return {text:pages.join('\n\n'),blank,total:pages.length+blank}
 }
 
-export async function renderPage(doc, page, signal, maxEdge = 1200, forEncoding = false, maxScale = maxEdge>=4000 ? 4 : 2) {
+export async function renderPage(doc, page, signal, maxEdge = 1200, forEncoding = false, maxScale = maxEdge>=4000 ? 4 : 2, annotationMode=1) {
   const pdfPage = await doc.getPage(page.local || page.number)
   signal.throwIfAborted()
   const rotation = (pdfPage.rotate + page.turns * 90) % 360
@@ -86,7 +86,7 @@ export async function renderPage(doc, page, signal, maxEdge = 1200, forEncoding 
     ? new OffscreenCanvas(1,1) : document.createElement('canvas')
   canvas.width = Math.ceil(viewport.width)
   canvas.height = Math.ceil(viewport.height)
-  const task = pdfPage.render({canvasContext:canvas.getContext('2d',{willReadFrequently:forEncoding || maxEdge<=600}),viewport,annotationMode:1})
+  const task = pdfPage.render({canvasContext:canvas.getContext('2d',{willReadFrequently:forEncoding || maxEdge<=600}),viewport,annotationMode})
   const cancel = () => task.cancel()
   signal.addEventListener('abort',cancel,{once:true})
   try {

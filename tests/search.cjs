@@ -19,7 +19,10 @@ const paths = [
   '/video-translator-and-dubbing/','/vocal-remover-and-audio-splitter/',
   '/audio-noise-remover/',
   '/ai-image-upscaler/',
-  '/ai-object-remover/'
+  '/ai-object-remover/',
+  '/fill-and-sign-pdf/',
+  '/document-scanner/',
+  '/pdf-to-word/'
 ]
 
 async function checkHeading(page,path) {
@@ -120,6 +123,9 @@ async function run(browser) {
     if(path==='/audio-noise-remover/') await page.waitForSelector('.noise [data-pick]')
     if(path==='/ai-image-upscaler/') await page.waitForSelector('.upscale [data-pick]')
     if(path==='/ai-object-remover/') await page.waitForSelector('.remover [data-pick]')
+    if(path==='/pdf-to-word/') await page.waitForSelector('.pdfword [data-pick]')
+    if(path==='/document-scanner/') await page.waitForSelector('.scanner [data-pick]')
+    if(path==='/fill-and-sign-pdf/') await page.waitForSelector('.fill [data-pick]')
     assert.deepEqual(await inspect(page,path,true),pages.get(path))
   }
   await page.goto(base+'/')

@@ -97,12 +97,22 @@ function layer({text,lines},canvas,scale,codes,bidi) {
   return out.join('\n')
 }
 
-export async function searchable(pages,signal,progress) {
-  const {PDFDocument,PDFName,PDFString}=await import('../../vendor/pdf-lib-1.17.1/pdf-lib.esm.min.js')
-  const pdf=await PDFDocument.create()
+export async function searchLayer(pdf,pages,signal) {
+  const {PDFName,PDFString}=await import('../../vendor/pdf-lib-1.17.1/pdf-lib.esm.min.js')
   const bidi=pages.some(p=>rtl.test(p.result.text))
     ? (await import('../../vendor/bidi-js-1.0.3/bidi.min.mjs')).default() : null
   const {id,codes}=await searchFont(pdf,pages,PDFString,signal)
+  return (page,result,canvas,scale)=>{
+    page.node.setFontDictionary(PDFName.of('OCR'),id)
+    const content=layer(result,canvas,scale,codes,bidi)
+    page.node.addContentStream(pdf.context.register(pdf.context.flateStream(content)))
+  }
+}
+
+export async function searchable(pages,signal,progress) {
+  const {PDFDocument}=await import('../../vendor/pdf-lib-1.17.1/pdf-lib.esm.min.js')
+  const pdf=await PDFDocument.create()
+  const addText=await searchLayer(pdf,pages,signal)
   for(const [i,source] of pages.entries()) {
     signal.throwIfAborted()
     progress(i+1,pages.length)
@@ -113,9 +123,7 @@ export async function searchable(pages,signal,progress) {
       const image=await pdf.embedJpg(await (await encode(canvas,'image/jpeg',.93)).arrayBuffer())
       const page=pdf.addPage([width,height])
       page.drawImage(image,{width,height})
-      page.node.setFontDictionary(PDFName.of('OCR'),id)
-      const content=layer(source.result,canvas,scale,codes,bidi)
-      page.node.addContentStream(pdf.context.register(pdf.context.flateStream(content)))
+      addText(page,source.result,canvas,scale)
     } finally {canvas.width=0}
   }
   signal.throwIfAborted()

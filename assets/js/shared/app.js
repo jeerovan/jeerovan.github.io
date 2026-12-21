@@ -57,7 +57,11 @@ workspace.replaceChildren(...Object.values(sections))
 let current
 let transcription,subtitles,studio,dubbing,separator
 const localEditors={}
+const handoffs={noise:sendClean,fill:()=>signature?.currentImage(),upscale:editImage,remover:editImage}
 const openLocal={
+  pdfword:async()=> (await import('../pdfword/editor.js')).wordConverter,
+  scanner:async()=> (await import('../scanner/editor.js')).documentScanner,
+  fill:async()=> (await import('../fill/editor.js')).fillEditor,
   remover:async()=> (await import('../remover/editor.js')).objectRemover,
   upscale:async()=> (await import('../upscale/editor.js')).upscaler,
   noise:async()=> (await import('../noise/editor.js')).noiseEditor
@@ -72,7 +76,7 @@ function display() {
   if(openLocal[next]) {
     if(localEditors[next]) localEditors[next].refresh()
     else openLocal[next]().then(create=>{
-      if(current===next) localEditors[next]??=create(sections[next],next==='noise'?sendClean:editImage)
+      if(current===next) localEditors[next]??=create(sections[next],handoffs[next])
     }).catch(()=>{
       sections[next].textContent='Could not open the editor. Check your connection and reload.'
     })

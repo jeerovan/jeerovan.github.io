@@ -1,0 +1,67 @@
+main:has(.doc-tool:not([hidden])) {max-width:76rem}
+.doc-tool {min-width:0;overflow-wrap:anywhere}
+.doc-tool :is(small,.hint) {color:var(--secondary);font-size:.91rem;display:block;margin:.45rem 0}
+.doc-start,.doc-panel,.doc-tool dialog {padding:clamp(12px,2vw,20px);background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.doc-start {text-align:center;border-style:dashed;padding-block:3rem;margin:1.4rem auto;max-width:54rem}
+.doc-start svg {width:88px;stroke:var(--action);fill:var(--selected);stroke-width:2.4;stroke-linejoin:round}
+.doc-start .row {justify-content:center;margin:18px 0}
+.doc-title {margin:1rem 0}
+.doc-tool .row {gap:8px}
+.doc-tool .row>* {min-width:0}
+.doc-tool .row label:not(.check) {flex:1 1 7rem}
+.doc-panel :is(h2,h3,p) {margin:0}
+.doc-panel>*+*,.doc-tool details[open]>*+* {margin-top:12px}
+.doc-tool .doc-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(17rem,20rem);gap:16px;align-items:start}
+.doc-tool .doc-grid>* {min-width:0}
+.doc-tool .doc-sheet {max-height:74vh;overflow:auto;background:var(--inset);padding:8px;border-radius:10px;overscroll-behavior:contain}
+.doc-tool canvas {display:block;width:100%;height:auto}
+.doc-tool .doc-page {position:relative;margin:auto;container-type:inline-size;background:white;box-shadow:0 2px 7px #342e242b}
+.doc-tool .doc-bar {margin-bottom:10px}
+.doc-tool .doc-bar select {width:auto}
+.doc-tool .doc-status {background:var(--paper);z-index:5}
+.doc-tool .doc-status:has([data-local=cancel]:not([hidden]),p[data-kind=error]) {position:sticky;bottom:0;border-top:1px solid var(--line);padding:4px 0}
+.doc-tool .doc-status p:not([data-kind=error])~[data-local=hide] {display:none}
+.doc-tool .doc-status p {margin:.4rem 0;flex:1}
+.doc-tool .doc-status:has(p:empty):has(button[hidden]) {display:none}
+.doc-tool .doc-status p[data-kind=error] {color:var(--error)}
+.doc-tool [data-local=save] {width:100%}
+.doc-tool dialog {max-width:min(94vw,34rem);color:var(--ink);width:100%}
+.doc-tool dialog::backdrop {background:#29271f80}
+.scanner dialog :is(video,canvas) {display:block;max-height:64vh;object-fit:contain;width:100%}
+.scanner .doc-sheet canvas {max-height:70vh;object-fit:contain}
+.pdfword .doc-grid.reviewing {grid-template-columns:repeat(2,minmax(0,1fr))}
+.pdfword .doc-grid>div:first-child {position:sticky;top:10px}
+.pdfword .doc-grid [data-local=save] {width:auto}
+.pdfword .doc-grid [data-local=convert] {width:100%}
+.word-block {padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.word-block select {width:auto}
+.word-block button {min-width:40px;padding-inline:9px}
+.word-block img {max-width:100%;max-height:240px}
+.word-block textarea {display:block}
+.word-block .row {margin-bottom:8px}
+.word-block .word-heading {font-weight:700;font-size:1.15rem}
+.word-table {overflow:auto}
+.word-table input {min-width:6rem;border-radius:2px}
+.word-table :is(td,table) {border:0;padding:0}
+@media (max-width:800px) {
+  .pdfword .doc-grid.reviewing {grid-template-columns:minmax(0,1fr)}
+  .pdfword .doc-grid>div:first-child {position:static}
+}
+.doc-tool textarea {width:100%;font:inherit;padding:.5rem;resize:vertical;color:inherit;background:white;border:1px solid var(--line);border-radius:6px}
+.fill .doc-page :is(input,select,textarea) {position:absolute;min-height:0;max-height:none;border-radius:1px;margin:0;padding:0 1px;border:1px solid #4785b5;background:#e7f3ffdc;color:#182838;line-height:1.1;resize:none}
+.fill .doc-page input:is([type=checkbox],[type=radio]) {appearance:auto;display:block;min-width:0;accent-color:var(--action)}
+.fill .doc-page input::before {display:none}
+.fill .fill-mark {position:absolute;display:grid;place-items:center;white-space:pre;cursor:move;user-select:none;touch-action:none;font:normal 14px/1 Arial,sans-serif;color:#171717;outline:1px dashed #366d82}
+.fill .fill-mark img {width:100%;height:100%;object-fit:contain;pointer-events:none}
+.fill .fill-mark.chosen {outline:2px solid var(--action);z-index:1}
+.fill .fill-mark.chosen span {position:absolute;right:-10px;bottom:-10px;background:var(--action);border-radius:50%;border:2px solid white;width:20px;height:20px;cursor:nwse-resize}
+.fill dialog canvas {background:white;border:1px solid var(--line);touch-action:none;margin:10px 0}
+.fill [data-local=selection] {padding:10px;background:var(--inset);border-radius:8px}
+.fill [data-local=selection] .row {margin-top:8px;align-items:end}
+.fill .doc-panel button {padding-inline:10px}
+.fill .doc-panel [data-local=sign] {flex:1}
+@media(max-width:800px){
+  .doc-tool .doc-grid {grid-template-columns:minmax(0,1fr);gap:10px}
+  .doc-tool .doc-sheet {max-height:55vh;padding:4px}
+  .doc-tool button {padding-inline:10px}
+}
