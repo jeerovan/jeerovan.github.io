@@ -1,5 +1,16 @@
 import {country} from './directory.mjs'
 
+export const mapMarkup=`
+    <div class="map-box">
+      <svg class="radio-world" viewBox="0 0 3600 1500" role="img" aria-label="World map. Choose a country on the map or in the list below."></svg>
+      <div class="data-row">
+        <span class="map-hint">Select a country</span>
+        <div><button class="zoom-out" aria-label="Zoom out">−</button>
+          <button class="zoom-in" aria-label="Zoom in">+</button>
+          <button class="zoom-home">Reset map</button></div>
+      </div>
+    </div>`
+
 const ns='http://www.w3.org/2000/svg'
 function shape(tag,attrs,title) {
   const node=document.createElementNS(ns,tag)

@@ -1,0 +1,39 @@
+.podcasts .pod-form { margin-block: 14px }
+.podcasts .pod-form input { flex: 1 }
+.podcasts .pod-form .row { margin-top: 8px }
+.podcasts .pod-tabs button { flex: auto; padding-inline: 6px }
+.podcasts .pod-filters,.podcasts .episode-filters,.podcasts .pod-shows { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-block: 12px }
+.podcasts .pod-shows button {
+  display: flex; flex-direction: column; text-align: left; gap: 10px; justify-content: space-between;
+  align-items: stretch; border-radius: 12px; padding: 14px; background: #e2eadd; border-color: var(--rule);
+}
+.podcasts .pod-shows button:nth-child(4n+2) { background: #f6dfbf }
+.podcasts .pod-shows button:nth-child(4n+3) { background: #dbe6ee }
+.podcasts .pod-shows button:nth-child(4n) { background: #efdbd5 }
+.podcasts .pod-shows button:hover { border-color: var(--action) }
+.podcasts .pod-shows strong { font: bold 1.33rem/1.17 var(--title); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden }
+.podcasts .pod-shows span { text-transform: uppercase; font-size: .72rem; letter-spacing: .06em; color: var(--pressed) }
+.podcasts .pod-shows small { font-weight: normal }
+.podcasts .pod-player { background: var(--pressed); color: var(--surface); padding: 16px; margin-block: 14px; border-radius: 12px }
+.podcasts .pod-player :is(small,p) { color: #ffedbd }
+.podcasts .pod-player h3 { font: bold 1.4rem var(--title); margin: 5px 0 }
+.podcasts .pod-player audio { width: 100%; display: block; margin: 12px 0 }
+.podcasts .pod-player .row>* { width: auto; flex: auto; padding-inline: 6px }
+.podcasts .pod-detail h2 { flex: 1 1 12rem; line-height: 1.1 }
+.podcasts .pod-episode { display: flex; justify-content: space-between; align-items: start; gap: 8px; border-top: 1px solid var(--rule); padding: 12px 0 }
+.podcasts .pod-episode small { display: block; margin-top: 4px }
+.podcasts .pod-episode button { flex-shrink: 0; padding-inline: 8px }
+.podcasts .pod-episode details { border: none; padding: 0; font-size: .9rem }
+.podcasts .pod-more { width: 100%; margin-bottom: 16px }
+.podcasts .pod-tools { margin-top: 14px }
+.podcasts [role=status]:empty { display: none }
+.podcasts [data-kind=error] { color: var(--error) }
+@media(max-width:32rem) {
+  .podcasts .pod-shows button { padding: 10px }
+  .podcasts .pod-shows strong { font-size: 1.13rem }
+  .podcasts select { padding-inline: 4px }
+  .podcasts .pod-filters,.podcasts .episode-filters { gap: 5px }
+  .podcasts .pod-tabs button { font-size: .91rem }
+  .podcasts .pod-player { padding: 11px }
+  .podcasts .pod-player .row>* { flex: 1 0 40% }
+}

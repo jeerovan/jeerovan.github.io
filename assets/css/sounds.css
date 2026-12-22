@@ -1,0 +1,31 @@
+.sounds .sound-mixer { background: var(--selected); border: 1px solid var(--rule); border-radius: 12px; padding: 14px; margin: 16px 0 24px }
+.sounds .presets { margin-block: 10px 16px }
+.sounds .presets button,.sounds .mix-export .row>* { flex: auto }
+.sounds .sound-layer { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; border-top: 1px solid #b0bfaa; padding-top: 8px }
+.sounds .sound-layer label { display: grid; grid-template-columns: 1fr auto; column-gap: 6px }
+.sounds .sound-layer input { grid-column: span 2; margin: 0; accent-color: var(--action) }
+.sounds .sound-layer output { color: var(--pressed) }
+.sounds .mix-actions { display: grid; grid-template-columns: 1.6fr 1fr; align-items: end; gap: 8px; margin-bottom: 10px }
+.sounds .sound-bank { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px }
+.sounds .sound-bank button { min-height: 56px; padding-inline: 4px }
+.sounds .sound-bank button::before { content: '+ '; font-weight: 400 }
+.sounds .sound-bank button[aria-pressed=true]::before { content: '− ' }
+.sounds details { margin: 18px 0; border-bottom: 1px solid var(--rule) }
+.sounds .mix-export .row { align-items: flex-end; margin-bottom: 8px }
+.sounds .sound-search input { flex: 1 }
+.sounds .sound-results>div { border-top: 1px solid var(--rule); padding-block: 12px }
+.sounds .sound-results strong,.sounds .sound-results small { display: block }
+.sounds .clip-progress { display: flex; align-items: center; gap: 12px }
+.sounds .clip-progress progress { flex: 1; min-width: 0; accent-color: var(--action) }
+.sounds .sound-results [role=status] { font-size: .92rem; font-variant-numeric: tabular-nums }
+.sounds .sound-results [data-kind=success] { color: var(--success) }
+.sounds audio { width: 100%; margin-top: 8px }
+.sounds [role=status]:empty { display: none }
+.sounds [data-kind=error] { color: var(--error) }
+@media(max-width:36rem) {
+  .sounds .sound-bank { grid-template-columns: repeat(2,1fr) }
+  .sounds .sound-mixer { padding: 10px }
+  .sounds button { padding-inline: 8px }
+  .sounds .sound-layer { gap: 6px }
+  .sounds .mix-actions { grid-template-columns: 1fr 1fr }
+}

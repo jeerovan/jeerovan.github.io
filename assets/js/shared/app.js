@@ -57,8 +57,11 @@ workspace.replaceChildren(...Object.values(sections))
 let current
 let transcription,subtitles,studio,dubbing,separator
 const localEditors={}
-const handoffs={noise:sendRecording,recorder:sendRecording,fill:()=>signature?.currentImage(),upscale:editImage,remover:editImage}
+const handoffs={sounds:sendMix,noise:sendRecording,recorder:sendRecording,fill:()=>signature?.currentImage(),upscale:editImage,remover:editImage}
 const openLocal={
+  podcasts:async()=> (await import('../podcasts/editor.js')).podcasts,
+  sounds:async()=> (await import('../sounds/editor.js')).sounds,
+  wildlife:async()=> (await import('../wildlife/editor.js')).wildlife,
   food:async()=> (await import('../food/editor.js')).foodScanner,
   radio:async()=> (await import('../radio/editor.js')).worldRadio,
   metals:async()=> (await import('../data/metals.js')).metals,
@@ -217,6 +220,11 @@ function display() {
   current = next
 }
 
+function sendMix(target,mix) {
+  if(target==='audio') return sendAudio(mix)
+  navigate(pages.video.path)
+  video.receiveMix(mix)
+}
 function sendAudio(files) {
   navigate(pages.audio.path)
   audio.receive(files)

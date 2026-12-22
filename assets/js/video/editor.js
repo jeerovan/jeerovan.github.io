@@ -24,6 +24,14 @@ export function videoMaker(root) {
       actions.forEach(el=>el.disabled=false)
     } catch(err) {message(status,err.message || 'Could not load the video tools. Reload and try again.','error')}
   }
-  prepare()
-  return {cancel(){editor?.cancel()}}
+  const ready=prepare()
+  let transfer=0
+  return {
+    cancel(){transfer++;editor?.cancel()},
+    async receiveMix(buffer) {
+      const version=++transfer
+      await ready
+      if(version===transfer) editor?.receiveMix(buffer)
+    }
+  }
 }

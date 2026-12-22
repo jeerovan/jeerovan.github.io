@@ -256,7 +256,22 @@ export async function studio(root,get,status) {
   get('undo').onclick=()=>history(past,future)
   get('redo').onclick=()=>history(future,past)
 
+  let pendingMix
+  function receiveMix(buffer) {
+    const song={name:'Ambient mix',buffer}
+    if(!state.clips.length) {
+      pendingMix=song
+      info('Ambient mix ready. Choose photos or a video to use it as background music.')
+    } else {
+      if(state.song&&!confirm('Replace the current music with your ambient mix?')) return
+      if(edit(s=>{s.song=song;s.style.offset=s.style.bpm=0})) panel('sound')
+    }
+  }
   function start(next,tab) {
+    if(pendingMix) {
+      next.song=pendingMix
+      pendingMix=null
+    }
     state=next
     index=time=cue=variation=0
     get('start').hidden=true
@@ -363,5 +378,5 @@ export async function studio(root,get,status) {
   bindDownloads(api)
   pending(false)
   info(soundIssue)
-  return {cancel(){cancel();playerUI.close()}}
+  return {receiveMix,cancel(){cancel();playerUI.close()}}
 }

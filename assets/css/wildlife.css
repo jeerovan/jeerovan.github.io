@@ -1,0 +1,25 @@
+.wildlife .wild-tabs { margin: 14px 0 }
+.wildlife .wild-tabs button { flex: auto; padding-inline: 6px }
+.wildlife form .row> :first-child { flex: 1 }
+.wildlife .wild-options,.wildlife .wild-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px }
+.wildlife .wild-options { margin: 8px 0; gap: 8px }
+.wildlife .wild-grid { align-items: start }
+.wildlife .wild-card { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); overflow: hidden }
+.wildlife .wild-picture { display: grid; place-items: center; position: relative; background: #263c32; color: white; aspect-ratio: 3/2 }
+.wildlife .wild-picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain }
+.wildlife .wild-body { padding: 0 12px 6px }
+.wildlife .photo-credit { display: block; font-size: .8rem; padding: 8px 0 }
+.wildlife .photo-credit a { display: inline; min-height: 0 }
+.wildlife h3 { margin: 0; font: bold 1.45rem/1.1 var(--title); color: var(--pressed) }
+.wildlife details { padding: 0; margin-top: 10px; font-size: .9rem }
+.wildlife .wild-more { width: 100%; margin-top: 16px }
+.wildlife .wild-state { margin: 12px 0 }
+.wildlife [data-kind=error] { color: var(--error) }
+.wildlife .season { display: flex; gap: 2px; height: 92px; align-items: stretch; text-align: center }
+.wildlife .season span { flex: 1; font-size: .65rem }
+.wildlife .season span::before { content: ''; display: block; height: 70px; background: linear-gradient(to top,var(--action) var(--level),var(--inset) var(--level)) }
+@media(max-width:38rem) {
+  .wildlife .wild-grid { grid-template-columns: 1fr }
+  .wildlife .wild-tabs button { font-size: .88rem }
+  .wildlife select { padding-inline: 5px }
+}

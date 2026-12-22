@@ -6,6 +6,40 @@ export const pages = {
     title:'Free Image, PDF, QR and Text Tools | Jeerovan',
     description:'Edit images and PDFs, record audio, create QR codes, compare gold and silver prices, convert currencies and check the weather with free browser tools.'
   },
+  podcasts: {
+    path:'/world-podcasts/',label:'World Podcasts',name:'Jeerovan World Podcasts',
+    title:'World Podcasts | Discover Free Podcasts and Play RSS Feeds | Jeerovan',
+    summary:'Find free shows around the world, follow feeds and resume episodes.',
+    description:'Discover podcasts by country, topic and language. Open public RSS feeds, follow shows, filter episodes by length and resume listening in your browser.',
+    online:'Search uses Apple Podcasts. Feeds and audio load from publishers. Followed shows and listening progress stay in this browser. Use only public feeds.',
+    guide:['How to discover and listen to podcasts',
+      'Browse our international selection by language and category, search the Apple Podcasts catalog in a country or paste a public HTTPS RSS feed. Country selects a storefront, not necessarily the recording location.',
+      'Select a show and filter by episode title or length. Adjust playback speed or skip ahead. Continue listening remembers unfinished episodes in this browser.',
+      'Follow a show to save its feed and a recent episode list. Export your subscriptions as an OPML file to keep a portable copy. Some publishers block browser access or limit playback by region.',
+      'The directory and saved episode lists can still be opened when a provider is unavailable. Streaming requires an accessible audio source.']
+  },
+  sounds: {
+    path:'/sound-library/',label:'Sound Library',name:'Jeerovan Sound Library',
+    title:'Free Sound Library & Ambient Mixer | Sleep and Focus | Jeerovan',
+    summary:'Mix rain, waves and nature sounds or find free audio effects.',
+    description:'Layer rain, ocean waves and background sounds, set a sleep timer, search free sound effects and download your own ambient mix as a WAV file.',
+    online:'Built-in sounds and your recordings stay on this device. Online sound searches go to Openverse and selected previews come from Freesound.',
+    guide:['How to mix ambient sounds',
+      'Select a preset or add sounds individually. Play the mix and adjust the volume of each loop. Choose a sleep timer to stop playback automatically.',
+      'Add your own audio files or search for effects marked CC0 by Openverse. Listen to a preview and check the licence on the source page before reuse. Freesound previews may differ in quality from the original files.',
+      'Choose a length to export a stereo WAV or send the mix to Audio Cutter or Video Maker. Save your built-in mix for your next visit. Built-in loops are generated in this browser without any external service.']
+  },
+  wildlife: {
+    path:'/wildlife-explorer/',label:'Wildlife Explorer',name:'Jeerovan Wildlife Explorer',
+    title:'Wildlife Explorer | Species Map and Recent Sightings | Jeerovan',
+    summary:'Explore wildlife sightings, seasonal patterns and your own species checklist.',
+    description:'Explore wildlife sightings on a map. Find birds, animals, plants and fungi by country or near you, compare months and keep a personal checklist.',
+    online:'Live searches go to GBIF and iNaturalist. Near me sends an approximate area to GBIF only after you choose it. Your checklist stays in this browser.',
+    guide:['How to explore wildlife sightings',
+      'Select a country on the map, use Near me or choose Worldwide. Filter by group and month, look up a species or choose the last 90 days. Older records can appear when reports arrive late.',
+      'Select a pin to find its photograph. Open Species profile to compare months and countries worldwide. The charts count reports and reflect observer activity, not population size. Map pins are rounded to whole degrees.',
+      'Mark species you have seen and revisit them in My checklist. The field guide includes eight photographs stored here for times when the online services are unavailable.']
+  },
   food: {
     path:'/food-scanner/',label:'Food Scanner',name:'Jeerovan Food Scanner',
     title:'Food Scanner | Check Barcodes and Compare Nutrition | Jeerovan',
@@ -470,6 +504,9 @@ export function metadata(key) {
 }
 
 export const icons = {
+  podcasts: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round"><rect x="32" y="5" width="24" height="44" rx="12" fill="#ebca83"/><path d="M24 33a20 20 0 0 0 40 0M44 53v17M30 71h28M19 15q-12 15 0 30m50-30q12 15 0 30M10 8Q-6 30 10 52M78 8q16 22 0 44M33 18h8m6 0h8m-22 8h8m6 0h8" fill="none" stroke-width="3"/></svg>`,
+  sounds: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round"><circle cx="44" cy="40" r="35"/><path d="M16 40h6m4-12v24m9-34v44m9-32v20m9-26v32m9-23v14m4-7h6" fill="none" stroke-width="4"/></svg>`,
+  wildlife: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round"><path d="M41 33Q13 2 6 15q-5 20 17 29C2 63 23 80 40 54m7-21Q75 2 82 15q5 20-17 29c21 19 0 36-17 10" fill="#ebca83"/><path d="M42 27q0-9-7-13m11 13q0-9 7-13M17 26l20 15m34-15L51 41M26 58l11-9m25 9-11-9" fill="none"/><ellipse cx="44" cy="43" rx="5" ry="20" fill="var(--action)"/></svg>`,
   food: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round">
     <path d="M7 25V9h16m42 0h16v16M7 55v16h16m42 0h16V55" fill="none" stroke-width="3"/>
     <path d="M44 26C20 14 11 37 26 59c6 9 12 3 18 3s12 6 18-3c15-22 6-45-18-33Z"/>

@@ -1,4 +1,5 @@
 import {country} from './directory.mjs'
+import {mapMarkup} from './map.js'
 
 export const template=`<link rel="stylesheet" href="/assets/css/radio.css">
   <article class="radio-player" hidden>
@@ -28,15 +29,7 @@ export const template=`<link rel="stylesheet" href="/assets/css/radio.css">
     <button data-list="recent" aria-pressed="false">Recent</button>
   </div>
   <div class="radio-browse">
-    <div class="map-box">
-      <svg class="radio-world" viewBox="0 0 3600 1500" role="img" aria-label="World map. Choose a country on the map or in the list below."></svg>
-      <div class="data-row">
-        <span class="map-hint">Select a country</span>
-        <div><button class="zoom-out" aria-label="Zoom out">−</button>
-          <button class="zoom-in" aria-label="Zoom in">+</button>
-          <button class="zoom-home">Reset map</button></div>
-      </div>
-    </div>
+    ${mapMarkup}
     <form>
       <div class="data-grid">
         <label>Country<select name="countrycode"><option value="">Worldwide</option></select></label>
