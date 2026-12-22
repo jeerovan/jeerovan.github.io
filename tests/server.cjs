@@ -7,6 +7,7 @@ types['.xml'] = 'application/xml; charset=utf-8'
 types['.txt'] = 'text/plain; charset=utf-8'
 types['.ico'] = 'image/x-icon'
 types['.png'] = 'image/png'
+types['.mp3'] = 'audio/mpeg'
 types['.woff2'] = 'font/woff2'
 types['.wasm'] = 'application/wasm'
 const server = http.createServer((req,res) => {

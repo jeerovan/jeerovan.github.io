@@ -62,6 +62,7 @@ const openLocal={
   podcasts:async()=> (await import('../podcasts/editor.js')).podcasts,
   sounds:async()=> (await import('../sounds/editor.js')).sounds,
   wildlife:async()=> (await import('../wildlife/editor.js')).wildlife,
+  books:async()=> (await import('../books/editor.js')).audiobooks,
   food:async()=> (await import('../food/editor.js')).foodScanner,
   radio:async()=> (await import('../radio/editor.js')).worldRadio,
   metals:async()=> (await import('../data/metals.js')).metals,

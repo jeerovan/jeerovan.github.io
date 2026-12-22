@@ -1,0 +1,65 @@
+.books .book-search { margin-top: 16px }
+.books .book-search input { flex: 1 }
+.books .book-filters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-top: 8px }
+.books .book-filters select { padding-inline: 6px; font-size: .93rem }
+.books .more-books { width: 100%; margin-top: 14px }
+.books .shelf-count { color: var(--secondary); font-size: .9rem }
+.books .book-state { margin-bottom: 12px }
+@media(max-width: 32rem) {
+  .books .book-filters { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .books .book-filters select:last-child { grid-column: 1/-1 }
+}
+.books .book-nav { margin: 16px 0 10px }
+.books .open-files { margin-left: auto }
+.books .book-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px }
+.books .book-grid button {
+  padding: 0; border: none; background: transparent; display: grid; grid-template-rows: 1fr auto; gap: 6px;
+  --cloth: #1c514a; align-items: stretch; justify-content: stretch; text-align: center;
+}
+.books .book-grid button:nth-child(6n+2) { --cloth: #803d2c }
+.books .book-grid button:nth-child(6n+3) { --cloth: #344860 }
+.books .book-grid button:nth-child(6n+4) { --cloth: #68415a }
+.books .book-grid button:nth-child(6n+5) { --cloth: #715126 }
+.books .book-grid button:nth-child(6n) { --cloth: #404b30 }
+.books .book-cover {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  padding: 22px 16px 21px 20px; min-height: 14rem; border-radius: 3px 9px 9px 3px;
+  color: #fff6dc; background: linear-gradient(90deg,#0002 1%,#fff1 3%,#0003 4%,transparent 6%),var(--cloth);
+  outline: 1px solid #e5c58699; outline-offset: -9px; box-shadow: 0 3px 0 #c7b899,0 5px 5px #37231222;
+}
+.books .book-cover span:first-child { font-size: .71rem; text-transform: uppercase; letter-spacing: .1em; color: #f8dc99 }
+.books .book-cover strong { font: bold clamp(1.15rem,3vw,1.55rem)/1.12 var(--title); text-wrap: balance }
+.books .book-cover strong.long-title { font-size: clamp(1rem,2.5vw,1.3rem) }
+.books .book-cover span:last-child::before { content: '◆'; display: block; font-size: .7rem; color: #f8dc99; margin-bottom: 9px }
+.books .book-cover span:last-child { font: italic 1rem/1.2 var(--title) }
+.books .book-cover :is(strong,span) { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden }
+.books .book-cover span:last-child { -webkit-line-clamp: 3 }
+.books .book-grid button:hover .book-cover { outline-color: #fff8cc; box-shadow: 0 3px 0 var(--cloth),0 6px 9px #37231238 }
+.books .book-credit { margin-top: 22px; border-top: 1px solid var(--rule); padding-top: 12px }
+.books .book-credit a { display: inline; min-height: 0 }
+.books .book-player { padding: 16px; background: var(--selected); border: 1px solid var(--rule); border-radius: 12px; margin: 14px 0 }
+.books .book-player h2 { margin: 0 0 10px; color: var(--pressed) }
+.books .book-player .seek { width: 100%; margin: 0 }
+.books .time { font-size: .84rem; margin-top: -8px }
+.books .transport { display: grid; grid-template-columns: 1fr 1fr 2fr 1fr 1fr; gap: 6px; margin: 8px auto; max-width: 26rem }
+.books .transport button { padding-inline: 0 }
+.books [role=status]:empty,.books .book-tools:empty { display: none }
+.books [role=status][data-kind=error] { color: var(--error) }
+.books .book-tools { margin-top: 12px }
+.books .book-tools button { flex: auto; padding-inline: 7px }
+.books .book-marks>div { display: flex; gap: 6px; margin-top: 6px }
+.books .book-marks button:first-child { flex: 1; text-align: left; font-size: .9rem }
+.books .source-book { font-size: .88rem }
+.books .clear-books { margin: 4px 0 14px }
+.books .local-note { display: block; margin-top: 10px }
+.books .book-grid button small { padding-top: 4px }
+@media (max-width: 36rem) {
+  .books .book-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px }
+  .books .book-cover { min-height: 12rem; padding: 18px 12px 18px 15px; gap: 10px }
+  .books .book-cover strong { font-size: clamp(.95rem,4.4vw,1.1rem); -webkit-line-clamp: 5 }
+  .books .book-cover strong.long-title { font-size: 1rem }
+  .books .book-cover span:last-child { font-size: .94rem }
+  .books .book-player { padding: 10px }
+  .books .transport { gap: 3px }
+  .books .book-nav button { flex: auto; padding-inline: 8px }
+}

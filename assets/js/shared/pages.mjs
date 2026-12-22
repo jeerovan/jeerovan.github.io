@@ -40,6 +40,18 @@ export const pages = {
       'Select a pin to find its photograph. Open Species profile to compare months and countries worldwide. The charts count reports and reflect observer activity, not population size. Map pins are rounded to whole degrees.',
       'Mark species you have seen and revisit them in My checklist. The field guide includes eight photographs stored here for times when the online services are unavailable.']
   },
+  books: {
+    path:'/free-audiobooks/',label:'Free Audiobooks',name:'Jeerovan Free Audiobooks',
+    title:'Free Audiobooks Online | Listen to LibriVox Books | Jeerovan',
+    summary:'Listen to classic books, bookmark chapters and pick up where you left off.',
+    description:'Find free LibriVox audiobooks by author, language or genre. Listen by chapter, change speed, set a sleep timer or open audio files from your device.',
+    online:'Catalog searches and online audio go to the Internet Archive. Local files, bookmarks and listening progress stay in this browser.',
+    guide:['How to listen to free audiobooks',
+      'Choose a featured book or search the LibriVox collection by title and author. Filter by language or genre and choose a chapter to start listening.',
+      'Use the player to change speed, skip 15 seconds or stop at the end of a chapter. Leave a bookmark to return to a passage. Your library and progress are stored in this browser.',
+      'Download a chapter to keep a file you control. Use Open audio files to play saved chapters together in filename order. You can also play your own recordings.',
+      'Featured chapter lists and the reading of Ozymandias are hosted here. Other streams require the Internet Archive. LibriVox recordings are in the public domain in the United States. Check the copyright status in your country before downloading.']
+  },
   food: {
     path:'/food-scanner/',label:'Food Scanner',name:'Jeerovan Food Scanner',
     title:'Food Scanner | Check Barcodes and Compare Nutrition | Jeerovan',
@@ -507,6 +519,12 @@ export const icons = {
   podcasts: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round"><rect x="32" y="5" width="24" height="44" rx="12" fill="#ebca83"/><path d="M24 33a20 20 0 0 0 40 0M44 53v17M30 71h28M19 15q-12 15 0 30m50-30q12 15 0 30M10 8Q-6 30 10 52M78 8q16 22 0 44M33 18h8m6 0h8m-22 8h8m6 0h8" fill="none" stroke-width="3"/></svg>`,
   sounds: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round"><circle cx="44" cy="40" r="35"/><path d="M16 40h6m4-12v24m9-34v44m9-32v20m9-26v32m9-23v14m4-7h6" fill="none" stroke-width="4"/></svg>`,
   wildlife: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round"><path d="M41 33Q13 2 6 15q-5 20 17 29C2 63 23 80 40 54m7-21Q75 2 82 15q5 20-17 29c21 19 0 36-17 10" fill="#ebca83"/><path d="M42 27q0-9-7-13m11 13q0-9 7-13M17 26l20 15m34-15L51 41M26 58l11-9m25 9-11-9" fill="none"/><ellipse cx="44" cy="43" rx="5" ry="20" fill="var(--action)"/></svg>`,
+  books: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round">
+    <path d="M9 49V39a35 35 0 0 1 70 0v10" stroke-width="4" fill="none"/>
+    <rect x="3" y="38" width="11" height="23" rx="5" fill="#e9c478"/><rect x="74" y="38" width="11" height="23" rx="5" fill="#e9c478"/>
+    <path d="M19 29q15-2 25 6 10-8 25-6v36q-14-2-25 6-11-8-25-6Z"/>
+    <path d="M44 35v36M26 40l11 3m-11 6 11 3m14-9 11-3m-11 12 11-3" fill="none"/>
+  </svg>`,
   food: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round">
     <path d="M7 25V9h16m42 0h16v16M7 55v16h16m42 0h16V55" fill="none" stroke-width="3"/>
     <path d="M44 26C20 14 11 37 26 59c6 9 12 3 18 3s12 6 18-3c15-22 6-45-18-33Z"/>
