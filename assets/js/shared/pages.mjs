@@ -4,7 +4,40 @@ export const pages = {
   home: {
     path:'/', label:'Utilities', name:'Jeerovan',
     title:'Free Image, PDF, QR and Text Tools | Jeerovan',
-    description:'Edit photos and PDFs, extract text from scans, make GIFs, signatures and collages, pick colors, scan or create QR codes and count words on your device.'
+    description:'Edit images and PDFs, record audio, create QR codes, compare gold and silver prices, convert currencies and check the weather with free browser tools.'
+  },
+  metals: {
+    path:'/gold-silver-prices/',label:'Gold & Silver Prices',name:'Jeerovan Gold and Silver Prices',
+    title:'Gold and Silver Prices per Gram | Charts and Calculator | Jeerovan',
+    summary:'Check metal prices, explore charts and compare a jewellery quote.',
+    description:'Check gold and silver prices per gram, 10 grams or troy ounce. Compare 24K, 22K and 18K gold, view historical charts and check a jewellery quote.',
+    online:'Daily reference rates from Frankfurter. Your jewellery quote stays on your device.',
+    guide:['How to read gold and silver prices',
+      'Choose a currency and weight. Gold purity scales the fine gold value by the selected karat divided by 24. Fine silver uses the full silver value. A troy ounce weighs 31.1034768 grams.',
+      'Pick a metal and a date range. Tap the chart or use the date slider for an exact value. The change compares the first and last available days. Reference prices are daily estimates, not live retail quotes.',
+      'Use the net weight of the metal without stones. Enter the full quote and the charges already included for work, tax and stones. The calculator subtracts these charges before comparing the remaining amount with the metal value. Local premiums may still apply.']
+  },
+  currency: {
+    path:'/currency-converter/',label:'Currency Converter',name:'Jeerovan Currency Converter',
+    title:'Currency Converter and Exchange Rate Charts | Jeerovan',
+    summary:'Convert currencies and compare what arrives after transfer fees.',
+    description:'Convert currencies at daily reference rates, explore historical exchange rate charts and compare two money transfer offers including fees.',
+    online:'Rates come from Frankfurter. Transfer amounts and quotes stay on your device.',
+    guide:['How to compare exchange rates and transfer fees',
+      'Enter your total budget and choose the currencies. The converter shows the reference amount before fees. Swap currencies to check the reverse direction. Save favourite pairs for quick access in this browser.',
+      'Replace the examples with two providers’ rates and fixed fees. Enter each fee in the sending currency. The calculator subtracts it from the same budget before applying the offered rate. Separate fees charged to the recipient are excluded.',
+      'Open the historical chart to check the rate on a past date. Reference rates can differ from bank and card rates. When offline, check the date on any saved rate before relying on it.']
+  },
+  weather: {
+    path:'/weather-forecast/',label:'Weather Forecast',name:'Jeerovan Weather Forecast and Outdoor Planner',
+    title:'Hourly Weather Forecast and 7-Day Outdoor Planner | Jeerovan',
+    summary:'Compare commute hours and find a two-hour window for outdoor plans.',
+    description:'Check the hourly weather forecast for the next seven days. Compare rain chances, temperature and wind for your commute or find time for an outdoor activity.',
+    online:'Search for a city to request local forecasts from Open-Meteo.',
+    guide:['How to plan a trip using the hourly forecast',
+      'Search by city or postal code and choose a place. Dates and departure times follow the local time there. Compare the hours you leave and return on the selected day.',
+      'Choose a maximum chance of precipitation and wind speed. The planner looks for two consecutive hours between 06:00 and 21:00 that meet both limits. These suggestions do not account for severe weather warnings.',
+      'The percentage describes the chance of more than 0.1 mm of precipitation that hour. The amount is a separate forecast. The browser can reuse seven days of hourly data for one hour or until local midnight.']
   },
   image: {
     heading:'Image Editor',
@@ -414,6 +447,20 @@ export function metadata(key) {
 }
 
 export const icons = {
+  metals: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <path d="M6 36 25 16l13 9L61 7m-12 0h12v12" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M7 60 24 41h32l-2 22-11 9H5Z" fill="#dce1df"/><path d="M7 60h34l15-19M43 72l-2-12" fill="none"/>
+    <path d="M35 44 51 25h26l6 22-14 12H31Z" fill="#e9c478"/><path d="M35 44h29l13-19M64 44l5 15" fill="none"/>
+  </svg>`,
+  currency: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <circle cx="27" cy="28" r="21"/><circle cx="61" cy="52" r="21" fill="#e9c478"/>
+    <path d="M34 20c-16-6-19 7-7 8s10 14-8 7m8-21v28m26 2h16m-16 6h16m-15-6c12 0 13 12 0 12l11 9M54 9q15 1 21 14l2-9m-2 9-10-2M33 71Q17 69 12 57l-2 9m2-9 10 2" fill="none" stroke-width="2.7" stroke-linecap="round"/>
+  </svg>`,
+  weather: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <circle cx="32" cy="28" r="16" fill="#e9c478"/><path d="M32 2v5m-18 3 4 4M5 28h6m3 18 4-4M50 10l-4 4M32 49v5m21-26h6" stroke-width="3" stroke-linecap="round"/>
+    <path d="M28 61a12 12 0 0 1 0-24 20 20 0 0 1 39 0 12 12 0 1 1 3 24Z"/>
+    <path d="m34 68-3 6m16-6-3 6m16-6-3 6" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
   wordpdf: `<svg viewBox="0 0 88 80" aria-hidden="true"><path d="M14 4h37l16 16v56H14zM51 4v18h16"/><path d="m24 24 6 21 6-15 6 15 6-21M24 55h32M24 63h24" fill="none" stroke-width="3"/><path d="M71 33v22m-9-9 9 9 9-9" fill="none" stroke-width="4"/></svg>`,
   compress: `<svg viewBox="0 0 88 80" aria-hidden="true"><path d="M20 6h34l14 14v54H20zM54 7v15h14"/><path d="M4 42h29m-9-9 9 9-9 9M84 42H55m9-9-9 9 9 9M33 62h22" fill="none" stroke-width="4"/></svg>`,
   csv: `<svg viewBox="0 0 88 80" aria-hidden="true"><rect x="5" y="11" width="78" height="58" rx="6"/><path d="M5 27h78M5 41h78M5 55h78M32 27v42M57 27v42M14 19h9M34 19h8M59 19h10" stroke-width="2.5"/></svg>`,
