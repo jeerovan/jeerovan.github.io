@@ -59,6 +59,8 @@ let transcription,subtitles,studio,dubbing,separator
 const localEditors={}
 const handoffs={noise:sendRecording,recorder:sendRecording,fill:()=>signature?.currentImage(),upscale:editImage,remover:editImage}
 const openLocal={
+  food:async()=> (await import('../food/editor.js')).foodScanner,
+  radio:async()=> (await import('../radio/editor.js')).worldRadio,
   metals:async()=> (await import('../data/metals.js')).metals,
   currency:async()=> (await import('../data/currency.js')).currency,
   weather:async()=> (await import('../data/weather.js')).weather,

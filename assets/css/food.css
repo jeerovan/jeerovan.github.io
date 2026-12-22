@@ -1,0 +1,38 @@
+.food .food-inputs { margin: 20px 0 12px }
+.food video { width: 100%; max-height: 42vh; border-radius: 10px; background: var(--ink) }
+.food .food-search { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; margin-bottom: 6px }
+.food .food-status { flex: 1 }
+.food .food-product, .food .food-compare { border-top: 1px solid var(--rule); margin: 6px 0 18px; padding-top: 10px }
+.food .food-product h2 { flex: 1 1 12rem }
+.food .food-actions { align-items: end; margin: 12px 0 }
+.food .serving-note, .food .brand-code { font-size: .9rem }
+.food .tile strong { display: block; font-size: clamp(1.1rem,4.3vw,1.55rem) }
+.food .sugar { display: flex; gap: 3px; flex-wrap: wrap; align-items: center }
+.food .sugar i { width: 13px; height: 13px; border-radius: 4px; border: 1px solid var(--action);
+  background: linear-gradient(to right,var(--action) var(--sugar),var(--surface) var(--sugar)) }
+.food .food-chart .data-grid { margin-bottom: 15px }
+.food .food-bar { display: grid; grid-template-columns: min(36%, 9rem) 1fr auto; align-items: center; gap: 7px; margin: 9px 0; font-size: .92rem }
+.food .food-bar b { min-width: 4.5rem; text-align: right }
+.food .food-bar div, .food .food-bar i { height: 10px; border-radius: 4px; background: #ded5bf }
+.food .food-bar i { display: block; background: var(--action) }
+.food .compare-add { margin: 14px 0 5px; width: 100% }
+.food .label-info strong { color: var(--ink) }
+.food .food-compare table { table-layout: fixed; min-width: 16rem }
+.food .food-compare th { vertical-align: bottom; padding: 6px 3px }
+.food .food-compare th button { display: block; margin: 6px 0 0 auto; padding: 4px; font-size: .8rem }
+.food .food-compare td { background: linear-gradient(to right,var(--selected) var(--amount,0%),transparent var(--amount,0%)) }
+.food .manual-form .data-grid { margin: 10px 0 }
+.food .manual-form .primary { margin: 10px 0 }
+.food .recognized pre { white-space: pre-wrap; max-height: 12rem; overflow: auto }
+.food :is(.food-matches,.food-recent div,.food-saved div) { display: grid; max-height: 20rem; overflow-y: auto; gap: 6px }
+.food :is(.food-matches,.food-recent div,.food-saved div) button { display: flex; text-align: left; align-items: center; gap: 8px; justify-content: space-between }
+.food :is(.food-matches,.food-recent div,.food-saved div) small { font-weight: 400; flex: none }
+.food .clear-food { margin-top: 10px }
+.food .footnote { font-size: .91rem }
+@media(max-width: 26rem) {
+  .food .food-inputs button { padding-inline: 5px; font-size: .9rem }
+  .food .food-bar, .food .food-compare th, .food .food-compare td { font-size: .8rem }
+  .food .food-bar b { min-width: 3.6rem }
+  .food .food-compare th button { font-size: .73rem; padding-inline: 2px }
+  .food .tile { padding: 10px }
+}

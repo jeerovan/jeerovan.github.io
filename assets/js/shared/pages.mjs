@@ -6,6 +6,29 @@ export const pages = {
     title:'Free Image, PDF, QR and Text Tools | Jeerovan',
     description:'Edit images and PDFs, record audio, create QR codes, compare gold and silver prices, convert currencies and check the weather with free browser tools.'
   },
+  food: {
+    path:'/food-scanner/',label:'Food Scanner',name:'Jeerovan Food Scanner',
+    title:'Food Scanner | Check Barcodes and Compare Nutrition | Jeerovan',
+    summary:'Scan food labels, compare nutrition and see sugar per serving.',
+    description:'Scan a food barcode or search by name. Compare calories, sugar, salt and protein per serving, check listed allergens and read nutrition labels from a photo.',
+    online:'Product searches go to Open Food Facts. Barcode photos and nutrition label images stay on this device.',
+    guide:['How to scan a food label and compare products',
+      'Choose Scan barcode and hold the bars inside the camera view, upload a clear photo, or enter the number under the barcode. You can also search for a product by name. Results come from the community-maintained Open Food Facts database.',
+      'Choose a serving amount to see the nutrients in one portion. The sugar illustration uses about four grams per teaspoon and includes naturally occurring sugars. Add products to compare the same amount side by side.',
+      'For a missing product, use Read nutrition label. Crop the photo to one column of values if you can. Review the recognized amounts, units and reference weight against the package before using them. You can also enter values manually.',
+      'Product records can be incomplete or out of date. Always check the package for ingredients, allergens and warnings. Missing values do not mean zero.']
+  },
+  radio: {
+    path:'/online-radio/',label:'World Radio',name:'Jeerovan World Radio',
+    title:'World Radio | Listen to Online Radio Stations | Jeerovan',
+    summary:'Explore radio stations by country, language or genre and listen live.',
+    description:'Listen to live radio stations from around the world. Explore a map, find stations by country, region, language or genre, save favourites and set a sleep timer.',
+    online:'The station directory comes from Radio Browser. Playing a station connects your browser to its broadcaster.',
+    guide:['How to listen to online radio',
+      'Pick a country on the map or from the list. Narrow the results by region, language or genre, or search by station name. The directory also includes stations without map coordinates.',
+      'Choose a station to listen or try a random station. Each broadcaster supplies its own stream. Some streams are offline, region-restricted or incompatible with your browser. If playback fails, the player can try other stations.',
+      'Save favourite stations and see recently played stations in this browser. Use the sleep timer to stop playback automatically while the page is active. Leaving World Radio stops the player.']
+  },
   metals: {
     path:'/gold-silver-prices/',label:'Gold & Silver Prices',name:'Jeerovan Gold and Silver Prices',
     title:'Gold and Silver Prices per Gram | Charts and Calculator | Jeerovan',
@@ -447,6 +470,20 @@ export function metadata(key) {
 }
 
 export const icons = {
+  food: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round">
+    <path d="M7 25V9h16m42 0h16v16M7 55v16h16m42 0h16V55" fill="none" stroke-width="3"/>
+    <path d="M44 26C20 14 11 37 26 59c6 9 12 3 18 3s12 6 18-3c15-22 6-45-18-33Z"/>
+    <path d="M44 26q0-17 14-19-1 14-14 15" fill="#92ac7b"/>
+    <path d="M29 36v16m5-16v16m9-16v16m10-16v16m6-16v16M39 36v16" fill="none"/>
+    <path d="M48 36v16" stroke-width="4"/>
+  </svg>`,
+  radio: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round">
+    <path d="M15 26 63 5" fill="none" stroke-width="3"/>
+    <rect x="6" y="24" width="76" height="48" rx="8"/>
+    <circle cx="31" cy="48" r="17" fill="var(--surface)"/>
+    <path d="M14 48h34M31 31c-11 9-11 25 0 34 11-9 11-25 0-34Z M17 39q14 6 28 0M17 57q14-6 28 0M56 38h18" fill="none"/>
+    <path d="M62 35v6" stroke-width="3"/><circle cx="65" cy="55" r="8" fill="#e9c478"/><path d="m65 55 4-5"/>
+  </svg>`,
   metals: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <path d="M6 36 25 16l13 9L61 7m-12 0h12v12" stroke-width="3" fill="none" stroke-linecap="round"/>
     <path d="M7 60 24 41h32l-2 22-11 9H5Z" fill="#dce1df"/><path d="M7 60h34l15-19M43 72l-2-12" fill="none"/>

@@ -11,7 +11,7 @@ const icons = {
   '/safari-pinned-tab.svg':'mask-icon'
 }
 const paths = [
-  '/','/gold-silver-prices/','/currency-converter/','/weather-forecast/',
+  '/','/food-scanner/','/online-radio/','/gold-silver-prices/','/currency-converter/','/weather-forecast/',
   '/image-editor/','/pdf-editor/','/collage-maker/','/favicon-generator/',
   '/qr-code-scanner/','/qr-code-generator/','/word-counter/','/color-picker/',
   '/gif-maker/','/signature-maker/','/invoice-generator/','/meme-generator/',
@@ -119,7 +119,7 @@ async function run(browser) {
   const verify = async path => {
     await page.waitForURL(base+path)
     await page.waitForSelector('#workspace section:visible')
-    if(['/gold-silver-prices/','/currency-converter/','/weather-forecast/'].includes(path)) await page.waitForSelector('.dashboard:visible')
+    if(['/food-scanner/','/online-radio/','/gold-silver-prices/','/currency-converter/','/weather-forecast/'].includes(path)) await page.waitForSelector('.dashboard:visible')
     if(path==='/audio-video-transcription/') await page.waitForSelector('.transcription [data-pick]')
     if(path==='/subtitle-editor/') await page.waitForSelector('.subtitles [data-s="open"]')
     if(path==='/text-to-speech/') await page.waitForSelector('.tts-studio textarea')
