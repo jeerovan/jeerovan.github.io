@@ -49,7 +49,7 @@ export function pairing(root,onReady,onEnd){
     <div class="pair-card check-peer" data-stage="check" hidden>
       <h2>Do both screens match?</h2>
       <strong class="digits"></strong>
-      <p>Compare these digits before connecting. You approve incoming files. Shared Clipboard text and whiteboard drawings appear on both devices automatically.</p>
+      <p>Compare these digits before connecting. Shared Clipboard text and drawings sync automatically. File transfers and video sharing need separate approval.</p>
       <button class="primary" data-confirm>Codes match</button>
     </div>
     <div class="data-row pair-status"><span role="status" aria-live="polite"></span><button data-stop hidden>Cancel</button></div>
@@ -131,9 +131,9 @@ export function pairing(root,onReady,onEnd){
           get('.digits').textContent=digits.slice(0,3)+' '+digits.slice(3)
           match.disabled=false
         },
-        ready(channels){
+        ready(channels,pc){
           stage('connected','Connected directly · Encrypted')
-          onReady(channels,!code)
+          onReady(channels,!code,pc)
         },
         end(reason){
           session=null

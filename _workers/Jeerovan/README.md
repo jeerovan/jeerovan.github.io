@@ -3,9 +3,15 @@
 Cloudflare runs only the pairing service. The static site loads
 `assets/js/connect/hub.js` when a connected tool opens. One verified
 WebRTC connection carries separate ordered channels for File Transfer,
-Shared Clipboard and Shared Whiteboard. All receivers stay active during
-navigation in the same tab. Disconnecting, reloading or closing the tab
-ends the connection.
+Shared Clipboard, Shared Whiteboard and video controls. Disconnecting,
+reloading or closing the tab ends the connection.
+
+When both users open Screen Sharing or Remote Camera, the inviter adds
+one video transceiver to the verified connection. The browsers exchange
+the updated session descriptions over the direct data channel. The Worker
+still accepts only the initial data-only offer and answer. Capture requires
+local action and the sender attaches a track after the viewer accepts.
+Leaving either video tool stops capture while keeping the other tools paired.
 
 ## Environments
 
@@ -43,10 +49,13 @@ node tests/connect.cjs --remote --expiry
 node tests/transfer.cjs --remote --large
 node tests/clipboard.cjs
 node tests/whiteboard.cjs
+node tests/sharing.cjs
 node tests/connect-origins.cjs --production
 ```
 
-The optional expiry check waits five minutes. The large transfer uses a real
+The video checks use synthetic capture sources with real WebRTC transport.
+Use localhost or HTTPS to test capture manually. The optional expiry check
+waits five minutes. The large transfer uses a real
 257 MiB browser file with the native picker replaced by a temporary storage
 handle. The origin check uses the deployed services and public homepage.
 

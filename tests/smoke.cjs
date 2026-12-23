@@ -69,7 +69,7 @@ async function test(browser) {
   }
   await page.goto(base+'/')
   assert.deepEqual(await page.locator('.choice strong').allTextContents(),[
-    'Shared Whiteboard','Shared Clipboard','File Transfer','World Podcasts','Sound Library','Wildlife Explorer','Free Audiobooks','Food Scanner','World Radio','Gold & Silver Prices','Currency Converter','Weather Forecast',
+    'Remote Camera','Screen Sharing','Shared Whiteboard','Shared Clipboard','File Transfer','World Podcasts','Sound Library','Wildlife Explorer','Free Audiobooks','Food Scanner','World Radio','Gold & Silver Prices','Currency Converter','Weather Forecast',
     'Image','PDF','Collage Maker','Favicon','QR Scanner','QR Generator','Word Counter','Color Picker',
     'GIF Maker','Signature Maker','Invoice & Estimate Maker','Meme Generator','Barcode Generator & Label Printer',
     'Audio Cutter & Splitter','Voice Recorder','Résumé Builder','Video Maker & Editor','Text Compare','OCR','Translator','Transcription',

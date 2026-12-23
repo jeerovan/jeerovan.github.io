@@ -1,0 +1,12 @@
+.video-tool .broadcast { gap: 14px }
+.video-tool .broadcast h2 { font-size: clamp(1.35rem,6vw,1.75rem) }
+.video-tool .broadcast .row:not(:has(button:not([hidden]))) { display: none }
+.video-tool .broadcast video {
+  width: 100%; max-height: 62vh; display: block; background: #152620; object-fit: contain; border-radius: 7px
+}
+.video-tool .broadcast video:fullscreen { max-height: none; height: 100%; border-radius: 0 }
+.video-tool .broadcast .live { font-weight: 600; color: var(--success); font-size: .9375rem }
+.video-tool .broadcast .live::before { content: ''; display: inline-block; background: currentColor; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px }
+.video-tool .broadcast [data-stop] { color: var(--error); border-color: currentColor }
+.video-tool .broadcast .row button { flex: 1 0 auto }
+.video-tool .broadcast [data-kind=error] { color: var(--error) }

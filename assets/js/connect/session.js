@@ -43,7 +43,7 @@ async function gather(pc){
 }
 
 export function connect(code,events){
-  const approval='verified:jeerovan-v4'
+  const approval='verified:jeerovan-v5'
   const ws=code?new WebSocket(service+'/v1/join','jv.'+code):new WebSocket(service+'/v1/create')
   let pc,channels,ended=false,confirmed=false,peerConfirmed=false,ready=false,verifying=false
   let timer,openCount=0
@@ -64,7 +64,7 @@ export function connect(code,events){
     if(ready||ended||!confirmed||!peerConfirmed) return
     clearTimeout(timer)
     ready=true
-    events.ready(channels)
+    events.ready(channels,pc)
   }
   function confirm(){
     if(ended||!verifying||confirmed) return
@@ -106,8 +106,11 @@ export function connect(code,events){
   function prepare(){
     events.pairing()
     deadline(25000,failed)
-    pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}]})
-    channels={transfer:stream('files',0),clipboard:stream('clipboard',1),whiteboard:stream('whiteboard',2)}
+    pc=new RTCPeerConnection({bundlePolicy:'max-bundle',iceServers:[{urls:'stun:stun.cloudflare.com:3478'}]})
+    channels={
+      transfer:stream('files',0),clipboard:stream('clipboard',1),
+      whiteboard:stream('whiteboard',2),media:stream('media',3)
+    }
     pc.oniceconnectionstatechange=()=>{
       if(pc.iceConnectionState==='failed') close(ready?closed:failed)
       if(ready&&pc.iceConnectionState==='disconnected') deadline(15000,closed)

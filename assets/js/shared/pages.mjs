@@ -6,6 +6,30 @@ export const pages = {
     title:'Free Image, PDF, QR and Text Tools | Jeerovan',
     description:'Edit images and PDFs, record audio, create QR codes, compare gold and silver prices, convert currencies and check the weather with free browser tools.'
   },
+  camera: {
+    path:'/remote-camera/',label:'Remote Camera',name:'Jeerovan Remote Camera',connected:true,
+    title:'Remote Camera | View Your Phone Camera on Another Device | Jeerovan',
+    summary:'Preview your camera, share live video and save snapshots on another device.',
+    description:'View your phone camera on a computer or another phone. Pair with a QR code, preview the camera privately and share live video directly between browsers.',
+    online:'Cloudflare helps pair the browsers. Video travels directly between them without microphone audio. Camera access requires your permission.',
+    guide:['How to view your camera on another device',
+      'Open Remote Camera on both devices. Create an invitation on one and scan the QR code on the other. Confirm the six digits on both screens. If you already paired, use the same tabs.',
+      'On the device with the camera, select Preview camera and allow camera access. Check the picture and use Switch camera to try the other lens. Only this device can start sharing its camera.',
+      'Select Share camera, then View camera on the other device. The viewer can watch in full screen or save the current frame as a PNG. Keep the camera page open and the screen awake.',
+      'Pause to hide the video temporarily. Stop sharing or leave this tool on either device to turn off streaming. You can keep using your paired connection.']
+  },
+  screen: {
+    path:'/screen-sharing/',label:'Screen Sharing',name:'Jeerovan Screen Sharing',connected:true,
+    title:'Share Your Screen Online | Free Browser Screen Sharing | Jeerovan',
+    summary:'Show a tab, window or screen on another device in real time.',
+    description:'Share a browser tab, window or screen with one other device over a direct connection. Pair by QR code and watch in your browser without installing an app.',
+    online:'Cloudflare helps pair the browsers. Video goes directly between devices. Screen Sharing does not request microphone or system audio.',
+    guide:['How to share a screen between devices',
+      'Open Screen Sharing on both devices. Create an invitation on one and scan the QR code on the other. Compare the six digits before confirming. If you already paired, stay in the same tabs.',
+      'Select Share screen on the device you want to show. Choose a tab, a window or a screen in the browser picker. Choose a single tab to keep unrelated windows and notifications private.',
+      'Select View screen on the other device. A browser that cannot capture a screen can still watch. The viewer cannot control your device.',
+      'Pause to hide the picture temporarily. Stop sharing or leave this tool on either device to end the video. You can keep using the same connection for the other tools.']
+  },
   whiteboard: {
     path:'/shared-whiteboard/',label:'Shared Whiteboard',name:'Jeerovan Shared Whiteboard',connected:true,
     title:'Shared Whiteboard | Draw Together Online for Free | Jeerovan',
@@ -555,6 +579,23 @@ export function metadata(key) {
 }
 
 export const icons = {
+  camera: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round">
+    <rect x="5" y="11" width="64" height="46" rx="6" fill="var(--surface)"/>
+    <path d="M33 57v10M21 67h24M6 48h43"/>
+    <path d="M16 24h6l3-4h10l3 4h5v18H16Z"/>
+    <circle cx="30" cy="32" r="6" fill="#ebca83"/>
+    <rect x="53" y="23" width="29" height="51" rx="6"/>
+    <circle cx="68" cy="45" r="8" fill="var(--surface)"/>
+    <circle cx="68" cy="45" r="4" fill="#ebca83"/>
+    <path d="M65 29h6m-6 39h6"/>
+  </svg>`,
+  screen: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round">
+    <rect x="5" y="11" width="68" height="46" rx="5" fill="var(--surface)"/>
+    <path d="M6 47h66M30 57l-3 10h24l-3-10M20 67h37"/>
+    <path d="M18 37c6-13 12-15 24-15v-6l13 10-13 10v-6q-14-1-24 7Z" fill="#ebca83"/>
+    <rect x="56" y="30" width="26" height="43" rx="5"/>
+    <path d="M66 35h6M66 68h6"/>
+  </svg>`,
   whiteboard: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round">
     <path d="M44 8v64m-6-12L24 74m26-14 14 14" fill="none" stroke-width="3"/>
     <rect x="6" y="12" width="76" height="47" rx="5" fill="var(--surface)"/>
