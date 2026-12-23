@@ -1,19 +1,20 @@
 import {decodeArtwork} from '../image/codec.js'
 import {scan} from '../qr/reader.js'
+import {pages} from '../shared/pages.mjs'
 import {pairingCode,preview} from './session.js'
 
-// Never follow a scanned URL. Only take the code from this utility's invitations.
+// Never follow a scanned URL. Only take codes from known pairing pages.
 function invitation(text){
   const origins=[location.origin]
   if(preview) origins.push('http://127.0.0.1:8080','http://localhost:8080')
-  for(const origin of origins){
-    const prefix=origin+location.pathname+'#join='
+  for(const origin of origins) for(const page of [pages.transfer,pages.clipboard]){
+    const prefix=origin+page.path+'#join='
     if(text.startsWith(prefix)){
       const code=pairingCode(text.slice(prefix.length))
       if(code) return code
     }
   }
-  throw new Error('This QR code is not an invitation for this page. Scan the code on the other device.')
+  throw new Error('This QR code is not an invitation for Jeerovan Connect. Scan the code on the other device.')
 }
 
 export async function readPhoto(file,signal){

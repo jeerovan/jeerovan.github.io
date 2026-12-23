@@ -54,12 +54,11 @@ const pdf = pdfEditor(sections.pdf,icons.pdf,editImage)
 
 workspace.replaceChildren(...Object.values(sections))
 
-let current
+let current,connectionHub
 let transcription,subtitles,studio,dubbing,separator
 const localEditors={}
 const handoffs={sounds:sendMix,noise:sendRecording,recorder:sendRecording,fill:()=>signature?.currentImage(),upscale:editImage,remover:editImage}
 const openLocal={
-  transfer:async()=> (await import('../transfer/editor.js')).fileTransfer,
   podcasts:async()=> (await import('../podcasts/editor.js')).podcasts,
   sounds:async()=> (await import('../sounds/editor.js')).sounds,
   wildlife:async()=> (await import('../wildlife/editor.js')).wildlife,
@@ -197,6 +196,16 @@ function display() {
   header.innerHTML = header.hidden ? '' : homeLinks
   heading.innerHTML = pageHeading(next)
   for (const [key,section] of Object.entries(sections)) section.hidden = next !== key
+  if(connectionHub) connectionHub.show(next)
+  else if(next==='clipboard'||next==='transfer'){
+    import('../connect/hub.js').then(({connectedTools})=>{
+      if(current!==next||connectionHub) return
+      connectionHub=connectedTools(sections)
+      connectionHub.show(next)
+    }).catch(()=>{
+      sections[next].textContent='Could not open Jeerovan Connect. Check your connection and reload.'
+    })
+  }
   const title = heading.querySelector('h1')
   const meta = metadata(next)
   document.title = meta.title

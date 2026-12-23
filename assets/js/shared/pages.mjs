@@ -6,6 +6,18 @@ export const pages = {
     title:'Free Image, PDF, QR and Text Tools | Jeerovan',
     description:'Edit images and PDFs, record audio, create QR codes, compare gold and silver prices, convert currencies and check the weather with free browser tools.'
   },
+  clipboard: {
+    path:'/shared-clipboard/',label:'Shared Clipboard',name:'Jeerovan Shared Clipboard',
+    title:'Shared Clipboard | Copy Text & Links Between Devices | Jeerovan',
+    summary:'Paste text or a link on one device and copy it on another.',
+    description:'Share text and links between your phone and computer. Pair with a QR code, then type or paste in one browser to see the same text in the other.',
+    online:'Cloudflare helps pair your devices. Shared text travels directly between the two browsers over an encrypted connection.',
+    guide:['How to share a clipboard between devices',
+      'Open Shared Clipboard or File Transfer on each device. Create an invitation on one, then scan its QR code or enter the code on the other. Select Join and check the six digits on both screens.',
+      'Paste or type plain text or a link in the box. Changes appear automatically on both devices. For images or documents, open File Transfer from Home in the same tab.',
+      'Select Copy on the other device. If the browser blocks clipboard access, use the Copy command on the selected text. Only the text in the box is shared.',
+      'Clear empties the box on both devices. Disconnecting, reloading or closing the tab also clears the shared text. Anything already copied to your device stays there.']
+  },
   transfer: {
     path:'/file-transfer/',label:'File Transfer',name:'Jeerovan File Transfer',
     title:'Free File Transfer Between Devices | Send Files Directly | Jeerovan',
@@ -15,7 +27,8 @@ export const pages = {
     guide:['How to transfer files between two devices',
       'Create an invitation on one device. On the other, select Scan QR code or Choose QR image, then select Join. You can also open the link or type the code. Invitations expire after five minutes.',
       'Check that the six digits match on both screens before confirming. Only connect with someone you trust. Each device can learn the other’s IP address.',
-      'Choose files on either device. The other person reviews the names and sizes before accepting. Keep both tabs open and save the received files before leaving.',
+      'Choose files on either device. The other person reviews the names and sizes before accepting. You can switch to Shared Clipboard in the same tab while files transfer.',
+      'Keep both tabs open and screens awake. Save received files before closing or reloading. Select Disconnect on either device to end sharing for both tools.',
       'Cloudflare handles pairing and network discovery. Files travel directly over encrypted WebRTC. Networks that block direct connections require a different network or shared Wi-Fi.']
   },
   podcasts: {
@@ -528,6 +541,12 @@ export function metadata(key) {
 }
 
 export const icons = {
+  clipboard: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round">
+    <rect x="9" y="11" width="46" height="60" rx="6"/><rect x="20" y="5" width="24" height="13" rx="5" fill="#ebca83"/>
+    <path d="M19 30h25M19 39h12M19 48h9" stroke-width="3"/>
+    <rect x="38" y="33" width="40" height="42" rx="5" fill="var(--surface)"/>
+    <path d="M47 44h22M47 54h22M47 64h13" stroke-width="3"/>
+  </svg>`,
   transfer: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round">
     <rect x="4" y="10" width="49" height="39" rx="5"/><path d="M28 49v10m-13 0h26" fill="none" stroke-width="3"/>
     <rect x="57" y="24" width="27" height="48" rx="5" fill="#ebca83"/>

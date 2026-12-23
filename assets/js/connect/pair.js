@@ -49,11 +49,11 @@ export function pairing(root,onReady,onEnd){
     <div class="pair-card check-peer" data-stage="check" hidden>
       <h2>Do both screens match?</h2>
       <strong class="digits"></strong>
-      <p>Compare these digits with the other device before sharing anything.</p>
+      <p>Compare these digits before connecting. You approve incoming files. Anything you type or paste in Shared Clipboard appears on both devices automatically.</p>
       <button class="primary" data-confirm>Codes match</button>
     </div>
     <div class="data-row pair-status"><span role="status" aria-live="polite"></span><button data-stop hidden>Cancel</button></div>
-    <p class="pair-privacy">Only pair with someone you trust. Jeerovan Connect uses Cloudflare for pairing. Devices can see each other’s IP address. Files go directly between them.</p>`
+    <p class="pair-privacy">Only pair with someone you trust. Jeerovan Connect uses Cloudflare for pairing. Devices can see each other’s IP address. Shared items go directly between them.</p>`
   const get=selector=>root.querySelector(selector)
   const input=get('form input'),stop=get('[data-stop]'),note=get('[role=status]')
   const link=get('.invite-link'),copy=get('[data-copy]'),match=get('[data-confirm]')
@@ -65,6 +65,7 @@ export function pairing(root,onReady,onEnd){
     clearInterval(countdown)
     for(const el of root.querySelectorAll('[data-stage]')) el.hidden=el.dataset.stage!==name
     stop.hidden=name==='start'
+    root.classList.toggle('connected',name==='connected')
     stop.textContent=name==='connected'?'Disconnect':'Cancel'
     note.textContent=message
     note.dataset.kind=error?'error':name==='connected'?'success':''
@@ -133,9 +134,9 @@ export function pairing(root,onReady,onEnd){
           get('.digits').textContent=digits.slice(0,3)+' '+digits.slice(3)
           match.disabled=false
         },
-        ready(channel){
+        ready(channels){
           stage('connected','Connected directly · Encrypted')
-          onReady(channel)
+          onReady(channels)
         },
         end(reason){
           session=null
@@ -175,7 +176,5 @@ export function pairing(root,onReady,onEnd){
     input.value=code
     stage('start',code?'Invitation received. Select Join to connect.':'This invitation is invalid.',!code)
   }
-  window.addEventListener('hashchange',()=>{if(!root.closest('[hidden]')) refresh()})
-  refresh()
   return {refresh,cancel(){session?.close();input.value='';stage('start','')}}
 }

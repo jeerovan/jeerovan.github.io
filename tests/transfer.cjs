@@ -120,7 +120,7 @@ async function run(browser){
   files[0].buffer[123456]=71
   await pick(host,files)
   await press(host,'Send files')
-  await guest.getByText('Incoming files',{exact:true}).waitFor()
+  await guest.getByRole('heading',{name:'Incoming files'}).waitFor()
   assert.equal(await guest.locator('.transfer a[download]').count(),0)
   await press(guest,'Accept')
   await host.getByText('Transfer complete.',{exact:true}).waitFor({timeout:30000})
@@ -170,6 +170,17 @@ async function run(browser){
     await large(guest)
     await press(guest,'Send files')
     await press(host,'Accept and save…')
+    await host.locator('.transfer progress:visible').waitFor()
+    const switchTo=tool=>Promise.all([host,guest].map(async page=>{
+      await page.locator('.back').click()
+      await page.locator('.choice[href="/'+tool+'/"]').click()
+    }))
+    await switchTo('shared-clipboard')
+    await host.getByLabel('Text or link',{exact:true}).fill('sent while receiving a file')
+    await guest.waitForFunction(()=>document.querySelector('.clipboard textarea').value==='sent while receiving a file')
+    assert.ok(await guest.locator('.transfer progress').evaluate(el=>el.value<100))
+    await switchTo('file-transfer')
+    assert.equal(sockets.length,2)
     await host.getByText('File saved to disk.',{exact:true}).waitFor({timeout:180000})
     const check=await host.evaluate(async()=>{
       const dir=await navigator.storage.getDirectory()
@@ -182,7 +193,7 @@ async function run(browser){
       return file.size===257*block
     })
     assert.equal(check,true)
-    console.log('257 MiB streamed to a real browser file and verified byte for byte')
+    console.log('Clipboard during 257 MiB file transfer on one connection, saved and verified byte for byte')
   }
   await press(guest,'Disconnect')
   await host.getByText(/other device disconnected/).waitFor()

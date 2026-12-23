@@ -1,8 +1,10 @@
 # Jeerovan Connect
 
-Cloudflare runs only the pairing service. The static GitHub Pages site imports
-`assets/js/connect/pair.js`. Its `onReady` callback receives a verified,
-ordered WebRTC data channel. The first consumer is File Transfer.
+Cloudflare runs only the pairing service. The static site loads
+`assets/js/connect/hub.js` when either connected tool opens. One verified
+WebRTC connection carries separate ordered channels for File Transfer and
+Shared Clipboard. Both receivers stay active during navigation in the same
+tab. Disconnecting, reloading or closing the tab ends both channels.
 
 ## Environments
 
@@ -38,6 +40,7 @@ and omit `--remote` from the first two checks below.
 ```powershell
 node tests/connect.cjs --remote --expiry
 node tests/transfer.cjs --remote --large
+node tests/clipboard.cjs
 node tests/connect-origins.cjs --production
 ```
 

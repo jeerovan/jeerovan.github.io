@@ -1,0 +1,11 @@
+.clipboard .clip-board label { color: var(--secondary); font-weight: 400 }
+.clipboard textarea {
+  display: block; width: 100%; height: clamp(16rem,50vh,34rem); min-height: 10rem; resize: vertical;
+  margin: 8px 0 12px; padding: 14px; font: 1rem/1.5 system-ui; color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface)
+}
+.clipboard .clip-board small { flex: 1 1 9rem }
+.clipboard .clip-board small:empty { display: none }
+.clipboard .clip-board small[data-kind=error] { color: var(--error) }
+.clipboard .clip-board .row { margin-left: auto }
+.clipboard .clip-board button { min-width: 6rem }

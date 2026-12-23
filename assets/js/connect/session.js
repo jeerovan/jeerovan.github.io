@@ -1,5 +1,4 @@
-// Only pairing uses Cloudflare. The application gets an ordered RTCDataChannel
-// once both people have checked the DTLS fingerprints on their screens.
+// One peer connection per tab. Each tool owns a separate ordered data channel.
 export const preview=['http://127.0.0.1:8080','http://localhost:8080'].includes(location.origin)
 const service=preview
   ?'wss://jeerovan-dev.tojeevansingh.workers.dev'
@@ -44,9 +43,10 @@ async function gather(pc){
 }
 
 export function connect(code,events){
+  const approval='verified:jeerovan-v3'
   const ws=code?new WebSocket(service+'/v1/join','jv.'+code):new WebSocket(service+'/v1/create')
-  let pc,channel,ended=false,confirmed=false,peerConfirmed=false,ready=false,verifying=false
-  let timer
+  let pc,channels,ended=false,confirmed=false,peerConfirmed=false,ready=false,verifying=false
+  let timer,openCount=0
   function deadline(ms,reason){
     clearTimeout(timer)
     timer=setTimeout(()=>close(reason),ms)
@@ -56,7 +56,7 @@ export function connect(code,events){
     ended=true
     clearTimeout(timer)
     ws.close()
-    channel?.close()
+    if(channels) for(const channel of Object.values(channels)) channel.close()
     pc?.close()
     events.end(reason)
   }
@@ -64,42 +64,54 @@ export function connect(code,events){
     if(ready||ended||!confirmed||!peerConfirmed) return
     clearTimeout(timer)
     ready=true
-    channel.onmessage=null
-    events.ready(channel)
+    events.ready(channels)
   }
   function confirm(){
     if(ended||!verifying||confirmed) return
-    if(channel.readyState!=='open') return close(closed)
+    if(!allOpen()) return close(closed)
     confirmed=true
-    channel.send('verified')
+    for(const channel of Object.values(channels)) channel.send(approval)
     start()
+  }
+  function allOpen(){
+    return channels&&Object.values(channels).every(channel=>channel.readyState==='open')
+  }
+  async function opened(){
+    if(ended||++openCount!==Object.keys(channels).length) return
+    ws.close()
+    try{
+      const digits=await verification(pc)
+      if(ended) return
+      verifying=true
+      deadline(120000,'Verification timed out. Create a new invitation.')
+      events.verify(digits)
+    }catch{close(failed)}
+  }
+  function stream(name,id){
+    const channel=pc.createDataChannel(name,{ordered:true,negotiated:true,id})
+    channel.binaryType='arraybuffer'
+    channel.onclose=channel.onerror=()=>close(verifying?closed:failed)
+    channel.onopen=opened
+    // Messages are ordered within a stream only. Prefix both with the same
+    // device approval so the first text or file can never overtake it.
+    channel.addEventListener('message',event=>{
+      event.stopImmediatePropagation()
+      if(event.data!==approval) return close('Update both tabs and create a new invitation.')
+      peerConfirmed=true
+      start()
+    },{once:true})
+    channel.onmessage=()=>close(failed)
+    return channel
   }
   function prepare(){
     events.pairing()
     deadline(25000,failed)
     pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}]})
-    channel=pc.createDataChannel('jeerovan-v1',{ordered:true,negotiated:true,id:0})
-    channel.binaryType='arraybuffer'
-    channel.onclose=channel.onerror=()=>close(verifying?closed:failed)
+    channels={transfer:stream('files',0),clipboard:stream('clipboard',1)}
     pc.oniceconnectionstatechange=()=>{
       if(pc.iceConnectionState==='failed') close(ready?closed:failed)
       if(ready&&pc.iceConnectionState==='disconnected') deadline(15000,closed)
       if(ready&&['connected','completed'].includes(pc.iceConnectionState)) clearTimeout(timer)
-    }
-    channel.onmessage=({data})=>{
-      if(data!=='verified'||peerConfirmed) return close(failed)
-      peerConfirmed=true
-      start()
-    }
-    channel.onopen=async()=>{
-      ws.close()
-      try{
-        const digits=await verification(pc)
-        if(ended) return
-        verifying=true
-        deadline(120000,'Verification timed out. Create a new invitation.')
-        events.verify(digits)
-      }catch{close(failed)}
     }
   }
   async function describe(description){
@@ -133,7 +145,7 @@ export function connect(code,events){
   }
   ws.onclose=e=>{
     // A normal close after the exchange is intentional, even while ICE connects.
-    if(e.code!==1000&&channel?.readyState!=='open') close(errors[e.code]||'Pairing service unavailable. Check your connection and try again.')
+    if(e.code!==1000&&!allOpen()) close(errors[e.code]||'Pairing service unavailable. Check your connection and try again.')
   }
   return {confirm,close}
 }

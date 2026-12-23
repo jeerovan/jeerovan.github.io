@@ -1,13 +1,12 @@
 import {panel} from '../data/view.js'
-import {pairing} from '../connect/pair.js'
 import {bytes} from '../shared/controls.js'
 import {memoryLimit,total,transfers} from './files.js'
 
 export function fileTransfer(root){
-  root.classList.add('transfer')
+  root.classList.add('transfer','connected-tool')
   const get=panel(root,'transfer',`
     <link rel="stylesheet" href="/assets/css/transfer.css">
-    <div class="pair"></div>
+    <div class="pair-slot"></div>
     <div class="send-files pair-card" hidden>
       <h2>Send to the other device</h2>
       <div class="drop">
@@ -162,21 +161,16 @@ export function fileTransfer(root){
     if(stage==='incoming'&&!accept.disabled) show(files,true)
     else result.textContent=''
   }
-  const pair=pairing(get('.pair'),channel=>{
+  function ready(channel){
     reset()
     tools.hidden=false
     transfer=transfers(channel,{incoming:items=>show(items,true),progress,end})
-  },()=>{
+  }
+  function disconnect(){
     transfer?.dispose()
     transfer=null
     tools.hidden=true
     reset()
-  })
-  function cancel(){
-    pair.cancel()
-    clear()
-    reset()
   }
-  window.addEventListener('pagehide',cancel)
-  return {refresh:pair.refresh,cancel}
+  return {ready,disconnect,clear}
 }

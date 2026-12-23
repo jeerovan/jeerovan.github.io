@@ -31,7 +31,8 @@ export function transfers(channel,events){
   }
   function offer(files){
     if(job||!valid(files)) return
-    job={id:crypto.randomUUID(),state:'offered',files}
+    const id=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('')
+    job={id,state:'offered',files}
     send('offer',{files:files.map(({name,size})=>({name,size}))})
   }
   async function accept(handle){
@@ -132,7 +133,7 @@ export function transfers(channel,events){
       current.bytes=0
       if(++current.index===current.files.length){
         send('done')
-        finish(current.results.length?'Files received. Save them before leaving.':'File saved to disk.',current.results)
+        return finish(current.results.length?'Files received. Save them before closing or reloading this tab.':'File saved to disk.',current.results)
       }
       return
     }
