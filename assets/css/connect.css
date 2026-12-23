@@ -28,7 +28,7 @@
 .connected-tool .pair-privacy { font-size: .875rem }
 @media (max-width: 36rem) {
   .pair .pair-status span { flex-basis: 8rem; font-size: .9rem }
-  .connected-tool .data-grid { grid-template-columns: 1fr; gap: 12px }
+  .pair.connected-tool .data-grid { grid-template-columns: 1fr; gap: 12px }
   .connected-tool .inviting { flex-direction: column; text-align: center; gap: 14px }
   .pair .inviting canvas { width: min(100%,192px) }
 }

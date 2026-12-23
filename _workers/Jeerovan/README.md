@@ -3,20 +3,29 @@
 Cloudflare runs only the pairing service. The static site loads
 `assets/js/connect/hub.js` when a connected tool opens. One verified
 WebRTC connection carries separate ordered channels for File Transfer,
-Shared Clipboard, Shared Whiteboard and media controls. Disconnecting,
+Shared Clipboard, Shared Whiteboard, media controls and Translator. Disconnecting,
 reloading or closing the tab ends the connection.
 
-When both people open the same media tool, the inviter negotiates video
-and audio transceivers without opening either device. The browsers exchange
-the updated session descriptions over the verified data channel. The Worker
-still accepts only the initial data-only offer and answer.
+When both people open the same media tool, the inviter negotiates separate
+audio, camera and screen transceivers without starting capture. The browsers
+exchange updated session descriptions over the verified data channel.
+The Worker still accepts only the initial data-only offer and answer.
 
 Screen Sharing and Remote Camera send video only after the viewer accepts.
 Private Video Call lets each person choose their camera and mic settings.
 Each browser starts capture on local approval and publishes only when both
-have joined. During calls the browser adjusts video limits using available
-outgoing bandwidth, packet loss and round-trip time. Ending a call or leaving
-the tool stops capture and restores the sender settings for the next use.
+have joined. The in-call screen track requires separate viewer approval.
+Camera and screen share a video budget based on outgoing bandwidth, packet
+loss and round-trip time. Call chat uses the existing media control channel.
+Ending a call clears chat, stops capture and restores sender settings.
+The shared whiteboard stays available until the pair disconnects.
+
+Translator works on one device by default. Verified peers can open it in
+their existing tabs or pair from Translator. Each peer chooses a language
+and handles speech recognition, translation and playback locally. Only
+language choices, session controls and completed translations cross the
+channel. Matching languages pass the message through unchanged. Leaving
+Translator or selecting Use one device ends sharing and keeps the pair.
 
 ## Environments
 
@@ -57,6 +66,7 @@ node tests/whiteboard.cjs
 node tests/sharing.cjs
 node tests/call-quality.mjs
 node tests/call.cjs
+node tests/translator-pair.cjs
 node tests/connect-origins.cjs --production
 ```
 

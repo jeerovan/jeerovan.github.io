@@ -35,7 +35,7 @@ async function configure(sender,settings){
   return true
 }
 
-export function autoQuality({pc,video,audio},show){
+export function autoQuality({pc,video,audio,presentation},show){
   let state={level:2,healthy:0},stopped=false,busy=false
   const initial=new Map(),applied=new Map()
   async function apply(sender,settings){
@@ -63,8 +63,21 @@ export function autoQuality({pc,video,audio},show){
       if(stopped) return
       if(stats) state=chooseQuality(state,stats)
       const {label,...settings}=profiles[state.level]
+      const screen={...settings}
+      if(presentation.sender.track){
+        // Keep text readable at a lower frame rate and share one video budget.
+        screen.maxFramerate=Math.min(12,settings.maxFramerate)
+        screen.scaleResolutionDownBy=state.level===0?2:1
+        if(video.sender.track){
+          settings.maxBitrate=Math.floor(settings.maxBitrate*.3)
+          screen.maxBitrate-=settings.maxBitrate
+          settings.maxFramerate=Math.min(settings.maxFramerate,15)
+          settings.scaleResolutionDownBy=Math.max(settings.scaleResolutionDownBy,2)
+        }
+      }
       const [limited]=await Promise.all([
-        apply(video.sender,settings),apply(audio.sender,{priority:'high',maxBitrate:40000})
+        apply(video.sender,settings),apply(audio.sender,{priority:'high',maxBitrate:40000}),
+        apply(presentation.sender,screen)
       ])
       if(!stopped) show(limited?label:'')
     }catch{

@@ -1,6 +1,7 @@
 import {panel,status} from '../data/view.js'
 import {movableView} from './position.js'
 import {autoQuality} from './quality.mjs'
+import {callTools,toolMarkup} from './tools.js'
 
 const camera='<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/>'
 const mic='<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-3 0h6"/>'
@@ -16,7 +17,7 @@ function tile(name,label){
 const kinds=['video','audio']
 const labels={video:'Camera',audio:'Mic'}
 
-export function privateCall(root){
+export function privateCall(root,whiteboard){
   root.classList.add('connected-tool','private-call')
   const get=panel(root,'call',`
     <link rel="stylesheet" href="/assets/css/call.css">
@@ -27,6 +28,12 @@ export function privateCall(root){
         <span class="call-time"></span>
         <small class="call-quality"></small>
       </div>
+      <div class="call-share row">
+        <small class="screen-message" role="status" hidden></small>
+        <button class="primary" data-view hidden>View screen</button>
+        <button data-decline hidden>Decline</button>
+        <button data-end-share hidden></button>
+      </div>
       <div class="call-stage" hidden>${tile('local','You')}${tile('remote','Peer')}</div>
       <audio autoplay></audio>
       <div class="row call-controls">
@@ -35,14 +42,11 @@ export function privateCall(root){
         <button class="primary" data-join></button>
         <button data-stop></button>
       </div>
-      <div class="row call-options" hidden>
-        <button data-swap>${icon('<path d="M3 8h18l-5-5m5 13H3l5 5"/>')}Swap views</button>
-        <button data-play hidden>Resume media</button>
-      </div>
-      <p role="status"></p>
+      ${toolMarkup(icon)}
+      <p class="call-status" role="status"></p>
       <small id="call-move" hidden>Drag the small picture or use the arrow keys to move it.</small>
     </div>`)
-  const room=get('.call-room'),stage=get('.call-stage'),title=get('h2'),note=get('[role=status]')
+  const room=get('.call-room'),stage=get('.call-stage'),title=get('h2'),note=get('.call-status')
   const join=get('[data-join]'),stop=get('[data-stop]'),play=get('[data-play]'),sound=get('audio')
   const buttons={video:get('[data-video]'),audio:get('[data-audio]')}
   const self=get('.call-local'),other=get('.call-remote'),clock=get('.call-time'),quality=get('.call-quality')
@@ -50,6 +54,7 @@ export function privateCall(root){
   const available=!!navigator.mediaDevices?.getUserMedia
   const enabled={video:available,audio:available}
   let pair,local,remote,sequence=0,timer,control,notice='',error=false
+  const tools=callTools(get,whiteboard,(action,fields)=>notify(action,local.id,fields),()=>control?.adjust())
 
   function playMedia(el){
     el.play().catch(()=>{if(el.srcObject&&el.paused) play.hidden=false})
@@ -96,6 +101,7 @@ export function privateCall(root){
     if(live){
       picture(other,remote.video?pair.video.receiver.track:undefined,remote.audio,'Camera off')
       attach(sound,remote.audio?pair.audio.receiver.track:undefined)
+      tools.updateVideo()
     }
     let hint
     if(pair.failed) hint='Calls are unavailable. Update both browsers and pair again.'
@@ -128,8 +134,9 @@ export function privateCall(root){
     if(signal&&(local||remote)) notify('leave',local?.id||remote.id)
     if(local) kinds.forEach(release)
     control?.stop()
-    local=remote=control=null
     for(const el of players) el.srcObject=null
+    tools.reset()
+    local=remote=control=null
     play.hidden=true
     notice=message
     error=false
@@ -214,6 +221,7 @@ export function privateCall(root){
     timer=setInterval(tick,1000)
     quality.textContent='Auto'
     control=autoQuality(pair,label=>{quality.textContent=label?'Auto · '+label:'Auto'})
+    tools.start(pair)
     kinds.forEach(publish)
     render()
   }
@@ -230,7 +238,8 @@ export function privateCall(root){
     render()
   }
   stop.onclick=()=>finish(local&&remote?'Call ended.':local?'Call cancelled.':'Call declined.')
-  function receive({action,id,reply,video,audio}){
+  function receive(packet){
+    const {action,id,reply,video,audio}=packet
     if(action==='join'){
       // Each side uses its own signed IDs. Two simultaneous starts also count as mutual consent.
       if(remote||(pair.host?id>0:id<0)) return
@@ -245,7 +254,8 @@ export function privateCall(root){
       }
     }else if(action==='leave'&&(id===remote?.id||id===local?.id)){
       finish(local&&remote?'Call ended.':local?'Call declined.':'Call cancelled.',false)
-    }else if(action==='media'&&local&&remote?.id===id){
+    }else if(local&&remote?.id===id){
+      if(action!=='media') return tools.receive(packet)
       remote.video=video===true
       remote.audio=audio===true
       render()

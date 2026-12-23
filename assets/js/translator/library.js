@@ -89,7 +89,7 @@ export function languageLoader(find,engine) {
   const prompt=find('.tr-download')
   function consent(missing,info,signal) {
     const total=missing.reduce((n,key)=>n+info[key].missing,0)
-    find('.tr-prompt').textContent=size(total)+' needed. Only language files are downloaded. Your voice and words stay on this device.'
+    find('.tr-prompt').textContent=size(total)+' needed. Only language files are downloaded. Language models run on this device.'
     prompt.querySelector('ul').innerHTML=missing.map(id=>`<li>${labels[id]} · ${size(info[id].missing)}</li>`).join('')
     const source=[]
     if(missing.some(id=>sources[id] && (id.startsWith('en-') || id.endsWith('-en'))))

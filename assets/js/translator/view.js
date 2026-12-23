@@ -10,15 +10,37 @@ const paths={
   settings:'<path d="M3 6h7m4 0h7M3 12h12m4 0h2M3 18h2m4 0h12"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="7" cy="18" r="2"/>'
 }
 export const icon=name=>`<svg viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`
+const options=()=>languages.map(lang=>'<option value="'+lang+'">'+names[lang]+
+  (names[lang].toLowerCase()===native[lang].toLowerCase()?'':' · '+native[lang])+'</option>').join('')
 
 function panel() {
-  return '<section class="tr-panel"><div class="tr-row"><select>'+
-    languages.map(lang=>'<option value="'+lang+'">'+names[lang]+
-      (names[lang].toLowerCase()===native[lang].toLowerCase()?'':' · '+native[lang])+'</option>').join('')+
+  return '<section class="tr-panel"><div class="tr-row"><select>'+options()+
     '</select><button data-action="play" disabled>'+icon('play')+'</button></div>'+
     '<textarea dir="auto" maxlength="500" rows="2" spellcheck="false" autocomplete="off"></textarea>'+
     '<div class="tr-actions"><button data-action="mic"></button>'+
     '<button data-action="go" disabled>'+icon('go')+'</button></div></section>'
+}
+
+export function pairedView(){
+  const box=document.createElement('div')
+  box.className='tr-shared'
+  box.innerHTML=`
+    <div class="tr-peer-bar">
+      <span class="tr-partner">Partner · <strong aria-live="polite"></strong></span>
+      <label><input type="checkbox"> Speak replies</label>
+    </div>
+    <div class="tr-messages" role="log" aria-label="Translations" aria-live="polite" aria-relevant="additions"></div>
+    <section class="tr-panel">
+      <label>Your language <select aria-label="Your language">${options()}</select></label>
+      <textarea dir="auto" aria-label="Your message" placeholder="Speak or type here…" maxlength="500" rows="2" autocomplete="off"></textarea>
+      <div class="tr-actions">
+        <button data-action="mic"></button>
+        <button data-action="go" class="primary">Translate and send ${icon('go')}</button>
+      </div>
+    </section>`
+  const get=selector=>box.querySelector(selector)
+  return {box,partner:get('strong'),autoplay:get('input'),log:get('[role=log]'),
+    panel:get('.tr-panel'),select:get('select'),field:get('textarea'),mic:get('[data-action=mic]'),go:get('[data-action=go]')}
 }
 
 export function labelPanel(side,lang,to) {
@@ -45,10 +67,12 @@ export function view(root) {
   root.className='translator'
   root.innerHTML=`<link rel="stylesheet" href="/assets/css/translator.css">
     <div class="tr-bar">
-      <button data-action="flip" aria-pressed="false">${icon('flip')} Face to face</button>
+      <button data-action="flip" aria-label="Face to face" title="Face to face" aria-pressed="false">${icon('flip')} Face to face</button>
+      <button data-action="pair">Pair devices</button>
       <button data-action="clear" aria-label="Clear conversation" title="Clear conversation">${icon('clear')}</button>
       <button data-action="settings" aria-label="Settings" title="Settings">${icon('settings')}</button>
     </div>
+    <div class="pair-slot" hidden></div>
     <div class="tr-pair">
       ${panel()}
       <div class="tr-feedback">
@@ -65,7 +89,7 @@ export function view(root) {
       <div class="tr-voices"></div>
       <p class="tr-voice-note" role="status"></p>
       <h3>Language files</h3>
-      <p>Only selected models and their shared files are downloaded. Speech and text stay on this device.</p>
+      <p>Only selected models and their shared files are downloaded. Microphone audio stays on this device.</p>
       <p class="tr-route"></p>
       <div class="tr-files"></div>
       <p class="tr-storage" role="status"></p>

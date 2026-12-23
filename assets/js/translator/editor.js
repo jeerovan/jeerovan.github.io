@@ -5,13 +5,19 @@ import {library} from './library.js'
 import {inventory,labels} from './packs.js'
 import {localVoice,sound} from './sound.js'
 import {icon,view,labelPanel,settingsVoice} from './view.js'
+import {partner} from './partner.js'
 
-export function translator(root) {
+export function translator(root,cancelPairing) {
   const {find,panels}=view(root)
   const sides={}
-  const other=lang=>Object.keys(sides).find(k=>k!==lang)
+  let connection,shared
+  const ownLanguages=()=>shared?[shared.lang]:Object.keys(sides)
+  const other=lang=>shared?shared.target:Object.keys(sides).find(k=>k!==lang)
+  const field=lang=>shared?shared.ui.field:sides[lang].field
   const engine=engines(),audio=sound(),packs=library(find,engine,relevant)
   const pair=find('.tr-pair'),settings=find('.tr-settings'),prompt=find('.tr-download')
+  const slot=find('.pair-slot'),mode=find('[data-action=pair]'),flip=find('[data-action=flip]')
+  const feedback=find('.tr-feedback')
   const notice=find('[role=status]'),cancel=find('[data-action=cancel]')
   const autoplay=find('[name=speak]'),review=find('[name=review]'),speed=find('[name=speed]')
   const voiceNote=find('.tr-voice-note'),voices=find('.tr-voices')
@@ -35,12 +41,12 @@ export function translator(root) {
     return downloadable(lang,id)
   }
   function relevant() {
-    return Object.keys(sides).flatMap(lang=>[
-      ...modelIds(lang,other(lang)),micPack(lang),voiceFor(lang).pack,basicPack(lang)
+    return ownLanguages().flatMap(lang=>[
+      ...(other(lang)?modelIds(lang,other(lang)):[]),micPack(lang),voiceFor(lang).pack,basicPack(lang)
     ].filter(Boolean))
   }
   function voiceDescription() {
-    return Object.keys(sides).map(lang=>{
+    return ownLanguages().map(lang=>{
       const {device,pack}=voiceFor(lang)
       if(pack==='neural') return 'One Mithi download includes ten voices in eleven languages.'
       if(pack?.startsWith('piper-')) return 'Piper voices download individually and share pronunciation files.'
@@ -52,7 +58,13 @@ export function translator(root) {
   const failedNative=new Set()
   let turn,active=false
 
-  function status(message=hint,kind='') {
+  function guidance(){
+    if(!shared) return hint
+    if(!shared.target) return 'Open Translator in the other paired tab to start.'
+    if(shared.lang===shared.target) return 'Both devices use '+names[shared.lang]+'. Messages will be sent unchanged.'
+    return 'Your partner receives '+names[shared.target]+' text.'
+  }
+  function status(message=guidance(),kind='') {
     notice.textContent=message
     notice.dataset.kind=kind
     cancel.hidden=!turn
@@ -71,6 +83,7 @@ export function translator(root) {
   }
 
   function update() {
+    if(shared) return shared.update(turn,review.checked)
     for(const [lang,side] of Object.entries(sides)) {
       const recording=turn?.mic===lang,playing=turn?.playing===lang
       side.mic.classList.toggle('active',recording)
@@ -122,7 +135,7 @@ export function translator(root) {
   }
 
   const canUse=async(lang,kind)=>!failedNative.has(lang+kind) && await installed(lang,kind,other(lang))
-  async function speak(task,signal,report,lang,automatic=false) {
+  async function speak(task,signal,report,lang,automatic=false,reply) {
     const voice=voiceFor(lang)
     if(!voice.pack && !voice.device)
       return 'No local '+names[lang]+' voice found. Check Settings for playback options.'
@@ -140,7 +153,7 @@ export function translator(root) {
     const playing=()=>report('Playing '+names[lang]+'…')
     if(voice.pack) report('Preparing '+names[lang]+' speech…')
     else playing()
-    const text=task.preview?greeting[lang]:sides[lang].field.value.trim()
+    const text=task.preview?greeting[lang]:reply??sides[lang].field.value.trim()
     try {await audio.play(lang,text,Number(speed.value),signal,voice,playing)}
     catch(e) {
       if(signal.aborted || voice.pack==='voice') throw e
@@ -150,11 +163,11 @@ export function translator(root) {
   }
 
   async function translate(task,signal,report,from,native) {
-    const to=other(from),phrase=sides[from].field.value.trim()
-    if(!phrase) return hint
+    const to=other(from),phrase=field(from).value.trim()
+    if(!phrase) return guidance()
     report('Translating to '+names[to]+'…')
     let result
-    try {result=await engine.translate(from,to,phrase,signal,native)}
+    try {result=from===to?phrase:await engine.translate(from,to,phrase,signal,native)}
     catch(e) {
       if(!native || signal.aborted) throw e
       failedNative.add(from+'translate')
@@ -162,6 +175,10 @@ export function translator(root) {
     }
     signal.throwIfAborted()
     if(!result?.trim()) throw Error('No translation found. Check the text and try again.')
+    if(shared){
+      shared.send(result.trim(),phrase)
+      return 'Sent in '+names[to]+'.'
+    }
     sides[to].field.value=result.trim()
     sides[to].field.scrollTop=0
     update()
@@ -173,7 +190,8 @@ export function translator(root) {
     if(mic && (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia))
       throw Error('The microphone requires HTTPS and a supported browser. You can also type.')
     const to=other(lang)
-    const [native,speech]=await Promise.all([canUse(lang,'translate'),mic && canUse(lang,'mic')])
+    if(!to) return guidance()
+    const [native,speech]=await Promise.all([lang!==to&&canUse(lang,'translate'),mic && canUse(lang,'mic')])
     signal.throwIfAborted()
     const needs=[]
     if(!native && (!mic || !review.checked)) needs.push(...modelIds(lang,to))
@@ -181,7 +199,7 @@ export function translator(root) {
       if(!micPack(lang)) throw Error('No local microphone model for '+names[lang]+'. Type your phrase instead.')
       needs.push(micPack(lang))
     }
-    const output=mic && !review.checked && autoplay.checked && voiceFor(to).pack
+    const output=!shared && mic && !review.checked && autoplay.checked && voiceFor(to).pack
     if(needs.length || output) await packs.ensure(needs,signal,report,output)
     signal.throwIfAborted()
     if(!mic) return translate(task,signal,report,lang,native)
@@ -211,11 +229,11 @@ export function translator(root) {
     }
     signal.throwIfAborted()
     if(!phrase) throw Error('No speech detected. Move closer and try again.')
-    sides[lang].field.value=phrase
-    sides[lang].field.scrollTop=0
-    sides[to].field.value=''
+    field(lang).value=phrase
+    field(lang).scrollTop=0
+    if(!shared) sides[to].field.value=''
     update()
-    if(review.checked) return 'Check the words, then tap the arrow.'
+    if(review.checked) return shared?'Check the words, then select Translate and send.':'Check the words, then tap the arrow.'
     return translate(task,signal,report,lang,native)
   }
 
@@ -257,6 +275,60 @@ export function translator(root) {
   const initial=saved('translator-pair')?.split(',')
   setPair(initial?.length===2 && initial[0]!==initial[1] && initial.every(l=>languages.includes(l))?initial:['hi','en'])
 
+  function pairingPanel(show){
+    slot.hidden=!show
+    mode.textContent=connection?(shared?'Use one device':'Translate together'):show?'Close pairing':'Pair devices'
+  }
+  function playReply(lang,text,button,automatic){
+    if(automatic&&(turn||settings.open||prompt.open)) return
+    if(turn?.replay===button) return reset()
+    if(turn) reset()
+    if(!automatic) audio.unlock()
+    run((task,signal,report)=>{
+      task.replay=button
+      update()
+      return speak(task,signal,report,lang,automatic,text)
+    })
+  }
+  function changeMode(together){
+    reset()
+    if(settings.open) settings.close()
+    if(shared){
+      panels[0].panel.after(feedback)
+      shared.close()
+      shared=null
+    }
+    flip.hidden=pair.hidden=autoplay.closest('label').hidden=together
+    const clear=find('[data-action=clear]')
+    clear.title=together?'Clear messages on this device':'Clear conversation'
+    clear.setAttribute('aria-label',clear.title)
+    if(together){
+      const {channel,host}=connection
+      const preferred=saved('translator-language')
+      const lang=languages.includes(preferred)?preferred:panels[host?0:1].select.value
+      shared=partner(channel,lang,{
+        changed(next){
+          if(next) remember('translator-language',next)
+          failedNative.clear()
+          reset()
+          if(settings.open) packs.refresh().catch(()=>{})
+        },
+        edit:reset,play:playReply,
+        audio(on){
+          if(on) audio.unlock()
+          else if(turn?.replay) reset()
+        }
+      })
+      pair.after(shared.ui.box)
+      shared.ui.panel.before(feedback)
+      shared.start()
+    }
+    pairingPanel(!!connection)
+    update()
+    status()
+  }
+
+  review.onchange=update
   settings.onclose=()=>{if(turn?.preview) reset()}
   voices.onchange=event=>{
     if(turn?.preview) reset()
@@ -270,9 +342,18 @@ export function translator(root) {
 
   root.addEventListener('click',event=>{
     const button=event.target.closest('button')
-    if(!button) return
+    if(!button?.dataset.action) return
     const {action,id}=button.dataset
     const lang=button.closest('[data-lang]')?.dataset.lang
+    if(action==='pair'){
+      if(connection) changeMode(!shared)
+      else{
+        reset()
+        if(!slot.hidden) cancelPairing()
+        pairingPanel(slot.hidden)
+      }
+      return
+    }
     if(action==='download' || action==='decline') {
       if(action==='download') audio.unlock()
       prompt.close(action==='download'?'ok':'cancel')
@@ -291,16 +372,20 @@ export function translator(root) {
       return
     }
     if(action==='clear' || action==='cancel') {
-      if(action==='clear') for(const side of Object.values(sides)) side.field.value=''
+      if(action==='clear'){
+        if(shared) shared.clear()
+        else for(const side of Object.values(sides)) side.field.value=''
+      }
       reset()
       return
     }
     if(action==='settings') {
       reset()
-      const langs=Object.keys(sides)
+      const langs=ownLanguages()
       voices.innerHTML=langs.map(l=>settingsVoice(l,selected(l))).join('')
       const notes=[]
-      if(!langs.includes('en')) notes.push('Language packs translate through English.')
+      if(!langs.includes('en')&&(!shared||shared.target&&shared.target!=='en'&&shared.target!==shared.lang))
+        notes.push('Language packs translate through English.')
       if(langs.some(l=>['as','or','pa'].includes(l))) notes.push('Indic Translate Mini is experimental. Check important translations.')
       if(langs.includes('ug')) notes.push('Uyghur input requires typing or installed on-device speech recognition.')
       find('.tr-route').textContent=notes.join(' ')
@@ -333,7 +418,7 @@ export function translator(root) {
     }
     if(action==='play' && turn?.playing===lang) {reset();return}
     if(turn) reset()
-    if(action!=='go' || autoplay.checked) audio.unlock()
+    if(action!=='go' || !shared&&autoplay.checked) audio.unlock()
     if(action==='play') run((...args)=>speak(...args,lang))
     else run((...args)=>start(...args,lang,action==='mic'))
   })
@@ -346,9 +431,19 @@ export function translator(root) {
   }
   window.addEventListener('pagehide',suspend)
   document.addEventListener('visibilitychange',()=>{if(document.hidden) suspend()})
+  function disconnect(){
+    if(!connection) return
+    connection=null
+    changeMode(false)
+    status('Disconnected. Translator is back in one-device mode.')
+  }
   return {
-    resume() {active=true;localVoice('en');reset()},
+    resume() {active=true;localVoice('en');pairingPanel(false);reset()},
+    showPairing(){pairingPanel(true)},
+    connect(link){connection=link;changeMode(true)},
+    disconnect,
     cancel() {
+      disconnect()
       suspend()
       active=false
       if(settings.open) settings.close()

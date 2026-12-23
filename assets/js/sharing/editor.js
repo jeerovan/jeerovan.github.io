@@ -39,13 +39,13 @@ function controls(root,key){
 }
 const closeStream=stream=>stream?.getTracks().forEach(track=>track.stop())
 
-export function videoSharing(sections){
+export function videoSharing(sections,whiteboard){
   const views={screen:controls(sections.screen,'screen'),camera:controls(sections.camera,'camera')}
-  const call=privateCall(sections.call)
+  const call=privateCall(sections.call,whiteboard)
   const mediaKey=name=>name==='call'||Object.hasOwn(views,name)?name:''
-  let key='',peer='',ui,link,video,audio,connection,host,failed=false,flow,sequence=0
+  let key='',peer='',ui,link,video,audio,presentation,connection,host,failed=false,flow,sequence=0
   function render(message='',error=false){
-    if(key==='call') return call.update({link,pc:connection,host,video,audio,same:peer===key,failed})
+    if(key==='call') return call.update({link,pc:connection,host,video,audio,presentation,same:peer===key,failed})
     if(!ui) return
     ui.box.hidden=!link
     if(!link) return
@@ -293,7 +293,7 @@ export function videoSharing(sections){
     connection=pc
     link=videoLink(pc,channel,host,{
       message,
-      ready(pair,sound){video=pair;audio=sound;render()},
+      ready(pair,sound,display){video=pair;audio=sound;presentation=display;render()},
       failed(){failed=true;end('',false)}
     })
     announce()
@@ -302,7 +302,7 @@ export function videoSharing(sections){
     end('',false)
     call.leave(false)
     link?.close()
-    link=video=audio=connection=null
+    link=video=audio=presentation=connection=null
     peer=''
     failed=false
     for(const view of Object.values(views)) view.box.hidden=true

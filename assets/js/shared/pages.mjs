@@ -9,13 +9,15 @@ export const pages = {
   call: {
     path:'/private-video-call/',label:'Private Video Call',name:'Jeerovan Private Video Call',connected:true,
     title:'Private Video Call Online | Free One-to-One Video Chat | Jeerovan',
-    summary:'Talk face to face or by voice over a direct connection between two browsers.',
-    description:'Make a private video call in your browser without an account. Pair two devices, switch to voice only or move the video anywhere in the call window.',
-    online:'Cloudflare helps pair the browsers. Audio and video travel directly between you over an encrypted connection. There is no media relay or recording service.',
+    summary:'Call, chat, share your screen and draw together over a direct connection.',
+    description:'Make a free private video call in your browser. Chat, share a screen, draw together on a whiteboard or switch to voice only. No account needed.',
+    online:'Cloudflare helps pair the browsers. Audio, video, screen, chat and drawings travel directly between you over an encrypted connection.',
     guide:['How to make a private video call',
       'Open Private Video Call in both paired tabs. To pair for the first time, create an invitation and share the link privately or scan the QR code. Compare the six digits before confirming.',
       'Choose your camera and mic settings independently. Select Start call on one device and Answer on the other. Each person controls their own permissions. Leave both off to watch and listen.',
-      'Drag the smaller picture or focus it and use the arrow keys. Use Swap views to see the other person in the large picture.',
+      'Drag the smaller picture or focus it and use the arrow keys. Use Swap views to see the other person in the large picture. Where available, PiP opens their camera in a floating picture-in-picture window.',
+      'Select Share screen and choose a tab, window or screen. The other person selects View screen before sharing starts. Both cameras and microphones stay under your control. System audio stays off.',
+      'Select Whiteboard to draw on the same board as the Shared Whiteboard tool. Save a PNG before disconnecting. Open Chat for text messages. Messages clear when the call ends.',
       'Video quality adjusts automatically to leave room for speech when bandwidth drops. If a direct connection is unavailable, try a different network.',
       'Select End call or leave this tool to stop the call for both people. The devices stay paired until you disconnect or close the tab.']
   },
@@ -376,16 +378,20 @@ export const pages = {
     description:'Extract text from images and scanned PDFs in over 100 languages with on-device OCR. Review uncertain words and download a searchable PDF.'
   },
   translator: {
-    path:'/voice-and-text-translator/',label:'Translator',name:'Voice and Text Translator',
+    path:'/voice-and-text-translator/',label:'Translator',name:'Voice and Text Translator',connected:true,
     title:'Voice and Text Translator in 61 Languages | Jeerovan',
-    summary:'Translate between 61 languages on one device.',
-    description:'Translate text between 61 languages in your browser. Speak and listen in supported languages, including English and Hindi. Download only the models you need.',
-    guide:['How to translate a conversation on one device',
+    summary:'Translate between 61 languages on one device or across a pair of devices.',
+    description:'Translate text in 61 languages. Speak and listen in supported languages on one phone or pair two devices so each person can use their own language.',
+    online:'Translation runs on your device. Optional pairing uses Cloudflare to connect you. The two devices exchange language choices and translated text directly.',
+    guide:['How to translate a conversation on one or two devices',
+      'For two devices, open Translator in both paired tabs. To start a new connection, select Pair devices and share the invitation privately. Compare the six digits on both screens before connecting.',
+      'Each person chooses their own language. Type and select Translate and send, or use the microphone to translate and send after speaking. Only the translated text goes to your partner. If both languages match, your words go through unchanged.',
+      'Use the speaker on a reply to hear it or enable Speak replies for automatic playback. Your drafts and microphone audio stay on your device. Select Use one device to pause sharing without disconnecting.',
       'Select a language for each person. Selecting the other person’s language swaps the panels. Use Face to face to turn the upper half toward the other person.',
       'Tap a microphone, speak one short phrase and pause. Tap Stop to finish early. You can also type or correct the words and tap the arrow to translate. Use review mode to check names and numbers before translating.',
       'Tap a speaker to hear that side. In Settings, preview a voice for each language. One Mithi download includes ten voices for Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. Other languages offer Piper, basic or installed voices where available.',
       'All 61 languages support text. Microphone and playback options vary by language and device. Downloaded models translate through English when neither language is English. Check important translations, especially for experimental Assamese, Odia and Punjabi models.',
-      'Change playback speed or remove saved language files in Settings. Downloads need a connection and may need to be repeated if the browser clears its storage. Your speech and text stay on this device.']
+      'Change playback speed or remove saved language files in Settings. Downloads need a connection and may need to be repeated if the browser clears its storage.']
   },
   transcription: {
     path:'/audio-video-transcription/',label:'Transcription',name:'Jeerovan Audio and Video Transcription',

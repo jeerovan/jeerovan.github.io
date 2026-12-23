@@ -40,7 +40,54 @@
   color: #fff; border-color: #a63031; background: #a63031
 }
 .call-controls [data-stop]:enabled:hover { background: #852326 }
-.call-room .call-options { justify-content: center }
+.call-room .call-options { justify-content: center; gap: 6px }
+.call-options button { padding: 8px; font-size: .91rem; gap: 5px; flex: 1 0 auto }
+.call-options button[aria-pressed=true]::before { content: none }
+.call-options [data-count] {
+  padding: 2px 5px; background: var(--action); color: var(--surface); border-radius: 12px; font-size: .75rem
+}
+.call-options [data-board] i { width: 9px; height: 9px; border-radius: 50%; background: #ce8730 }
+.call-room .call-share:not(:has(> :not([hidden]))),.call-room.with-panel #call-move { display: none }
+.call-share .screen-message { flex: 1 1 12rem }
+.call-share:has([data-view]:not([hidden])) {
+  background: var(--selected); border-radius: 8px; padding: 10px
+}
+.call-share:has([data-view]:not([hidden])) small { color: var(--ink); font-weight: 600 }
+.call-share [data-end-share] { color: var(--error); border-color: currentColor }
+.call-presentation video { display: block; width: 100%; max-height: 65vh; object-fit: contain; background: #152620; border-radius: 8px }
+.call-presentation video:fullscreen { max-height: none; height: 100% }
+.call-presentation .row { justify-content: center }
+.call-presentation button { margin-top: 8px }
+.call-room.with-panel .call-stage {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  height: clamp(92px,15vh,140px); aspect-ratio: auto; border-width: 4px
+}
+.with-panel .call-stage .call-tile {
+  position: relative; inset: auto; width: 100%; height: 100%; min-height: 0;
+  transform: none; border: 0; box-shadow: none; background: #203d38; cursor: auto; touch-action: auto
+}
+.with-panel .call-avatar { margin-bottom: 20px; font-size: .8rem }
+.with-panel .call-avatar svg { display: none }
+.call-chat { display: grid; gap: 10px }
+.call-chat [role=log] {
+  max-height: min(38vh,340px); overflow: auto; display: flex; flex-direction: column; gap: 10px;
+  overscroll-behavior-y: contain; padding: 2px 4px; align-items: flex-start
+}
+.call-chat [role=log]:empty { display: none }
+.call-chat [role=log] > div {
+  padding: 7px 12px 10px; background: var(--inset); border-radius: 12px 12px 12px 2px;
+  max-width: 90%; flex-shrink: 0; overflow-wrap: anywhere
+}
+.call-chat [role=log] .mine { align-self: flex-end; background: var(--selected); border-radius: 12px 12px 2px }
+.call-chat [role=log] small { font-weight: 600; color: var(--action) }
+.call-chat [role=log] p { color: var(--ink); white-space: pre-wrap }
+.call-chat form { display: flex; gap: 8px; align-items: stretch }
+.call-chat textarea {
+  flex: 1; border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  resize: vertical; padding: 10px; border-radius: 7px; font: inherit; min-height: 48px
+}
+.call-room .call-board .drawing-actions { flex-wrap: wrap }
+.call-room .call-board .drawing button { gap: 0 }
 .call-room #call-move { text-align: center }
 @media (max-width: 560px) {
   .private-call .call-stage { aspect-ratio: 4 / 5 }
@@ -49,6 +96,22 @@
   .call-controls button[aria-pressed] { flex: 1 0 45% }
   .call-room .call-heading { gap: 6px }
   .call-room .call-quality { font-size: .75rem }
+  .call-options button { font-size: .875rem; padding: 7px 5px }
+  .call-options svg { width: 18px; height: 18px }
+  .call-room .call-board .pens { gap: 2px; flex-wrap: wrap }
+  .call-room .call-board .pens button { min-width: 38px; padding-inline: 5px }
+  .call-room .call-board .inks button { min-width: 34px }
+  .call-room .call-board .inks input[type=color] { margin-inline: 2px }
+  .call-room.with-panel { gap: 9px }
+  .with-panel .call-controls { gap: 5px }
+  .with-panel .call-controls button[aria-pressed] { flex: 1 0 auto }
+  .with-panel .call-controls button { font-size: .875rem }
+  .call-room .call-share .screen-message { flex-basis: 7.5rem }
+  .call-share button { flex: 1 0 auto }
+  .call-share:has([data-view]:not([hidden])) .screen-message { flex-basis: 100% }
+}
+@media (max-width: 390px) {
+  .with-panel .call-controls svg { display: none }
 }
 @media (max-height: 500px) {
   .floating .call-avatar svg { display: none }

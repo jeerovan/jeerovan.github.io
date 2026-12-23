@@ -65,7 +65,7 @@ export function sharedWhiteboard(root){
 
   // Cache the finished layer so moving a pointer only redraws live strokes.
   function render(){
-    if(root.hidden||!state) return
+    if(board.parentElement.hidden||!state) return
     if(canvas.width!==width){
       canvas.width=base.width=width
       canvas.height=base.height=height
@@ -86,7 +86,7 @@ export function sharedWhiteboard(root){
     save.disabled=clear.disabled=!state.history.some(list=>list.length)&&!state.active.some(Boolean)
   }
   function schedule(){
-    if(!root.hidden&&!frame) frame=requestAnimationFrame(()=>{
+    if(!board.parentElement.hidden&&!frame) frame=requestAnimationFrame(()=>{
       frame=null
       flush()
       render()
@@ -190,5 +190,11 @@ export function sharedWhiteboard(root){
     board.hidden=true
     canvas.width=canvas.height=base.width=base.height=1
   }
-  return {ready,disconnect,show:render,hide:finish}
+  // The call and standalone tool share one canvas, history and ordered channel.
+  function mount(container=root){
+    finish()
+    container.append(board)
+    render()
+  }
+  return {ready,disconnect,show:render,hide:finish,mount}
 }

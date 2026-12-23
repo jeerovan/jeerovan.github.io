@@ -2,7 +2,7 @@
 // existing connection. Its offer and answer travel over the data channel.
 // No capture device or track is opened during negotiation.
 export function videoLink(pc,channel,host,events){
-  let stage='idle',timer,video,audio
+  let stage='idle',timer,video,audio,presentation
   function send(type,fields={}){
     if(channel.readyState==='open') channel.send(JSON.stringify({type,...fields}))
   }
@@ -23,6 +23,7 @@ export function videoLink(pc,channel,host,events){
     try{
       video=pc.addTransceiver('video',{direction:'sendrecv'})
       audio=pc.addTransceiver('audio',{direction:'sendrecv'})
+      presentation=pc.addTransceiver('video',{direction:'sendrecv'})
       await pc.setLocalDescription(await pc.createOffer())
       if(stage==='negotiating') send('offer',{sdp:pc.localDescription.sdp})
     }catch{fail()}
@@ -33,22 +34,26 @@ export function videoLink(pc,channel,host,events){
     const fingerprint=pc.remoteDescription.sdp.match(/^a=fingerprint:sha-256 .+$/im)?.[0]
     const prints=typeof sdp==='string'&&sdp.match(/^a=fingerprint:.+$/gmi)
     if(!prints||!fingerprint||!prints.every(line=>line===fingerprint)||
-       !/^m=application /m.test(sdp)||!/^m=video /m.test(sdp)||!/^m=audio /m.test(sdp)||
-       sdp.match(/^m=/gm).length!==3||/\btyp\s+relay\b/i.test(sdp)) return fail()
+       !/^m=application /m.test(sdp)||!/^m=audio /m.test(sdp)||sdp.match(/^m=video /gm)?.length!==2||
+       sdp.match(/^m=/gm).length!==4||/\btyp\s+relay\b/i.test(sdp)) return fail()
     if(!host) wait()
     await pc.setRemoteDescription({type,sdp})
     if(!host){
-      video=pc.getTransceivers().find(t=>t.receiver.track.kind==='video')
+      // Use the offer's MID order for the two video tracks on both browsers.
+      const mids=sdp.split(/^m=video /m).slice(1).map(part=>part.match(/^a=mid:(\S+)/m)?.[1])
+      const byMid=mid=>pc.getTransceivers().find(t=>t.mid===mid&&t.receiver.track.kind==='video')
+      video=byMid(mids[0])
+      presentation=byMid(mids[1])
       audio=pc.getTransceivers().find(t=>t.receiver.track.kind==='audio')
-      video.direction=audio.direction='sendrecv'
+      video.direction=audio.direction=presentation.direction='sendrecv'
       await pc.setLocalDescription(await pc.createAnswer())
       if(stage==='negotiating') send('answer',{sdp:pc.localDescription.sdp})
     }
     if(stage!=='negotiating') return
-    if(video.currentDirection!=='sendrecv'||audio.currentDirection!=='sendrecv') return fail()
+    if([video,audio,presentation].some(t=>t.currentDirection!=='sendrecv')) return fail()
     clearTimeout(timer)
     stage='ready'
-    events.ready(video,audio)
+    events.ready(video,audio,presentation)
   }
   let queue=Promise.resolve()
   channel.onmessage=({data})=>{

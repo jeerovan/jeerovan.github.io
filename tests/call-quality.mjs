@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {chooseQuality} from '../assets/js/call/quality.mjs'
+import {autoQuality,chooseQuality} from '../assets/js/call/quality.mjs'
 
 function report(bitrate,rtt=.08,loss=0){
   return new Map([
@@ -23,3 +23,32 @@ assert.equal(chooseQuality(state,report(260000)).level,1)
 assert.equal(chooseQuality(state,report(undefined,.08,.01)).level,3)
 assert.equal(chooseQuality(state,new Map()).level,3)
 console.log('Quality policy passed for bandwidth, loss, delay, recovery and unavailable estimates.')
+
+function media(){
+  let encoding={}
+  return {sender:{
+    track:{},
+    getParameters(){return {encodings:[{...encoding}]}},
+    async setParameters(params){encoding=params.encodings[0]}
+  }}
+}
+const video=media(),audio=media(),presentation=media()
+const settings=track=>track.sender.getParameters().encodings[0]
+let rate=600000
+const pc={async getStats(){return report(rate)}}
+const control=autoQuality({pc,video,audio,presentation},()=>{})
+try{
+  await control.adjust()
+  assert.equal(settings(audio).priority,'high')
+  assert.equal(settings(video).maxBitrate+settings(presentation).maxBitrate,680000)
+  assert.ok(settings(video).maxBitrate<settings(presentation).maxBitrate)
+  assert.equal(settings(presentation).scaleResolutionDownBy,1)
+  rate=100000
+  await control.adjust()
+  assert.equal(settings(video).maxBitrate+settings(presentation).maxBitrate,65000)
+  presentation.sender.track=null
+  await control.adjust()
+  assert.equal(settings(video).maxBitrate,65000)
+}finally{control.stop()}
+for(const media of [audio,video,presentation]) assert.deepEqual(settings(media),{})
+console.log('Camera and screen share one video budget and restore sender settings after a call.')
