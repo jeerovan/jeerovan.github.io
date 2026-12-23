@@ -59,6 +59,7 @@ let transcription,subtitles,studio,dubbing,separator
 const localEditors={}
 const handoffs={sounds:sendMix,noise:sendRecording,recorder:sendRecording,fill:()=>signature?.currentImage(),upscale:editImage,remover:editImage}
 const openLocal={
+  transfer:async()=> (await import('../transfer/editor.js')).fileTransfer,
   podcasts:async()=> (await import('../podcasts/editor.js')).podcasts,
   sounds:async()=> (await import('../sounds/editor.js')).sounds,
   wildlife:async()=> (await import('../wildlife/editor.js')).wildlife,

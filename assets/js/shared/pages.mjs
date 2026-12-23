@@ -6,6 +6,18 @@ export const pages = {
     title:'Free Image, PDF, QR and Text Tools | Jeerovan',
     description:'Edit images and PDFs, record audio, create QR codes, compare gold and silver prices, convert currencies and check the weather with free browser tools.'
   },
+  transfer: {
+    path:'/file-transfer/',label:'File Transfer',name:'Jeerovan File Transfer',
+    title:'Free File Transfer Between Devices | Send Files Directly | Jeerovan',
+    summary:'Pair two devices and send files directly with a QR code or link.',
+    description:'Transfer files directly between phones and computers. Pair with a QR code, link or one-time code and send files without an account or cloud storage.',
+    online:'Cloudflare helps the browsers connect. File names and contents travel directly between the paired devices.',
+    guide:['How to transfer files between two devices',
+      'Create an invitation on one device. On the other, select Scan QR code or Choose QR image, then select Join. You can also open the link or type the code. Invitations expire after five minutes.',
+      'Check that the six digits match on both screens before confirming. Only connect with someone you trust. Each device can learn the other’s IP address.',
+      'Choose files on either device. The other person reviews the names and sizes before accepting. Keep both tabs open and save the received files before leaving.',
+      'Cloudflare handles pairing and network discovery. Files travel directly over encrypted WebRTC. Networks that block direct connections require a different network or shared Wi-Fi.']
+  },
   podcasts: {
     path:'/world-podcasts/',label:'World Podcasts',name:'Jeerovan World Podcasts',
     title:'World Podcasts | Discover Free Podcasts and Play RSS Feeds | Jeerovan',
@@ -516,6 +528,12 @@ export function metadata(key) {
 }
 
 export const icons = {
+  transfer: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round">
+    <rect x="4" y="10" width="49" height="39" rx="5"/><path d="M28 49v10m-13 0h26" fill="none" stroke-width="3"/>
+    <rect x="57" y="24" width="27" height="48" rx="5" fill="#ebca83"/>
+    <rect x="21" y="21" width="48" height="32" rx="7" fill="var(--surface)"/>
+    <path d="M31 31h26l-6-6m8 18H33l6 6m29 17h5" fill="none" stroke-width="3"/>
+  </svg>`,
   podcasts: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round"><rect x="32" y="5" width="24" height="44" rx="12" fill="#ebca83"/><path d="M24 33a20 20 0 0 0 40 0M44 53v17M30 71h28M19 15q-12 15 0 30m50-30q12 15 0 30M10 8Q-6 30 10 52M78 8q16 22 0 44M33 18h8m6 0h8m-22 8h8m6 0h8" fill="none" stroke-width="3"/></svg>`,
   sounds: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round"><circle cx="44" cy="40" r="35"/><path d="M16 40h6m4-12v24m9-34v44m9-32v20m9-26v32m9-23v14m4-7h6" fill="none" stroke-width="4"/></svg>`,
   wildlife: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round"><path d="M41 33Q13 2 6 15q-5 20 17 29C2 63 23 80 40 54m7-21Q75 2 82 15q5 20-17 29c21 19 0 36-17 10" fill="#ebca83"/><path d="M42 27q0-9-7-13m11 13q0-9 7-13M17 26l20 15m34-15L51 41M26 58l11-9m25 9-11-9" fill="none"/><ellipse cx="44" cy="43" rx="5" ry="20" fill="var(--action)"/></svg>`,
@@ -703,5 +721,5 @@ export function homeContent() {
   return `<div class="choices">
         ${cards.join('\n        ')}
       </div>
-      <p>Free to use in your browser. Your files stay on your device.</p>`
+      <p>Free to use in your browser. Files stay on your device unless you choose to share them.</p>`
 }
