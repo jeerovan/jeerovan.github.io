@@ -197,7 +197,7 @@ function display() {
   heading.innerHTML = pageHeading(next)
   for (const [key,section] of Object.entries(sections)) section.hidden = next !== key
   if(connectionHub) connectionHub.show(next)
-  else if(next==='clipboard'||next==='transfer'){
+  else if(pages[next].connected){
     import('../connect/hub.js').then(({connectedTools})=>{
       if(current!==next||connectionHub) return
       connectionHub=connectedTools(sections)

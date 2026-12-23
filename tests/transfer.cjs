@@ -65,38 +65,48 @@ async function run(browser){
   await guest.getByText(/not an invitation/).waitFor()
   assert.equal(await guest.getByLabel('Invitation code').inputValue(),'')
   assert.equal(guest.url(),url)
-  await read(choose,file,false)
-  await guest.getByText(/Invitation scanned/).waitFor()
-  assert.equal(await guest.getByLabel('Invitation code').inputValue(),link.split('=')[1])
-  await guest.reload()
-  if(await guest.evaluate(()=>!!navigator.mediaDevices?.getUserMedia)){
-    await guest.evaluate(src=>{
+  const live=await guest.evaluate(()=>!!navigator.mediaDevices?.getUserMedia)
+  if(live){
+    await guest.evaluate(()=>{
       navigator.mediaDevices.getUserMedia=async options=>{
         window.scanOptions=options
-        const pic=new Image()
-        pic.src=src
-        await pic.decode()
         const canvas=document.createElement('canvas')
-        canvas.width=canvas.height=pic.width
-        const stream=canvas.captureStream(5)
+        canvas.width=canvas.height=384
+        // Publish each change, including frames drawn right after playback starts.
+        const stream=canvas.captureStream()
         window.scanTrack=stream.getVideoTracks()[0]
-        canvas.getContext('2d').drawImage(pic,0,0)
+        const ctx=canvas.getContext('2d')
+        ctx.fillStyle='#fff'
+        ctx.fillRect(0,0,384,384)
+        window.showCode=async src=>{
+          const pic=new Image()
+          pic.src=src
+          await pic.decode()
+          ctx.fillRect(0,0,384,384)
+          ctx.drawImage(pic,(canvas.width-pic.width)/2,(canvas.height-pic.height)/2)
+        }
         return stream
       }
-    },image)
+    })
     await scan.click()
-    await guest.getByText(/Invitation scanned/).waitFor()
-    assert.equal(await guest.evaluate(()=>window.scanOptions.video.facingMode.ideal),'environment')
+    await guest.getByText(/Center the invitation/).waitFor()
+    await press(guest,'Cancel')
     assert.equal(await guest.evaluate(()=>window.scanTrack.readyState),'ended')
+    await scan.click()
+    await guest.getByText(/Center the invitation/).waitFor()
+    assert.equal(await guest.evaluate(()=>window.scanOptions.video.facingMode.ideal),'environment')
+    await guest.evaluate(src=>window.showCode(src),'data:image/png;base64,'+unrelated)
+    await guest.getByText(/not an invitation/).waitFor()
+    assert.equal(await guest.evaluate(()=>window.scanTrack.readyState),'live')
+    assert.equal(sockets.length,1)
+    await guest.evaluate(src=>window.showCode(src),image)
   }else{
     await read(scan,file,true)
-    await guest.getByText(/Invitation scanned/).waitFor()
   }
-  assert.equal(await guest.getByLabel('Invitation code').inputValue(),link.split('=')[1])
-  assert.equal(sockets.length,1)
-  console.log('Photo and QR image scan, retry and explicit join passed')
-  await press(guest,'Join')
   const digits=await host.locator('.transfer .digits:visible').innerText({timeout:35000})
+  if(live) assert.equal(await guest.evaluate(()=>window.scanTrack.readyState),'ended')
+  assert.equal(sockets.length,2)
+  console.log('QR validation, automatic pairing and camera cleanup passed')
   assert.match(digits,/^\d{3} \d{3}$/)
   assert.equal(await guest.locator('.transfer .digits:visible').innerText(),digits)
   await press(host,'Codes match')

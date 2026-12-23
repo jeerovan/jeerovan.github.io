@@ -1,10 +1,11 @@
 # Jeerovan Connect
 
 Cloudflare runs only the pairing service. The static site loads
-`assets/js/connect/hub.js` when either connected tool opens. One verified
-WebRTC connection carries separate ordered channels for File Transfer and
-Shared Clipboard. Both receivers stay active during navigation in the same
-tab. Disconnecting, reloading or closing the tab ends both channels.
+`assets/js/connect/hub.js` when a connected tool opens. One verified
+WebRTC connection carries separate ordered channels for File Transfer,
+Shared Clipboard and Shared Whiteboard. All receivers stay active during
+navigation in the same tab. Disconnecting, reloading or closing the tab
+ends the connection.
 
 ## Environments
 
@@ -41,6 +42,7 @@ and omit `--remote` from the first two checks below.
 node tests/connect.cjs --remote --expiry
 node tests/transfer.cjs --remote --large
 node tests/clipboard.cjs
+node tests/whiteboard.cjs
 node tests/connect-origins.cjs --production
 ```
 

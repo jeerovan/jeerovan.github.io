@@ -36,8 +36,6 @@ async function run(browser){
   await b.goto(base+transfer)
   const [picker]=await Promise.all([b.waitForEvent('filechooser'),press(b,'Choose QR image')])
   await picker.setFiles({name:'join.png',mimeType:'image/png',buffer:Buffer.from(qr,'base64')})
-  await b.getByText(/Invitation scanned/).waitFor()
-  await press(b,'Join')
   const digits=page=>page.locator('.digits:visible').innerText({timeout:35000})
   assert.equal(await digits(a),await digits(b))
   await press(a,'Codes match')

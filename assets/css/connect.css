@@ -13,7 +13,7 @@
 .connected-tool .scan-actions button { padding: 8px 6px }
 .connected-tool .pair video { display: block; width: 100%; max-height: 55vh; border-radius: 8px; background: var(--ink) }
 .connected-tool .inviting { flex-direction: row; align-items: center; gap: 22px }
-.connected-tool canvas { width: 38%; max-width: 224px; height: auto; border-radius: 6px }
+.pair .inviting canvas { width: 38%; max-width: 224px; height: auto; border-radius: 6px }
 .connected-tool .inviting div { flex: 1 }
 .connected-tool .invite-link { flex: 1; min-width: 7rem; color: var(--secondary); font-size: .9rem }
 .connected-tool .invite-code,.connected-tool .digits {
@@ -30,5 +30,5 @@
   .pair .pair-status span { flex-basis: 8rem; font-size: .9rem }
   .connected-tool .data-grid { grid-template-columns: 1fr; gap: 12px }
   .connected-tool .inviting { flex-direction: column; text-align: center; gap: 14px }
-  .connected-tool canvas { width: min(100%,192px) }
+  .pair .inviting canvas { width: min(100%,192px) }
 }

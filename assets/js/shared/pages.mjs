@@ -6,26 +6,40 @@ export const pages = {
     title:'Free Image, PDF, QR and Text Tools | Jeerovan',
     description:'Edit images and PDFs, record audio, create QR codes, compare gold and silver prices, convert currencies and check the weather with free browser tools.'
   },
+  whiteboard: {
+    path:'/shared-whiteboard/',label:'Shared Whiteboard',name:'Jeerovan Shared Whiteboard',connected:true,
+    title:'Shared Whiteboard | Draw Together Online for Free | Jeerovan',
+    summary:'Draw together in real time and save your sketch as a PNG.',
+    description:'Share a free online whiteboard between two devices. Pair with a QR code, draw together with pens and shapes, and save a PNG without an account.',
+    online:'Cloudflare helps pair the browsers. Drawing updates travel directly between the two devices over an encrypted connection.',
+    guide:['How to draw together on a shared whiteboard',
+      'Create an invitation and scan the QR code on the other device. Pairing starts automatically. Compare the six digits before confirming on both devices. If you already paired in File Transfer or Shared Clipboard, open the board from Home in the same tab.',
+      'Use a mouse, finger or stylus. Pick a color and thickness, then draw freehand or drag to make a line, arrow, rectangle or ellipse. Both people can draw at once.',
+      'Undo and Redo affect your own marks. The eraser works on either person’s drawing. Clear removes the whole board for both people after you confirm.',
+      'Use Save PNG to keep a copy before disconnecting. The board stays in memory as you switch tools in this tab and clears when either device disconnects, reloads or closes the tab.']
+  },
   clipboard: {
+    connected:true,
     path:'/shared-clipboard/',label:'Shared Clipboard',name:'Jeerovan Shared Clipboard',
     title:'Shared Clipboard | Copy Text & Links Between Devices | Jeerovan',
     summary:'Paste text or a link on one device and copy it on another.',
     description:'Share text and links between your phone and computer. Pair with a QR code, then type or paste in one browser to see the same text in the other.',
     online:'Cloudflare helps pair your devices. Shared text travels directly between the two browsers over an encrypted connection.',
     guide:['How to share a clipboard between devices',
-      'Open Shared Clipboard or File Transfer on each device. Create an invitation on one, then scan its QR code or enter the code on the other. Select Join and check the six digits on both screens.',
+      'Create an invitation on one device. On the other, scan the QR code to start pairing automatically, or enter the invitation code and select Join. Check the six digits on both screens before confirming.',
       'Paste or type plain text or a link in the box. Changes appear automatically on both devices. For images or documents, open File Transfer from Home in the same tab.',
       'Select Copy on the other device. If the browser blocks clipboard access, use the Copy command on the selected text. Only the text in the box is shared.',
       'Clear empties the box on both devices. Disconnecting, reloading or closing the tab also clears the shared text. Anything already copied to your device stays there.']
   },
   transfer: {
+    connected:true,
     path:'/file-transfer/',label:'File Transfer',name:'Jeerovan File Transfer',
     title:'Free File Transfer Between Devices | Send Files Directly | Jeerovan',
     summary:'Pair two devices and send files directly with a QR code or link.',
     description:'Transfer files directly between phones and computers. Pair with a QR code, link or one-time code and send files without an account or cloud storage.',
     online:'Cloudflare helps the browsers connect. File names and contents travel directly between the paired devices.',
     guide:['How to transfer files between two devices',
-      'Create an invitation on one device. On the other, select Scan QR code or Choose QR image, then select Join. You can also open the link or type the code. Invitations expire after five minutes.',
+      'Create an invitation on one device. On the other, scan the QR code or choose a QR image to start pairing automatically. If you open the link or type the code, select Join. Invitations expire after five minutes.',
       'Check that the six digits match on both screens before confirming. Only connect with someone you trust. Each device can learn the other’s IP address.',
       'Choose files on either device. The other person reviews the names and sizes before accepting. You can switch to Shared Clipboard in the same tab while files transfer.',
       'Keep both tabs open and screens awake. Save received files before closing or reloading. Select Disconnect on either device to end sharing for both tools.',
@@ -541,6 +555,14 @@ export function metadata(key) {
 }
 
 export const icons = {
+  whiteboard: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round">
+    <path d="M44 8v64m-6-12L24 74m26-14 14 14" fill="none" stroke-width="3"/>
+    <rect x="6" y="12" width="76" height="47" rx="5" fill="var(--surface)"/>
+    <path d="M17 45q12-32 20-11t23-3" fill="none" stroke-width="3"/>
+    <path d="M51 31l10-3-1 10" fill="none" stroke-width="3"/>
+    <path d="M59 52l2-9 15-16a4 4 0 016 6L67 49Z" fill="#ebca83"/>
+    <path d="M61 43l6 6M73 30l6 6M20 59h49"/>
+  </svg>`,
   clipboard: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round">
     <rect x="9" y="11" width="46" height="60" rx="6"/><rect x="20" y="5" width="24" height="13" rx="5" fill="#ebca83"/>
     <path d="M19 30h25M19 39h12M19 48h9" stroke-width="3"/>

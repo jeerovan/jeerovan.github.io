@@ -49,7 +49,7 @@ export function pairing(root,onReady,onEnd){
     <div class="pair-card check-peer" data-stage="check" hidden>
       <h2>Do both screens match?</h2>
       <strong class="digits"></strong>
-      <p>Compare these digits before connecting. You approve incoming files. Anything you type or paste in Shared Clipboard appears on both devices automatically.</p>
+      <p>Compare these digits before connecting. You approve incoming files. Shared Clipboard text and whiteboard drawings appear on both devices automatically.</p>
       <button class="primary" data-confirm>Codes match</button>
     </div>
     <div class="data-row pair-status"><span role="status" aria-live="polite"></span><button data-stop hidden>Cancel</button></div>
@@ -83,10 +83,7 @@ export function pairing(root,onReady,onEnd){
     const {signal}=reading
     try{
       const code=file?await readPhoto(file,signal):await readCamera(video,signal,text=>{note.textContent=text})
-      if(signal.aborted) return
-      input.value=code
-      stage('start','Invitation scanned. Select Join to connect.')
-      get('[type=submit]').focus()
+      if(!signal.aborted&&code) begin(code)
     }catch(error){
       if(!signal.aborted) stage('start',error.message||'Could not read this QR code.',true)
     }
@@ -136,7 +133,7 @@ export function pairing(root,onReady,onEnd){
         },
         ready(channels){
           stage('connected','Connected directly · Encrypted')
-          onReady(channels)
+          onReady(channels,!code)
         },
         end(reason){
           session=null

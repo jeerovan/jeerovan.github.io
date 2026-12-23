@@ -43,7 +43,7 @@ async function gather(pc){
 }
 
 export function connect(code,events){
-  const approval='verified:jeerovan-v3'
+  const approval='verified:jeerovan-v4'
   const ws=code?new WebSocket(service+'/v1/join','jv.'+code):new WebSocket(service+'/v1/create')
   let pc,channels,ended=false,confirmed=false,peerConfirmed=false,ready=false,verifying=false
   let timer,openCount=0
@@ -92,8 +92,8 @@ export function connect(code,events){
     channel.binaryType='arraybuffer'
     channel.onclose=channel.onerror=()=>close(verifying?closed:failed)
     channel.onopen=opened
-    // Messages are ordered within a stream only. Prefix both with the same
-    // device approval so the first text or file can never overtake it.
+    // Messages are ordered within a stream only. Prefix each with the
+    // device approval so the first update can never overtake it.
     channel.addEventListener('message',event=>{
       event.stopImmediatePropagation()
       if(event.data!==approval) return close('Update both tabs and create a new invitation.')
@@ -107,7 +107,7 @@ export function connect(code,events){
     events.pairing()
     deadline(25000,failed)
     pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}]})
-    channels={transfer:stream('files',0),clipboard:stream('clipboard',1)}
+    channels={transfer:stream('files',0),clipboard:stream('clipboard',1),whiteboard:stream('whiteboard',2)}
     pc.oniceconnectionstatechange=()=>{
       if(pc.iceConnectionState==='failed') close(ready?closed:failed)
       if(ready&&pc.iceConnectionState==='disconnected') deadline(15000,closed)
