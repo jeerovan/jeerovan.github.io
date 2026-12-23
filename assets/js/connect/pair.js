@@ -49,7 +49,7 @@ export function pairing(root,onReady,onEnd){
     <div class="pair-card check-peer" data-stage="check" hidden>
       <h2>Do both screens match?</h2>
       <strong class="digits"></strong>
-      <p>Compare these digits before connecting. Shared Clipboard text and drawings sync automatically. File transfers and video sharing need separate approval.</p>
+      <p>Compare these digits before connecting. Shared Clipboard text and drawings sync automatically. Calls, file transfers and video sharing need separate approval.</p>
       <button class="primary" data-confirm>Codes match</button>
     </div>
     <div class="data-row pair-status"><span role="status" aria-live="polite"></span><button data-stop hidden>Cancel</button></div>

@@ -4,6 +4,7 @@ body { margin: auto; max-width: 64rem; padding: 0 16px max(32px, env(safe-area-i
 header, footer, .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
 header, footer, .spread { justify-content: space-between }
 header { padding: 12px 0; border-bottom: 1px solid var(--line) }
+header nav.row { margin-left: auto; gap: clamp(12px, 3vw, 20px) }
 footer { margin-top: 48px; border-top: 1px solid var(--line); padding: 16px 0; color: var(--secondary) }
 main { max-width: 44rem; margin: clamp(24px,5vw,64px) auto }
 .brand, h1, h2, .choice strong { font-family: var(--title); font-weight: normal; line-height: 1.12; letter-spacing: -.035em }
@@ -62,6 +63,7 @@ button:disabled { color: var(--secondary); background: var(--inset); cursor: def
   .choice:last-child:nth-child(odd) { grid-column: 1 / -1 }
 }
 @media (max-width: 25rem) {
+  header nav { font-size: .9rem }
   .choice { grid-template-columns: 44px 1fr auto; gap: 8px; padding: 16px 12px }
   .choice::after { font-size: 1.25rem }
 }

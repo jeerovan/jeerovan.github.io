@@ -43,7 +43,7 @@ async function gather(pc){
 }
 
 export function connect(code,events){
-  const approval='verified:jeerovan-v5'
+  const approval='verified:jeerovan-v6'
   const ws=code?new WebSocket(service+'/v1/join','jv.'+code):new WebSocket(service+'/v1/create')
   let pc,channels,ended=false,confirmed=false,peerConfirmed=false,ready=false,verifying=false
   let timer,openCount=0

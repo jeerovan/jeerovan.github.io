@@ -6,6 +6,19 @@ export const pages = {
     title:'Free Image, PDF, QR and Text Tools | Jeerovan',
     description:'Edit images and PDFs, record audio, create QR codes, compare gold and silver prices, convert currencies and check the weather with free browser tools.'
   },
+  call: {
+    path:'/private-video-call/',label:'Private Video Call',name:'Jeerovan Private Video Call',connected:true,
+    title:'Private Video Call Online | Free One-to-One Video Chat | Jeerovan',
+    summary:'Talk face to face or by voice over a direct connection between two browsers.',
+    description:'Make a private video call in your browser without an account. Pair two devices, switch to voice only or move the video anywhere in the call window.',
+    online:'Cloudflare helps pair the browsers. Audio and video travel directly between you over an encrypted connection. There is no media relay or recording service.',
+    guide:['How to make a private video call',
+      'Open Private Video Call in both paired tabs. To pair for the first time, create an invitation and share the link privately or scan the QR code. Compare the six digits before confirming.',
+      'Choose your camera and mic settings independently. Select Start call on one device and Answer on the other. Each person controls their own permissions. Leave both off to watch and listen.',
+      'Drag the smaller picture or focus it and use the arrow keys. Use Swap views to see the other person in the large picture.',
+      'Video quality adjusts automatically to leave room for speech when bandwidth drops. If a direct connection is unavailable, try a different network.',
+      'Select End call or leave this tool to stop the call for both people. The devices stay paired until you disconnect or close the tab.']
+  },
   camera: {
     path:'/remote-camera/',label:'Remote Camera',name:'Jeerovan Remote Camera',connected:true,
     title:'Remote Camera | View Your Phone Camera on Another Device | Jeerovan',
@@ -537,7 +550,10 @@ export const pages = {
 export const tools = Object.keys(pages).filter(key => key !== 'home')
 
 export const homeLinks = `<a class="brand" href="/">Jeerovan</a>
-    <a href="https://github.com/jeerovan" target="_blank" rel="noopener">GitHub ↗</a>`
+    <nav class="row" aria-label="External links">
+      <a href="https://jeero.one" target="_blank" rel="noopener">jeero.one ↗</a>
+      <a href="https://github.com/jeerovan" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>`
 
 export function pageHeading(key) {
   const page = pages[key]
@@ -579,6 +595,14 @@ export function metadata(key) {
 }
 
 export const icons = {
+  call: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round">
+    <rect x="5" y="11" width="61" height="46" rx="9" fill="var(--surface)"/>
+    <path d="M66 27l16-9v32l-16-9Z" fill="#ebca83"/>
+    <circle cx="35" cy="28" r="8"/>
+    <path d="M20 49c2-14 28-14 30 0Z"/>
+    <circle cx="61" cy="57" r="17" fill="#ebca83"/>
+    <path d="M52 52q11-8 18 7l-4 3-4-4 1-2-5-2-1 3-5-1Z" fill="var(--surface)" transform="rotate(-20 61 57)"/>
+  </svg>`,
   camera: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round">
     <rect x="5" y="11" width="64" height="46" rx="6" fill="var(--surface)"/>
     <path d="M33 57v10M21 67h24M6 48h43"/>

@@ -3,15 +3,20 @@
 Cloudflare runs only the pairing service. The static site loads
 `assets/js/connect/hub.js` when a connected tool opens. One verified
 WebRTC connection carries separate ordered channels for File Transfer,
-Shared Clipboard, Shared Whiteboard and video controls. Disconnecting,
+Shared Clipboard, Shared Whiteboard and media controls. Disconnecting,
 reloading or closing the tab ends the connection.
 
-When both users open Screen Sharing or Remote Camera, the inviter adds
-one video transceiver to the verified connection. The browsers exchange
-the updated session descriptions over the direct data channel. The Worker
-still accepts only the initial data-only offer and answer. Capture requires
-local action and the sender attaches a track after the viewer accepts.
-Leaving either video tool stops capture while keeping the other tools paired.
+When both people open the same media tool, the inviter negotiates video
+and audio transceivers without opening either device. The browsers exchange
+the updated session descriptions over the verified data channel. The Worker
+still accepts only the initial data-only offer and answer.
+
+Screen Sharing and Remote Camera send video only after the viewer accepts.
+Private Video Call lets each person choose their camera and mic settings.
+Each browser starts capture on local approval and publishes only when both
+have joined. During calls the browser adjusts video limits using available
+outgoing bandwidth, packet loss and round-trip time. Ending a call or leaving
+the tool stops capture and restores the sender settings for the next use.
 
 ## Environments
 
@@ -50,6 +55,8 @@ node tests/transfer.cjs --remote --large
 node tests/clipboard.cjs
 node tests/whiteboard.cjs
 node tests/sharing.cjs
+node tests/call-quality.mjs
+node tests/call.cjs
 node tests/connect-origins.cjs --production
 ```
 

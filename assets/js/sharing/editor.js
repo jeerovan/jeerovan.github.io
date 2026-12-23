@@ -2,6 +2,7 @@ import {panel,status} from '../data/view.js'
 import {pages} from '../shared/pages.mjs'
 import {downloadFile} from '../shared/controls.js'
 import {videoLink} from './link.js'
+import {privateCall} from '../call/editor.js'
 
 function controls(root,key){
   root.classList.add('connected-tool','video-tool')
@@ -40,8 +41,11 @@ const closeStream=stream=>stream?.getTracks().forEach(track=>track.stop())
 
 export function videoSharing(sections){
   const views={screen:controls(sections.screen,'screen'),camera:controls(sections.camera,'camera')}
-  let key='',peer='',ui,link,video,host,failed=false,flow,sequence=0
+  const call=privateCall(sections.call)
+  const mediaKey=name=>name==='call'||Object.hasOwn(views,name)?name:''
+  let key='',peer='',ui,link,video,audio,connection,host,failed=false,flow,sequence=0
   function render(message='',error=false){
+    if(key==='call') return call.update({link,pc:connection,host,video,audio,same:peer===key,failed})
     if(!ui) return
     ui.box.hidden=!link
     if(!link) return
@@ -192,15 +196,20 @@ export function videoSharing(sections){
       if(flow===current) end('Could not start video. Try sharing again.',true,true)
     }
   }
-  function message({type,id,key:other,paused}){
+  function message(packet){
+    const {type,id,key:other,paused}=packet
     if(type==='visit'){
-      peer=Object.hasOwn(views,other)?other:''
+      peer=mediaKey(other)
       if(flow&&peer!==key) end('The other device left this tool.',false)
       if(key&&key===peer) link.prepare()
       render()
       return
     }
     if(!video||!Number.isSafeInteger(id)||!id) return
+    if(key==='call'){
+      if(peer==='call'&&type==='call') call.receive(packet)
+      return
+    }
     if(type==='request'){
       if((host?id>0:id<0)||other!==key||!key||peer!==key||flow){
         link.send('decline',{id})
@@ -271,8 +280,9 @@ export function videoSharing(sections){
     render()
   }
   function visit(next){
-    const target=Object.hasOwn(views,next)?next:''
+    const target=mediaKey(next)
     if(key===target) return
+    if(key==='call') call.leave()
     if(flow) end()
     key=target
     ui=views[key]
@@ -280,17 +290,19 @@ export function videoSharing(sections){
   }
   function ready(channel,inviter,pc){
     host=inviter
+    connection=pc
     link=videoLink(pc,channel,host,{
       message,
-      ready(pair){video=pair;render()},
+      ready(pair,sound){video=pair;audio=sound;render()},
       failed(){failed=true;end('',false)}
     })
     announce()
   }
   function disconnect(){
     end('',false)
+    call.leave(false)
     link?.close()
-    link=video=null
+    link=video=audio=connection=null
     peer=''
     failed=false
     for(const view of Object.values(views)) view.box.hidden=true

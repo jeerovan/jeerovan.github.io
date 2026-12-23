@@ -11,7 +11,7 @@ const icons = {
   '/safari-pinned-tab.svg':'mask-icon'
 }
 const paths = [
-  '/','/remote-camera/','/screen-sharing/','/shared-whiteboard/','/shared-clipboard/','/file-transfer/','/world-podcasts/','/sound-library/','/wildlife-explorer/','/free-audiobooks/','/food-scanner/','/online-radio/','/gold-silver-prices/','/currency-converter/','/weather-forecast/',
+  '/','/private-video-call/','/remote-camera/','/screen-sharing/','/shared-whiteboard/','/shared-clipboard/','/file-transfer/','/world-podcasts/','/sound-library/','/wildlife-explorer/','/free-audiobooks/','/food-scanner/','/online-radio/','/gold-silver-prices/','/currency-converter/','/weather-forecast/',
   '/image-editor/','/pdf-editor/','/collage-maker/','/favicon-generator/',
   '/qr-code-scanner/','/qr-code-generator/','/word-counter/','/color-picker/',
   '/gif-maker/','/signature-maker/','/invoice-generator/','/meme-generator/',
@@ -71,6 +71,7 @@ async function inspect(page,path,interactive=false) {
   if (path==='/') {
     assert.equal(await page.locator('.back').count(),0)
     assert(await page.isVisible('header .brand'))
+    assert(await page.isVisible('header a[href="https://jeero.one"][target="_blank"][rel~="noopener"]'))
     assert(await page.isVisible('header a[href="https://github.com/jeerovan"]'))
     for (const target of paths.slice(1)) assert(await page.isVisible('.choice[href="'+target+'"]'))
   } else {
@@ -119,7 +120,7 @@ async function run(browser) {
   const verify = async path => {
     await page.waitForURL(base+path)
     await page.waitForSelector('#workspace section:visible')
-    if(['/remote-camera/','/screen-sharing/','/shared-whiteboard/','/shared-clipboard/','/file-transfer/','/world-podcasts/','/sound-library/','/wildlife-explorer/','/free-audiobooks/','/food-scanner/','/online-radio/','/gold-silver-prices/','/currency-converter/','/weather-forecast/'].includes(path)) await page.waitForSelector('.dashboard:visible')
+    if(['/private-video-call/','/remote-camera/','/screen-sharing/','/shared-whiteboard/','/shared-clipboard/','/file-transfer/','/world-podcasts/','/sound-library/','/wildlife-explorer/','/free-audiobooks/','/food-scanner/','/online-radio/','/gold-silver-prices/','/currency-converter/','/weather-forecast/'].includes(path)) await page.waitForSelector('.dashboard:visible')
     if(path==='/audio-video-transcription/') await page.waitForSelector('.transcription [data-pick]')
     if(path==='/subtitle-editor/') await page.waitForSelector('.subtitles [data-s="open"]')
     if(path==='/text-to-speech/') await page.waitForSelector('.tts-studio textarea')
