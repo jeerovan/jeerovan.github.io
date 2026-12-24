@@ -1,0 +1,35 @@
+.mm-tools { border-top:1px solid var(--rule); padding-top:12px }
+.mm-tools [data-shape] { display:inline-flex; align-items:center; gap:8px; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+.mm-ghost { position:fixed; z-index:10; pointer-events:none; transform:translate(-50%,-110%); padding:6px 14px; border-radius:6px; color:white; background:var(--action) }
+.mm-tools [data-shape]::before { content:''; width:17px; height:13px; border:2px solid var(--action); background:var(--selected) }
+.mm-tools [data-shape=terminal]::before { border-radius:12px }
+.mm-tools [data-shape=rounded]::before { border-radius:4px }
+.mm-tools [data-shape=decision]::before { width:12px; height:12px; background:#f6dfac; transform:rotate(45deg) }
+.mm-tools [data-shape=circle]::before { width:15px; height:15px; border-radius:50% }
+.mm-tools [data-shape=database]::before { border-radius:50% / 25%; height:16px }
+.mm-window { border:1px solid var(--rule); border-radius:12px; background:#fffdf7; max-height:65vh; min-height:170px }
+.mm-window:has(.mm-board:not([hidden])) { background:radial-gradient(#d9d4c4 .95px, transparent 1px) 0 0/16px 16px #fffdf7 }
+.mm-board { width:max-content; min-width:100%; user-select:none; -webkit-user-select:none }
+.mm-board svg { display:block; max-width:none }
+.mm-board [data-node],.mm-board [data-edge] { cursor:pointer; touch-action:none }
+.mm-board [data-node] { cursor:grab }
+.mm-board [data-node]:active { cursor:grabbing }
+.mm-board .picked>g,.mm-board .picked>path:nth-of-type(2) { stroke:var(--focus); stroke-width:4 }
+.mm-board .picked>g { fill:#dcecf6 }
+.mm-picture { display:block; margin:12px auto; max-width:none }
+.mm-frame { position:fixed; top:0; left:-3000px; width:1200px; height:700px; border:0; visibility:hidden }
+.mm-edit { align-items:end }
+.mm-zoom { flex-wrap:nowrap }
+.mm-zoom button { flex:none }
+.mm-edit>label:first-child { flex:1 1 200px }
+.mm-tip,.mermaid [role=status] { white-space:pre-wrap }
+.mermaid textarea { margin-top:6px }
+@media(max-width:36rem) {
+  .mm-tools { gap:5px }
+  .mm-tools [data-shape] { font-size:.9rem; padding:6px 8px }
+  .mermaid .row:has(>[data-browse]) { display:grid; grid-template-columns:auto 1fr auto auto; width:100% }
+  .mermaid [data-new] { width:100% }
+}
+@media(max-width:25rem) {
+  .mermaid .row:has(>[data-browse]) { grid-template-columns:1fr 1fr }
+}

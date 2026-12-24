@@ -1,5 +1,11 @@
 # Browser utility checks
 
+## Markdown, diagrams and charts
+
+Run `node tests/flowchart.mjs` for Mermaid board parsing, saved positions, label escaping and source-only syntax. Run `node tests/chart-model.mjs` for CSV, TSV, JSON, numeric values, grouping, sorting and series validation.
+
+Run `node tests/editors.cjs` with Playwright Core and Microsoft Edge. Append `markdown`, `mermaid` or `charts` to check one utility. The suite starts a loopback server, blocks external requests, tests editing, imports, downloads, navigation and narrow layouts, and checks the Markdown print view and Mermaid touch gestures. Test phone interactions on real devices separately.
+
 ## Tables and PDF conversion
 
 Run `node tests/csv-model.mjs` for parser, delimiter, quoting, formula protection, sort and cleanup checks including 80,000 rows. The browser suites below use the Edge setup in this document, Node 22.13 or later for `node:sqlite`, and JSZip from the Mammoth install. Use a separate empty output directory for each suite.

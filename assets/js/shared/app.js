@@ -59,6 +59,9 @@ let transcription,subtitles,studio,dubbing,separator
 const localEditors={}
 const handoffs={sounds:sendMix,noise:sendRecording,recorder:sendRecording,fill:()=>signature?.currentImage(),upscale:editImage,remover:editImage}
 const openLocal={
+  markdown:async()=> (await import('../markdown/editor.js')).markdownEditor,
+  mermaid:async()=> (await import('../mermaid/editor.js')).mermaidEditor,
+  charts:async()=> (await import('../charts/editor.js')).chartMaker,
   podcasts:async()=> (await import('../podcasts/editor.js')).podcasts,
   sounds:async()=> (await import('../sounds/editor.js')).sounds,
   wildlife:async()=> (await import('../wildlife/editor.js')).wildlife,

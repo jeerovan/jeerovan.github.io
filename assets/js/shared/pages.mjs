@@ -529,6 +529,38 @@ export const pages = {
       'Check the column headings, edit cells and choose a column to filter, sort or remove duplicates. Clear the filter to see every row. Undo reverses changes.',
       'Download the visible rows as CSV, Excel, PDF or a SQLite database. Excel and SQLite keep text, including leading zeros, by default. Check the number of rows before saving.']
   },
+  markdown: {
+    path:'/markdown-editor/',label:'Markdown Editor',name:'Jeerovan Markdown Editor',
+    title:'Markdown Editor with Live Preview, HTML and PDF Export | Jeerovan',
+    summary:'Write Markdown, preview formatting and save as MD, HTML or PDF.',
+    description:'Edit Markdown with a live preview, formatting shortcuts, tables, checklists and code blocks. Open an MD file, download HTML or print to PDF in your browser.',
+    guide:['How to edit a Markdown document',
+      'Type or paste your Markdown, open a text file or try the sample. Choose Split to see both panes, Write to focus on the source or Preview to read the result.',
+      'Select text to format it. Use Ctrl or Command with B for bold, I for italics or K for a link. Raw HTML is shown as text. Remote images appear as descriptions to keep the document local.',
+      'Download MD to edit later, save a formatted HTML page or choose Print / PDF and select Save as PDF in the print dialog. Save your work before reloading.']
+  },
+  mermaid: {
+    path:'/mermaid-diagram-editor/',label:'Mermaid Diagram Editor',name:'Jeerovan Mermaid Diagram Editor',
+    title:'Mermaid Diagram Editor | Drag and Drop Flowcharts Online | Jeerovan',
+    summary:'Read Mermaid code, build flowcharts and export diagrams as SVG or PNG.',
+    description:'Preview Mermaid diagrams from text or files. Drag and connect flowchart shapes, edit the source and export your diagram as Mermaid, SVG or PNG.',
+    guide:['How to build a diagram with Mermaid',
+      'Open a Mermaid file, paste code or choose an example. Use Preview for Mermaid’s automatic layout, including sequence, class and other diagram types.',
+      'Use the board for simple flowcharts. Drag a shape onto the board or tap it to add it. Select a shape to rename it, move it or connect it to another. Select an arrow to edit its label.',
+      'The board preserves positions in Mermaid comments. Other readers use their own layouts. Advanced syntax stays in the source editor to avoid changing your code.',
+      'Download the source to keep editing. SVG and PNG save the current diagram view. External images, scripts and interactive links are disabled.']
+  },
+  charts: {
+    path:'/chart-maker/',label:'Chart Maker',name:'Jeerovan Chart Maker',
+    title:'Free Chart Maker | Visualize CSV, Excel Tables and JSON | Jeerovan',
+    summary:'Turn tables into interactive charts and download SVG or PNG images.',
+    description:'Create bar, line, area, pie, doughnut and scatter charts from CSV, TSV, JSON or pasted spreadsheet data. Compare series and export PNG or SVG locally.',
+    guide:['How to visualize a table',
+      'Paste a table with column headings from a spreadsheet or website, or open a CSV, TSV or JSON file. JSON can be a list of objects or a table of rows.',
+      'Choose a column for the horizontal axis or categories and one or more numeric series. Choose a chart type, add a title and change the colors.',
+      'Group repeated categories to compare sums or averages. Check missing values and the data table before saving. Scatter plots need numbers on both axes.',
+      'Download an SVG for scaling, a PNG for a presentation or a CSV of the plotted values.']
+  },
   compress: {
     path:'/pdf-compressor/',
     label:'PDF Compressor',name:'Jeerovan PDF Compressor',
@@ -710,6 +742,17 @@ export const icons = {
     <rect x="5" y="10" width="78" height="59" rx="8"/>
     <path d="M37 20v21l17-10.5Z" fill="var(--action)"/>
     <path d="M15 49h17m7 0h34M21 59h28m7 0h11" fill="none" stroke="var(--warning)" stroke-width="3" stroke-linecap="round"/></svg>`,
+  markdown: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linejoin="round">
+    <rect x="13" y="5" width="61" height="70" rx="6"/><path d="M24 17h37m-37 9h27" fill="none" stroke-linecap="round" stroke-width="3"/>
+    <rect x="6" y="36" width="76" height="29" rx="4" fill="var(--surface)"/>
+    <path d="M18 57V44l10 11 10-11v13M61 43v14l-7-7m7 7 7-7" fill="none" stroke-linecap="round" stroke-width="4"/></svg>`,
+  mermaid: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <path d="M44 20v39M29 37H20v21m39-21h9v21" fill="none"/><rect x="26" y="4" width="36" height="16" rx="8"/>
+    <path d="M44 24 61 37 44 50 27 37Z" fill="#ebca83"/><rect x="4" y="58" width="31" height="17" rx="3"/><rect x="53" y="58" width="31" height="17" rx="3"/></svg>`,
+  charts: `<svg viewBox="0 0 88 80" aria-hidden="true">
+    <path d="M6 71h76M12 34l19-14 19 6L74 7" fill="none" stroke-width="3" stroke-linecap="round"/>
+    <rect x="9" y="46" width="13" height="25" rx="2"/><rect x="28" y="33" width="13" height="38" rx="2" fill="#ebca83"/>
+    <rect x="47" y="42" width="13" height="29" rx="2"/><rect x="66" y="22" width="13" height="49" rx="2" fill="var(--surface)"/></svg>`,
   transcription: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <path d="M18 5h37l15 15v50a5 5 0 0 1-5 5H18a5 5 0 0 1-5-5V10a5 5 0 0 1 5-5Z"/>
     <path d="M55 5v15h15M24 53h34M24 63h23" fill="none" stroke-width="3" stroke-linecap="round"/>

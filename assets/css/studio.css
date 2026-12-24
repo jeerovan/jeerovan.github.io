@@ -1,0 +1,29 @@
+main:has(.studio:not([hidden])) { max-width:62rem; margin-top:20px }
+.studio { display:grid; gap:14px; margin-bottom:18px }
+.studio>p { margin:0 }
+.studio [role=status]:empty { display:none }
+.studio .sheet { padding:14px; border:1px solid var(--rule); border-radius:12px; background:var(--surface) }
+.studio textarea { width:100%; display:block; border:1px solid var(--line); border-radius:8px; padding:14px; font:1rem/1.55 ui-monospace,Consolas,monospace; color:var(--ink); background:#fffdf7; tab-size:2; resize:vertical }
+.studio .work { display:grid; grid-template-columns:1fr 1fr; gap:14px }
+.studio .work>* { min-width:0 }
+.studio .modes { display:inline-flex; flex-wrap:wrap; gap:4px }
+.studio .modes button { border-radius:22px; padding:8px 14px }
+.studio button[aria-pressed=true]::before { content:none }
+.studio button[aria-pressed=true] { background:var(--action); color:white }
+.studio .caption { display:block; font-size:.88rem; color:var(--secondary); margin-bottom:6px; font-weight:600 }
+.studio .sheet h2 { font-size:1.45rem; margin:0 }
+.studio .row select { width:auto }
+.studio .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:10px }
+.studio .fields :is(input,select) { width:100% }
+.studio .stack { display:grid; gap:10px; align-content:start }
+.studio .check { display:flex; gap:7px; align-items:center }
+.studio .check input { margin:0 }
+.studio .scroll { overflow:auto; overscroll-behavior:contain }
+.studio table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums }
+.studio th,.studio td { border:1px solid var(--rule); padding:6px 10px; text-align:left }
+.studio th { background:var(--inset) }
+@media(max-width:44rem){
+  .studio .work { grid-template-columns:1fr }
+  .studio .sheet { padding:10px }
+  .studio button { padding-inline:10px }
+}

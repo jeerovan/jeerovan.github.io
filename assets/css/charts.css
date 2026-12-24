@@ -1,0 +1,27 @@
+.chart-grid { display:grid; grid-template-columns:minmax(215px,.72fr) 2fr; gap:18px }
+.chart-source textarea { margin-top:4px; white-space:pre; line-height:1.4; padding:10px }
+.chart-types { display:grid; grid-template-columns:repeat(7,1fr); gap:6px }
+.chart-types button { display:flex; flex-direction:column; align-items:center; gap:5px; font-size:.9rem; padding:9px 4px }
+.chart-types svg { fill:currentColor; stroke:currentColor; stroke-linejoin:round }
+.chart-types [data-kind-name=line] svg { fill:none; stroke-width:2 }
+.chart-frame { position:relative; background:white; border-radius:12px; border:1px solid var(--rule); overflow:hidden }
+.chart-preview { width:100%; height:clamp(330px,39vw,425px) }
+.chart-frame [data-warning] { padding:20px; min-height:120px; display:grid; place-items:center }
+.chart-source fieldset { margin:0; padding:0 10px; border:1px solid var(--rule); border-radius:8px }
+.chart-source legend { font-weight:600; font-size:.9rem }
+.chart-source [data-series] { max-height:180px; overflow:auto }
+.charts input[type=radio] { width:20px; min-height:20px; height:20px; flex:none; margin:0 }
+.charts .check input[type=checkbox] { display:grid }
+.charts [data-table] .scroll { max-height:340px }
+.charts summary { line-height:44px }
+.chart-result .row button { flex:auto }
+@media(max-width:48rem){
+  .chart-grid { grid-template-columns:1fr }
+  .chart-source [data-series] { display:flex; flex-wrap:wrap; gap:0 16px }
+  .chart-source textarea { height:7.5em }
+  .chart-types { grid-template-columns:repeat(4,1fr) }
+}
+@media(max-width:25rem){
+  .chart-types { display:flex; overflow-x:auto; padding-block:5px; scroll-snap-type:x proximity }
+  .chart-types button { padding:5px 9px; flex:none; scroll-snap-align:start }
+}

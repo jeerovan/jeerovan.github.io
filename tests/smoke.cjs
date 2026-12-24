@@ -81,6 +81,7 @@ async function test(browser) {
     'Smart Document Scanner',
     'PDF to Word',
     'CSV Editor & Table Converter',
+    'Markdown Editor','Mermaid Diagram Editor','Chart Maker',
     'PDF Compressor',
     'Word to PDF'
   ])

@@ -1,5 +1,18 @@
 # Local browser dependencies
 
+## Markdown, diagrams and charts
+
+These editors load their own browser bundles on demand. To refresh a bundle, run `npm pack <package>@<version> --ignore-scripts` in a scratch directory, extract the package and copy the files below into its versioned folder. Retain the embedded notices and license files. Update import paths and run the editor tests before publishing.
+
+| Package | Shipped files from the package |
+| --- | --- |
+| [markdown-it 15.2.1](https://registry.npmjs.org/markdown-it/-/markdown-it-15.2.1.tgz) | `dist/browser/markdown-it.esm.min.mjs`, `LICENSE` |
+| [Mermaid 13.0.0](https://registry.npmjs.org/mermaid/-/mermaid-13.0.0.tgz) | `dist/mermaid.min.js`, `LICENSE` |
+| [DOMPurify 3.5.2](https://registry.npmjs.org/dompurify/-/dompurify-3.5.2.tgz) | `dist/purify.min.js`, `LICENSE`, `LICENSE-MPL` |
+| [Apache ECharts 6.1.0](https://registry.npmjs.org/echarts/-/echarts-6.1.0.tgz) | `dist/echarts.esm.min.js`, `LICENSE`, `NOTICE`, `licenses/` |
+
+The Markdown renderer disables raw HTML and substitutes image descriptions. Mermaid previews run in a sandboxed frame with no network access for diagram resources. DOMPurify filters the SVG before it is displayed as an image. Keep the frame, restrictions and renderer together when upgrading.
+
 ## SQLite and Word conversion
 
 The CSV Editor starts a dedicated worker for SQLite export. [sql.js 1.17.0](https://registry.npmjs.org/sql.js/-/sql.js-1.17.0.tgz) supplies the browser loader and WebAssembly runtime. Keep both files together in [sql.js-1.17.0](sql.js-1.17.0/) with the MIT license and authors. The database is created in memory and returned as a download.

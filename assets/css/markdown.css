@@ -1,0 +1,32 @@
+.markdown .md-tools { gap:5px }
+.md-tools button { min-width:40px; padding:6px 10px }
+.md-tools [data-format="1"] { font-weight:900 }
+.md-tools [data-format="2"] { font-style:italic }
+.md-tools [data-format="3"] { text-decoration:line-through }
+.md-tools [data-format="9"] { font-family:monospace }
+.markdown:not([data-mode=Split]) .work { grid-template-columns:1fr }
+.markdown[data-mode=Preview] :is(.md-source,.md-tools),.markdown[data-mode=Write] .md-output { display:none }
+.markdown textarea,.md-paper { height:clamp(22rem,52vh,48rem); overflow:auto }
+.md-paper { background:var(--surface); padding:18px; border:1px solid var(--rule); border-radius:8px; line-height:1.62 }
+.md-paper:empty::before { content:'Your formatted document will appear here.'; color:var(--secondary) }
+.md-paper :is(h1,h2,h3,h4) { margin:1em 0 .45em; line-height:1.2 }
+.md-paper h1 { font-size:2rem }
+.md-paper h2 { font-size:1.5rem }
+.md-paper>:first-child { margin-top:0 }
+.md-paper p { color:var(--ink) }
+.md-paper a { display:inline; min-height:0 }
+.md-paper pre,.md-paper code { background:var(--inset); border-radius:4px }
+.md-paper pre { padding:12px; white-space:pre-wrap }
+.md-paper blockquote { border-left:4px solid var(--action); margin-inline:0; padding-left:1em }
+@media(max-width:44rem){
+  .markdown[data-mode=Split] :is(textarea,.md-paper) { height:32vh; min-height:13rem }
+}
+@media print {
+  body:has(.markdown:not([hidden])) :is(header,footer,#guide,#page-heading,.md-source,.md-output>.caption,.markdown>:not(.work)) { display:none }
+  body:has(.markdown:not([hidden])),.markdown:not([hidden]) :is(.work,.md-output,.md-paper),main:has(.markdown:not([hidden])) {
+    display:block; border:none; background:white; max-width:none; margin:0; padding:0; height:auto; overflow:visible
+  }
+  .markdown:not([hidden]) .md-output { display:block !important }
+  .md-paper:empty::before { display:none }
+  .md-paper tr { break-inside:avoid }
+}

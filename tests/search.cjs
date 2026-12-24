@@ -25,6 +25,7 @@ const paths = [
   '/document-scanner/',
   '/pdf-to-word/',
   '/csv-editor/',
+  '/markdown-editor/','/mermaid-diagram-editor/','/chart-maker/',
   '/pdf-compressor/',
   '/word-to-pdf/'
 ]
@@ -133,6 +134,7 @@ async function run(browser) {
     if(path==='/word-to-pdf/') await page.waitForSelector('.wordpdf [data-pick]')
     if(path==='/pdf-compressor/') await page.waitForSelector('.compress [data-pick]')
     if(path==='/csv-editor/') await page.waitForSelector('.csv [data-pick]')
+    if(['/markdown-editor/','/mermaid-diagram-editor/','/chart-maker/'].includes(path)) await page.waitForSelector('.studio:visible textarea')
     if(path==='/pdf-to-word/') await page.waitForSelector('.pdfword [data-pick]')
     if(path==='/document-scanner/') await page.waitForSelector('.scanner [data-pick]')
     if(path==='/fill-and-sign-pdf/') await page.waitForSelector('.fill [data-pick]')
