@@ -1,5 +1,5 @@
 import {readFile,loadAssets} from './packs.js'
-import {route,locale,micPack,whisperCode,required} from './languages.mjs'
+import {languages,route,locale,micPack,whisperCode,required} from './languages.mjs'
 
 const direction=(sourceLanguage,targetLanguage)=>({sourceLanguage,targetLanguage})
 const recognition=()=>window.SpeechRecognition || window.webkitSpeechRecognition
@@ -150,6 +150,10 @@ export function engines() {
     }
   }
 
+  function detect(samples,signal) {
+    const separate=languages.filter(lang=>micPack(lang)&&micPack(lang)!=='en')
+    return exchange(english,signal,()=>english.postMessage({samples,detect:true,separate},[samples.buffer]),data=>data.detection,120000)
+  }
   async function recognize(lang,samples,signal) {
     if(micPack(lang)?.startsWith('stt-')) {
       const {worker}=conformer
@@ -178,5 +182,5 @@ export function engines() {
     translator=english=hindi=indic=conformer=null
     loaded.clear()
   }
-  return {translate,prepare,recognize,close,ready:key=>!!(key==='en'?english:key==='hi'?hindi:conformer?.pack===key)}
+  return {translate,prepare,recognize,detect,close,ready:key=>!!(key==='en'?english:key==='hi'?hindi:conformer?.pack===key)}
 }

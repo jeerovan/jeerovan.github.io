@@ -1,0 +1,49 @@
+.live-speech { display: grid; gap: 16px }
+.live-speech:has(.recording,.live-result)>p:first-of-type { display: none }
+.live-speech svg { flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.live-speech button { display: inline-flex; gap: 7px; align-items: center }
+.live-controls,.live-result {
+  display: grid; gap: 14px; padding: clamp(14px,3.5vw,24px); border: 1px solid var(--rule);
+  border-radius: 14px; background: var(--surface)
+}
+.live-languages { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 16px }
+.live-languages select { width: 100%; text-overflow: ellipsis }
+.live-controls [data-target] { color: var(--action); background-color: var(--selected); font-weight: 600 }
+.live-listen { display: flex; align-items: center; gap: 14px }
+.live-controls [data-listen] { flex: 1 0 auto; border-radius: 30px; min-height: 50px }
+.live-controls [data-listen].recording { color: white; background: #9b3032; border-color: #9b3032 }
+.live-level { display: flex; gap: 4px; height: 30px; align-items: center; flex: 1 1 30%; justify-content: center }
+.live-level i { flex: 1; max-width: 7px; height: 6px; background: var(--line); border-radius: 6px }
+.live-level .on { background: var(--action); height: 70% }
+.live-level .on:nth-child(3n) { height: 100% }
+.live-level .on:nth-child(4n) { height: 42% }
+.live-controls [role=status] { margin: 0; line-height: 1.4 }
+.live-voice { border-top: 1px solid var(--rule); padding-top: 4px }
+.live-voice summary { color: var(--action); line-height: 44px }
+.live-controls .live-voice { margin: 0 }
+.live-voice .live-languages { grid-template-columns: minmax(0,1fr) minmax(100px,.4fr) }
+.live-heading h2 { margin: 0 auto 0 0; font-size: 1.6rem }
+.live-heading button { font-size: .9rem; padding: 7px 10px }
+.live-history { display: grid; gap: 12px }
+.live-history:empty,.live-history:not(:empty)+.live-empty { display: none }
+.live-empty { padding: 16px; margin: 0; border-radius: 10px; background: var(--inset); max-width: none }
+.live-caption { font-size: .9rem; color: var(--action); font-weight: 650 }
+.live-result { gap: 10px }
+.live-result p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere }
+.live-result .live-output { font-size: clamp(1.35rem,4.5vw,1.75rem); line-height: 1.35; color: var(--ink) }
+.live-result .live-original { font-size: 1.05rem; line-height: 1.5 }
+.live-result [data-speak]:enabled { background: var(--action); color: var(--surface); border-color: var(--action) }
+.live-result [data-speak][data-active=true] { background: #9b3032; color: white }
+@media (max-width: 32rem) {
+  .live-speech,.live-controls { gap: 10px }
+  .live-languages { grid-template-columns: 1fr }
+  .live-level { gap: 2px }
+  .live-listen { gap: 10px }
+  .live-result button { flex: 1 0 auto }
+  .live-heading h2 { font-size: 1.4rem }
+}
+@media (max-width: 23rem) {
+  .live-controls [data-listen] { padding-inline: 12px }
+  .live-voice .live-languages { grid-template-columns: 1fr }
+  .live-level i:nth-child(n+13) { display: none }
+}

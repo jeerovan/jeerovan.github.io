@@ -84,16 +84,7 @@ export function sound() {
       node?.port.close()
     }
     if(!heard) return null
-    const count=chunks.reduce((n,chunk)=>n+chunk.length,0)
-    const render=new OfflineAudioContext(1,Math.ceil(count*16000/ctx.sampleRate),16000)
-    const input=render.createBuffer(1,count,ctx.sampleRate)
-    let offset=0
-    for(const chunk of chunks) {input.copyToChannel(chunk,0,offset);offset+=chunk.length}
-    const audio=render.createBufferSource()
-    audio.buffer=input
-    audio.connect(render.destination)
-    audio.start()
-    return (await render.startRendering()).getChannelData(0)
+    return resampleSpeech(chunks,ctx.sampleRate)
   }
 
   async function play(lang,text,speed,signal,choice,playing) {
@@ -116,4 +107,17 @@ export function sound() {
     return player.play(ctx,text,lang,choice,speed,signal,playing)
   }
   return {unlock,close,capture,browserMic,play}
+}
+
+export async function resampleSpeech(chunks,rate) {
+  const count=chunks.reduce((n,chunk)=>n+chunk.length,0)
+  const render=new OfflineAudioContext(1,Math.ceil(count*16000/rate),16000)
+  const input=render.createBuffer(1,count,rate)
+  let offset=0
+  for(const chunk of chunks) {input.copyToChannel(chunk,0,offset);offset+=chunk.length}
+  const audio=render.createBufferSource()
+  audio.buffer=input
+  audio.connect(render.destination)
+  audio.start()
+  return (await render.startRendering()).getChannelData(0)
 }

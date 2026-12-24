@@ -16,7 +16,7 @@ const paths = [
   '/qr-code-scanner/','/qr-code-generator/','/word-counter/','/color-picker/',
   '/gif-maker/','/signature-maker/','/invoice-generator/','/meme-generator/',
   '/barcode-generator/','/audio-cutter/','/voice-recorder/','/resume-builder/','/video-maker/',
-  '/text-compare/','/ocr-text-extractor/','/voice-and-text-translator/','/audio-video-transcription/','/subtitle-editor/','/text-to-speech/',
+  '/text-compare/','/ocr-text-extractor/','/voice-and-text-translator/','/live-speech-translator/','/audio-video-transcription/','/subtitle-editor/','/text-to-speech/',
   '/video-translator-and-dubbing/','/vocal-remover-and-audio-splitter/',
   '/audio-noise-remover/',
   '/ai-image-upscaler/',
@@ -122,6 +122,7 @@ async function run(browser) {
     await page.waitForURL(base+path)
     await page.waitForSelector('#workspace section:visible')
     if(['/private-video-call/','/remote-camera/','/screen-sharing/','/shared-whiteboard/','/shared-clipboard/','/file-transfer/','/world-podcasts/','/sound-library/','/wildlife-explorer/','/free-audiobooks/','/food-scanner/','/online-radio/','/gold-silver-prices/','/currency-converter/','/weather-forecast/'].includes(path)) await page.waitForSelector('.dashboard:visible')
+    if(path==='/live-speech-translator/') await page.waitForSelector('.live-speech [data-listen]')
     if(path==='/audio-video-transcription/') await page.waitForSelector('.transcription [data-pick]')
     if(path==='/subtitle-editor/') await page.waitForSelector('.subtitles [data-s="open"]')
     if(path==='/text-to-speech/') await page.waitForSelector('.tts-studio textarea')

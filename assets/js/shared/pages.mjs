@@ -393,6 +393,19 @@ export const pages = {
       'All 61 languages support text. Microphone and playback options vary by language and device. Downloaded models translate through English when neither language is English. Check important translations, especially for experimental Assamese, Odia and Punjabi models.',
       'Change playback speed or remove saved language files in Settings. Downloads need a connection and may need to be repeated if the browser clears its storage.']
   },
+  live: {
+    path:'/live-speech-translator/',label:'Live Speech Translator',name:'Live Speech Translator',
+    title:'Live Speech Translator | Auto-Detect Spoken Languages | Jeerovan',
+    summary:'Detect the spoken language, translate after each pause and listen on demand.',
+    description:'Translate microphone speech into 61 languages in your browser. Detect the spoken language automatically, see the original words and play translations aloud.',
+    online:'Audio and translations stay on your device. The first use of a language or voice may require a model download.',
+    guide:['How to translate live speech',
+      'Choose the language you want to read. Leave Spoken language on Detect automatically, or select a language if you know what the speaker will use.',
+      'Select Start listening, approve any needed model downloads and allow microphone access. Speak a few words at a time. A short pause ends each phrase. Translation speed depends on your device.',
+      'Check the detected language and original words. Very short phrases, background noise and similar languages can cause mistakes. Stop listening, select the correct language and retry the last phrase if necessary.',
+      'Select Speak to hear a translation. The microphone pauses during playback. Voice and recognition support varies by language. Select Stop listening to finish the current phrase.',
+      'Only the latest phrase is kept as audio for retry. Clear the results or leave this tool to discard it and the conversation. No account or second device is required.']
+  },
   transcription: {
     path:'/audio-video-transcription/',label:'Transcription',name:'Jeerovan Audio and Video Transcription',
     title:'Audio and Video to Text | Free Transcription | Jeerovan',
@@ -757,6 +770,13 @@ export const icons = {
     <path d="M18 5h37l15 15v50a5 5 0 0 1-5 5H18a5 5 0 0 1-5-5V10a5 5 0 0 1 5-5Z"/>
     <path d="M55 5v15h15M24 53h34M24 63h23" fill="none" stroke-width="3" stroke-linecap="round"/>
     <path d="M24 31v4m7-10v16m7-22v28m7-23v18m7-13v8m7-6v4" stroke="var(--warning)" stroke-linecap="round" stroke-width="3"/></svg>`,
+  live: `<svg viewBox="0 0 88 80" aria-hidden="true" stroke-linecap="round">
+    <rect x="14" y="7" width="26" height="42" rx="13" fill="var(--surface)"/>
+    <path d="M6 33v3a21 21 0 0 0 42 0v-3M27 57v12m-11 0h22" fill="none"/>
+    <path d="M19 26v4m5-9v14m6-17v20m5-13v7"/>
+    <path d="M48 32h27a7 7 0 0 1 7 7v20a7 7 0 0 1-7 7h-6L57 75v-9h-9a7 7 0 0 1-7-7V39a7 7 0 0 1 7-7Z" fill="#ebca83"/>
+    <path d="M52 48v3m6-9v15m7-18v21m6-15v9"/>
+  </svg>`,
   translator: `<svg viewBox="0 0 88 80" aria-hidden="true">
     <path d="M10 6h40a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H28L15 52V42h-5a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6Z"/>
     <path d="m19 34 9-20h3l9 20m-17-7h13" fill="none" stroke-width="2.6"/>

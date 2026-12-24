@@ -85,7 +85,7 @@ export function downloadDialog(id) {
   </dialog>`
 }
 
-export function languageLoader(find,engine) {
+export function languageLoader(find,engine,beforeDownload) {
   const prompt=find('.tr-download')
   function consent(missing,info,signal) {
     const total=missing.reduce((n,key)=>n+info[key].missing,0)
@@ -126,6 +126,7 @@ export function languageLoader(find,engine) {
     signal.throwIfAborted()
     const missing=all.filter(key=>info[key].missing && !(key==='en' && engine.ready(key)))
     if(missing.length) {
+      beforeDownload?.()
       await consent(missing,info,signal)
       signal.throwIfAborted()
       const local=missing.filter(key=>key!=='en' && main.has(key))

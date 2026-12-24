@@ -62,6 +62,7 @@ const openLocal={
   markdown:async()=> (await import('../markdown/editor.js')).markdownEditor,
   mermaid:async()=> (await import('../mermaid/editor.js')).mermaidEditor,
   charts:async()=> (await import('../charts/editor.js')).chartMaker,
+  live:async()=> (await import('../live/editor.js')).liveTranslator,
   podcasts:async()=> (await import('../podcasts/editor.js')).podcasts,
   sounds:async()=> (await import('../sounds/editor.js')).sounds,
   wildlife:async()=> (await import('../wildlife/editor.js')).wildlife,

@@ -1,4 +1,5 @@
 import {loadFiles} from './speech-files.mjs'
+import {detectSpeech} from './detect.js'
 
 async function prepare(offline) {
   const files=await loadFiles(offline,progress=>postMessage({progress}))
@@ -31,6 +32,10 @@ self.onmessage=async({data})=>{
     if(!data.samples) {
       recognize=await prepare(data.offline)
       postMessage({ready:true})
+      return
+    }
+    if(data.detect){
+      postMessage({detection:await detectSpeech(recognize,data.samples,data.separate)})
       return
     }
     const result=await recognize(data.samples,{
