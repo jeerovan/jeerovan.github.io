@@ -47,6 +47,7 @@ async function run(browser) {
     await picker.setFiles(file)
   }
   const contents = '.qr textarea'
+  const preview = page=>page.waitForFunction(()=>document.querySelector('.qr video').readyState>=2)
   await choose('.qr [data-pick]',link)
   await mobile.waitForSelector(contents)
   assert.equal(await mobile.inputValue(contents),url)
@@ -65,8 +66,8 @@ async function run(browser) {
   })
   let dialog = false
   mobile.once('filechooser',()=>{dialog=true})
-  await mobile.click('#qr-camera')
-  assert.equal(dialog,false,'Take photo opened a file dialog on a touch screen')
+  await mobile.getByRole('button',{name:'Scan',exact:true}).click()
+  assert.equal(dialog,false,'Scan opened a file dialog on a touch screen')
   assert.equal(await mobile.evaluate(()=>window.cameraOptions?.video.facingMode.ideal),'environment')
   await mobile.locator('.qr [data-kind=error]').waitFor()
   await mobile.evaluate(()=>{
@@ -79,9 +80,14 @@ async function run(browser) {
     }
   })
   await mobile.click('#qr-camera')
-  await mobile.waitForSelector('#qr-capture:enabled')
+  await preview(mobile)
   await mobile.click('#qr-stop')
   assert.equal(await mobile.evaluate(()=>window.touchTrack.readyState),'ended')
+  await mobile.click('#qr-camera')
+  await preview(mobile)
+  await mobile.evaluate(()=>window.touchTrack.stop())
+  await mobile.locator('.qr [data-kind=error]').waitFor()
+  assert(await mobile.isVisible('.qr [data-pick]'))
   await mobile.evaluate(()=>Object.defineProperty(navigator,'mediaDevices',{value:undefined}))
   await mobile.click('#qr-camera')
   await mobile.locator('.qr [role=status]').filter({hasText:'HTTPS'}).waitFor()
@@ -103,7 +109,7 @@ async function run(browser) {
   await mobile.click('#qr-again')
   await choose('.qr [data-pick]',{name:'empty.jpg',mimeType:'image/jpeg',buffer:Buffer.from('bad')})
   await mobile.waitForSelector('.qr [data-kind=error]')
-  console.log('Mobile pickers, inverted Unicode text, copy, no auto-open, error recovery and history passed.')
+  console.log('Mobile pickers, camera cancellation and interruption, inverted Unicode text, copy, no auto-open, error recovery and history passed.')
 
   const desktop = await browser.newPage()
   listen(desktop)
@@ -117,13 +123,12 @@ async function run(browser) {
     canvas.height = 720
     const ctx = canvas.getContext('2d')
     ctx.fillStyle = '#ccc'
-    ctx.fillRect(0,0,1280,720)
-    ctx.drawImage(img,430,150)
     navigator.mediaDevices.getUserMedia = async options=>{
       if (options.audio!==false) throw new Error('Unexpected audio')
-      const stream = canvas.captureStream(15)
+      const stream = canvas.captureStream()
       window.track = stream.getVideoTracks()[0]
-      ctx.drawImage(img,430,150)
+      ctx.fillRect(0,0,1280,720)
+      window.showCode = ()=>ctx.drawImage(img,430,150)
       return stream
     }
   },link.buffer.toString('base64'))
@@ -149,13 +154,14 @@ async function run(browser) {
   assert.equal(await desktop.inputValue(contents),url)
   await desktop.click('#qr-again')
   await desktop.click('#qr-camera')
-  await desktop.click('#qr-capture')
+  await preview(desktop)
+  await desktop.evaluate(()=>window.showCode())
   await desktop.waitForSelector(contents)
   assert.equal(await desktop.inputValue(contents),url)
   assert.equal(await desktop.evaluate(()=>window.track.readyState),'ended')
   await desktop.click('#qr-again')
   await desktop.click('#qr-camera')
-  await desktop.waitForSelector('#qr-capture:enabled')
+  await preview(desktop)
   await desktop.click('.back')
   assert.equal(await desktop.evaluate(()=>window.track.readyState),'ended')
   await desktop.click('.choice[href="/qr-code-scanner/"]')
@@ -164,7 +170,7 @@ async function run(browser) {
   await desktop.locator('.qr [role=status]').filter({hasText:'Camera unavailable'}).waitFor()
   assert(await desktop.isVisible('.qr [data-pick]'))
   assert.deepEqual(errors,[])
-  console.log('Large rotated JPEG paste, simulated webcam capture, camera shutdown, permission denial and local-only requests passed.')
+  console.log('Large rotated JPEG paste, automatic live QR scanning, camera shutdown, permission denial and local-only requests passed.')
 }
 
 chromium.launch({channel:'msedge',args:['--no-proxy-server']}).then(async browser=>{

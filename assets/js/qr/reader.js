@@ -2,7 +2,7 @@ import {decodeArtwork,artworkAccept} from '../image/codec.js'
 import {message,picker} from '../shared/controls.js'
 import {pages} from '../shared/pages.mjs'
 
-export function scan(image,signal) {
+export function scan(image,signal,{live=false}={}) {
   const width = image.videoWidth || image.width
   const height = image.videoHeight || image.height
   if (!width || !height) throw new Error('No picture available. Take another photo or choose an image.')
@@ -16,13 +16,13 @@ export function scan(image,signal) {
   if (edge>1024) sizes.push(Math.min(edge,2048))
   const worker = new Worker(new URL('./worker.js',import.meta.url))
   const canvas = document.createElement('canvas')
-  let abort
+  let abort, timer
   return new Promise((resolve,reject)=>{
     abort = () => reject(signal.reason)
     signal.addEventListener('abort',abort,{once:true})
     worker.onerror = () => reject(new Error('Could not start the QR reader. Reload the page and try again.'))
     function attempt() {
-      const ratio = sizes.shift()/edge
+      const ratio = (live ? sizes[0] : sizes.shift())/edge
       const w = Math.max(1,Math.round(width*ratio))
       const h = Math.max(1,Math.round(height*ratio))
       // A white border also makes tightly cropped and transparent codes readable.
@@ -36,14 +36,20 @@ export function scan(image,signal) {
       const pixels = ctx.getImageData(0,0,canvas.width,canvas.height)
       worker.postMessage(pixels,[pixels.data.buffer])
     }
-    worker.onmessage = ({data})=>{
-      if (data!==null || !sizes.length) resolve(data)
-      else {
-        try { attempt() } catch (error) { reject(error) }
-      }
+    function next() {
+      if (live && !image.srcObject?.active) return reject(new Error('Camera stopped. Try again or choose an image.'))
+      try { attempt() } catch (error) { reject(error) }
     }
-    attempt()
+    worker.onmessage = ({data})=>{
+      if (data!==null) resolve(data)
+      // Keep one worker and one frame in flight while the camera is open.
+      else if (live) timer = setTimeout(next,200)
+      else if (sizes.length) next()
+      else resolve(null)
+    }
+    next()
   }).finally(()=>{
+    clearTimeout(timer)
     worker.terminate()
     signal.removeEventListener('abort',abort)
     canvas.width = canvas.height = 0
@@ -68,7 +74,7 @@ export function qrReader(root,icon,restyle) {
       <h2>Scan a QR code</h2>
       <p>${pages.qr.description}</p>
       <div class="row">
-        <button id="qr-camera" class="primary">Take photo</button>
+        <button id="qr-camera" class="primary">Scan</button>
         <button data-pick>Choose image</button>
       </div>
       <p>Include the whole code and a little space around it.</p>
@@ -76,7 +82,6 @@ export function qrReader(root,icon,restyle) {
     </div>
     <div id="qr-view" hidden>
       <video autoplay muted playsinline aria-label="Camera preview"></video>
-      <button class="primary actions" id="qr-capture" disabled>Capture and read</button>
     </div>
     <p role="status" aria-live="polite"></p>
     <button id="qr-stop" hidden>Cancel</button>
@@ -104,7 +109,6 @@ export function qrReader(root,icon,restyle) {
     stream = null
     video.srcObject = null
     $('#qr-view').hidden = true
-    $('#qr-capture').disabled = true
   }
 
   function reset() {
@@ -142,8 +146,8 @@ export function qrReader(root,icon,restyle) {
         image = await decodeArtwork(file,signal)
         signal.throwIfAborted()
       }
-      message(status,'Scanning for a QR code…')
-      const detected = await scan(image || video,signal)
+      message(status,file ? 'Scanning for a QR code…' : 'Scanning… Center the QR code in the camera view.')
+      const detected = await scan(image || video,signal,{live:!file})
       signal.throwIfAborted()
       if (detected===null) return fail('No QR code found. Try a clearer photo or crop the picture around one code.')
       if (!detected) return fail('This QR code has no readable text.')
@@ -183,17 +187,12 @@ export function qrReader(root,icon,restyle) {
       $('#qr-view').hidden = false
       await video.play()
       signal.throwIfAborted()
-      $('#qr-capture').disabled = false
-      message(status,'Center the QR code in the camera preview.')
+      read()
     } catch (error) {
       if (!signal.aborted) fail(error.name==='NotAllowedError'
         ? 'Camera access denied. Allow the camera in site settings and try again, or choose an image.'
         : 'Camera unavailable. Check your camera or choose an image from your device.')
     }
-  }
-  $('#qr-capture').onclick = () => {
-    $('#qr-capture').disabled = true
-    read()
   }
   picker(root,artworkAccept,read)
   document.addEventListener('paste',event=>{

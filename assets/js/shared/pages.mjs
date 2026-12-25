@@ -229,12 +229,13 @@ export const pages = {
   },
   qr: {
     heading:'QR Code Scanner',
-    guide:['How to scan a QR code on the same phone',
-      'Save a screenshot with the entire QR code and its white border. Select Choose image to read it from your gallery. On a computer, you can also paste the screenshot.',
-      'Check the destination before opening a link. To scan a printed code, use Take photo on a secure HTTPS page and allow camera access.'],
+    guide:['How to scan a QR code',
+      'Select Scan and allow camera access. Keep the whole code in view. The scanner reads it automatically and turns off the camera. Camera access requires HTTPS or localhost.',
+      'For a code on the same phone, save a screenshot with the entire code and its white border. Select Choose image to read it from your gallery. On a computer, you can also paste the screenshot.',
+      'Check the destination before opening a link.'],
     path:'/qr-code-scanner/', label:'QR Scanner', name:'Jeerovan QR Scanner',
-    title:'Scan a QR Code from a Photo or Screenshot | Jeerovan',
-    summary:'Read a QR code from a photo or screenshot.',
+    title:'Scan a QR Code with Your Camera or from an Image | Jeerovan',
+    summary:'Scan a QR code with your camera or from an image.',
     description:'Use your camera or choose an image to read a QR code. Check the link, copy the text or restyle the code without uploading your image.'
   },
   generator: {

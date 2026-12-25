@@ -168,7 +168,7 @@ The billing checks use synthetic records in a temporary browser profile. They te
 
 The word counter and QR generator checks use synthetic text, PDF and image fixtures. They check Unicode, text cleanup, file import, TXT export, grayscale artwork, and decoding both saved PNG and SVG outputs. Test the printed code with a phone at its intended size before distributing it.
 
-The QR scanner test generates local fixtures with the `qrcode` package. It covers the gallery, touch screens, unavailable cameras, a rotated JPEG, inverted Unicode text, copy and recovery. It uses a canvas video stream in place of a real webcam and checks that tracks stop on capture or navigation. Live camera preview requires HTTPS or localhost. On a physical phone, try both Take photo and Choose image with a QR screenshot.
+The QR scanner test generates local fixtures with the `qrcode` package. It covers the gallery, touch screens, unavailable cameras, a rotated JPEG, inverted Unicode text, copy and recovery. It starts a canvas video stream with a blank frame, then shows a code and checks for automatic detection. It also checks camera interruption and track cleanup on success, cancellation and navigation. On a phone over HTTPS, tap Scan and point the camera at a code. Verify that the result appears without another tap and the camera turns off. Try Choose image with a QR screenshot too.
 
 The QR tools suite exercises logo and photo styling, both redesign paths, structured data, CSV parsing, ZIP exports, cancellation and A4 pagination. UPI tests only check syntax with synthetic data. Before relying on payment codes, scan a test code in supported payment apps and check the recipient, amount and note without submitting a payment.
 
