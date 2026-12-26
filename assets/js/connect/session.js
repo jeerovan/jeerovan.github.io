@@ -113,8 +113,6 @@ export function connect(code,events){
     }
     pc.oniceconnectionstatechange=()=>{
       if(pc.iceConnectionState==='failed') close(ready?closed:failed)
-      if(ready&&pc.iceConnectionState==='disconnected') deadline(15000,closed)
-      if(ready&&['connected','completed'].includes(pc.iceConnectionState)) clearTimeout(timer)
     }
   }
   async function describe(description){

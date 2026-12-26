@@ -22,6 +22,19 @@ async function run(browser){
   }
   const host=await device(980),guest=await device(360)
   const press=(page,name)=>page.getByRole('button',{name,exact:true}).click()
+  await host.clock.install()
+  await host.addInitScript(()=>{
+    window.RTCPeerConnection=class extends RTCPeerConnection{
+      createDataChannel(...args){
+        const channel=super.createDataChannel(...args)
+        if(channel.label==='media'){
+          window.peer=this
+          window.control=channel
+        }
+        return channel
+      }
+    }
+  })
   await host.goto(url)
   await press(host,'Create invitation')
   const link=await host.locator('.transfer .invite-link:visible').inputValue()
@@ -121,6 +134,39 @@ async function run(browser){
   assert.ok(sockets.every(ws=>ws.isClosed()&&ws.url().endsWith('/v1/'+(ws===sockets[0]?'create':'join'))))
   assert.deepEqual(errors,[])
   console.log('Matching verification digits on two Edge devices, mutual approval and closed signaling sockets passed')
+  // Simulate a temporary ICE interruption while the real transport remains open.
+  await host.evaluate(()=>{
+    Object.defineProperty(peer,'iceConnectionState',{value:'disconnected',configurable:true})
+    peer.dispatchEvent(new Event('iceconnectionstatechange'))
+  })
+  await host.clock.fastForward(20000)
+  assert.equal(await host.evaluate(()=>peer.connectionState),'connected')
+  await host.evaluate(()=>{
+    delete peer.iceConnectionState
+    peer.dispatchEvent(new Event('iceconnectionstatechange'))
+  })
+  console.log('The same connection survived a simulated 20-second ICE interruption')
+  await host.evaluate(()=>{
+    window.pongs=0
+    control.addEventListener('message',({data})=>{
+      const {type}=JSON.parse(data)
+      if(type==='pong') window.pongs++
+      if(type==='unavailable') window.mediaUnavailable=true
+    })
+  })
+  async function expectPong(){
+    const before=await host.evaluate(()=>window.pongs)
+    await host.clock.fastForward(10000)
+    await host.waitForFunction(n=>window.pongs>n,before,{timeout:3000})
+  }
+  await expectPong()
+  await expectPong()
+  console.log('Two idle ping/pong exchanges passed after signaling closed')
+  // A media negotiation failure leaves the other paired tools available.
+  await host.evaluate(()=>control.send(JSON.stringify({type:'unavailable'})))
+  await host.waitForFunction(()=>window.mediaUnavailable)
+  await expectPong()
+  console.log('Ping/pong continued after the peer reported media unavailable')
   const pick=(page,files)=>page.locator('.send-files input[type=file]').setInputFiles(files)
   const files=[
     {name:'sample.bin',mimeType:'application/octet-stream',buffer:Buffer.alloc(3*1024*1024+21,176)},
