@@ -42,6 +42,9 @@ export function connectedTools(sections){
     connected=false
     for(const tool of Object.values(tools)) tool.disconnect()
     if(!pages[active]?.connected) root.remove()
+  },paused=>{
+    tools.clipboard.pause(paused)
+    whiteboard.pause(paused)
   })
   function refresh(){
     if(!pages[active]?.connected) return

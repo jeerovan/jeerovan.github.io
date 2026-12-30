@@ -4,7 +4,7 @@ const service=preview
   ?'wss://jeerovan-dev.tojeevansingh.workers.dev'
   :'wss://jeerovan.tojeevansingh.workers.dev'
 const failed='Could not establish a direct connection. Try the same Wi-Fi network or another network, then create a new invitation.'
-const closed='The other device disconnected. Create a new invitation to reconnect.'
+const closed='Connection lost. Create a new invitation to reconnect.'
 const errors={
   4400:failed,
   4401:closed,
@@ -42,11 +42,67 @@ async function gather(pc){
   })
 }
 
+// Every paired tool has this channel, even if media negotiation stalls or fails.
+function monitor(channel,checking,timeout){
+  const interval=10000
+  const pending=new Map()
+  let sequence=0,missed=0,paused=false,lastReply=Date.now()
+  function pause(value){
+    if(paused===value) return
+    paused=value
+    checking(value)
+  }
+  function send(type,id){
+    if(channel.readyState==='open') channel.send(JSON.stringify({type,id}))
+  }
+  function probe(){
+    if(channel.bufferedAmount) return
+    pending.set(++sequence,Date.now())
+    send('ping',sequence)
+  }
+  function receive({data}){
+    if(typeof data!=='string'||data.length>100) return
+    let message
+    try{message=JSON.parse(data)}catch{return}
+    if(!Number.isSafeInteger(message?.id)) return
+    if(message.type==='ping') return send('pong',message.id)
+    if(message.type!=='pong'||!pending.has(message.id)) return
+    const sent=pending.get(message.id)
+    for(const id of pending.keys()) if(id<=message.id) pending.delete(id)
+    if(Date.now()-sent>=2*interval) return
+    missed=0
+    lastReply=Date.now()
+    pause(false)
+  }
+  function check(){
+    pending.clear()
+    pause(true)
+    probe()
+  }
+  function resume(){
+    if(!document.hidden&&Date.now()-lastReply>=2*interval) check()
+  }
+  // Count actual timer turns so a sleeping tab gets a chance to recheck.
+  const timer=setInterval(()=>{
+    if(++missed>=6) return timeout()
+    if(Date.now()-lastReply>=2*interval) pause(true)
+    probe()
+  },interval)
+  channel.addEventListener('message',receive)
+  document.addEventListener('visibilitychange',resume)
+  return {check,stop(){
+    clearInterval(timer)
+    channel.removeEventListener('message',receive)
+    document.removeEventListener('visibilitychange',resume)
+  }}
+}
+
 export function connect(code,events){
-  const approval='verified:jeerovan-v8'
+  // Older tabs cannot echo the probe ID. Require both tabs to update.
+  const approval='verified:jeerovan-v9'
   const ws=code?new WebSocket(service+'/v1/join','jv.'+code):new WebSocket(service+'/v1/create')
   let pc,channels,ended=false,confirmed=false,peerConfirmed=false,ready=false,verifying=false
-  let timer,openCount=0
+  let timer,health,openCount=0
   function deadline(ms,reason){
     clearTimeout(timer)
     timer=setTimeout(()=>close(reason),ms)
@@ -55,6 +111,7 @@ export function connect(code,events){
     if(ended) return
     ended=true
     clearTimeout(timer)
+    health?.stop()
     ws.close()
     if(channels) for(const channel of Object.values(channels)) channel.close()
     pc?.close()
@@ -65,6 +122,8 @@ export function connect(code,events){
     clearTimeout(timer)
     ready=true
     events.ready(channels,pc)
+    health=monitor(channels.media,events.checking,()=>close(closed))
+    if(pc.iceConnectionState==='disconnected') health.check()
   }
   function confirm(){
     if(ended||!verifying||confirmed) return
@@ -113,6 +172,10 @@ export function connect(code,events){
     }
     pc.oniceconnectionstatechange=()=>{
       if(pc.iceConnectionState==='failed') close(ready?closed:failed)
+      if(!ended&&pc.iceConnectionState==='disconnected') health?.check()
+    }
+    pc.onconnectionstatechange=()=>{
+      if(pc.connectionState==='failed') close(ready?closed:failed)
     }
   }
   async function describe(description){

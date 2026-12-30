@@ -47,13 +47,13 @@ export function sharedWhiteboard(root){
   const ink=get('input[type=color]'),size=get('input[type=range]')
   const pens=Array.from(get('.pens').children),palette=root.querySelectorAll('[data-color]')
   const base=document.createElement('canvas')
-  let channel,state,me,tool='Pen',pointer,frame,rendered=-1
+  let channel,state,me,tool='Pen',pointer,frame,rendered=-1,paused=false
   const moves=[]
   function select(name){
     tool=name
     for(const button of pens) button.setAttribute('aria-pressed',button.dataset.action===name)
     for(const button of palette) button.setAttribute('aria-pressed',button.dataset.color===ink.value)
-    canvas.style.cursor=name==='Eraser'?'cell':'crosshair'
+    canvas.style.cursor=paused?'default':name==='Eraser'?'cell':'crosshair'
   }
   for(const button of pens) button.onclick=()=>select(button.dataset.action)
   ink.oninput=()=>select(tool==='Eraser'?'Pen':tool)
@@ -64,8 +64,11 @@ export function sharedWhiteboard(root){
   select(tool)
 
   // Cache the finished layer so moving a pointer only redraws live strokes.
-  function render(){
-    if(board.parentElement.hidden||!state) return
+  function hasMarks(){
+    return state.history.some(list=>list.length)||state.active.some(Boolean)
+  }
+  function render(force=false){
+    if(!state||(!force&&board.parentElement.hidden)) return
     if(canvas.width!==width){
       canvas.width=base.width=width
       canvas.height=base.height=height
@@ -80,10 +83,11 @@ export function sharedWhiteboard(root){
     const ctx=canvas.getContext('2d')
     ctx.drawImage(base,0,0)
     for(const mark of state.active) if(mark) paint(ctx,mark)
-    peer.hidden=!state.active[1-me]
-    undo.disabled=!!state.active[me]||!state.history[me].length
-    redo.disabled=!!state.active[me]||!state.redo[me].length
-    save.disabled=clear.disabled=!state.history.some(list=>list.length)&&!state.active.some(Boolean)
+    peer.hidden=paused||!state.active[1-me]
+    undo.disabled=paused||!!state.active[me]||!state.history[me].length
+    redo.disabled=paused||!!state.active[me]||!state.redo[me].length
+    save.disabled=!hasMarks()
+    clear.disabled=paused||save.disabled
   }
   function schedule(){
     if(!board.parentElement.hidden&&!frame) frame=requestAnimationFrame(()=>{
@@ -93,7 +97,7 @@ export function sharedWhiteboard(root){
     })
   }
   function send(action,...args){
-    if(!state||channel.readyState!=='open') return
+    if(paused||!state||channel.readyState!=='open') return
     const packet=[state.epoch,action,...args]
     if(!state.apply(me,packet)) return
     channel.send(JSON.stringify(packet))
@@ -130,14 +134,14 @@ export function sharedWhiteboard(root){
     schedule()
   }
   canvas.onpointerdown=event=>{
-    if(channel?.readyState!=='open'||pointer!=null||event.button!==0||!event.isPrimary) return
+    if(paused||channel?.readyState!=='open'||pointer!=null||event.button!==0||!event.isPrimary) return
     if(!state.canStart(me)) return status(note,'Board full. Save a PNG and clear the board to continue.','error')
     if(channel.bufferedAmount>512*1024) return status(note,'Waiting for the other device. Try again in a moment.','error')
     event.preventDefault()
     pointer=event.pointerId
     canvas.setPointerCapture(pointer)
     send('start',tool,ink.value,Number(size.value),...coords(event))
-    status(note,'Save a copy before disconnecting.')
+    status(note,'')
     schedule()
   }
   canvas.onpointermove=move
@@ -162,12 +166,22 @@ export function sharedWhiteboard(root){
       else status(note,'Could not save the drawing. Try again.','error')
     },'image/png')
   }
+  function pause(value){
+    if(value&&channel) finish()
+    paused=value
+    for(const control of board.querySelectorAll('.drawing-tools button,.drawing-tools input')) control.disabled=value
+    canvas.setAttribute('aria-disabled',String(value))
+    select(tool)
+    status(note,!channel?'Disconnected. This drawing is read-only.':paused?'Drawing paused. Waiting for the other device.':'')
+    render(!channel)
+  }
   function ready(stream,host){
     me=host?0:1
     channel=stream
     state=drawing()
+    canvas.width=canvas.height=1
     board.hidden=false
-    status(note,'Save a copy before disconnecting.')
+    pause(false)
     channel.onmessage=({data})=>{
       if(typeof data!=='string'||data.length>2048) return
       let packet
@@ -179,16 +193,21 @@ export function sharedWhiteboard(root){
       }
       schedule()
     }
-    render()
   }
   function disconnect(){
-    if(channel) channel.onmessage=null
+    channel.onmessage=null
+    channel=null
+    if(moves.length) state.apply(me,[state.epoch,'move',...moves])
     release()
     cancelAnimationFrame(frame)
-    state=channel=frame=null
+    frame=null
+    board.hidden=!hasMarks()
+    // Paint the final frame even if the user was in another tool, then drop history.
+    if(!board.hidden) pause(true)
+    else canvas.width=canvas.height=1
+    state=null
     rendered=-1
-    board.hidden=true
-    canvas.width=canvas.height=base.width=base.height=1
+    base.width=base.height=1
   }
   // The call and standalone tool share one canvas, history and ordered channel.
   function mount(container=root){
@@ -196,5 +215,5 @@ export function sharedWhiteboard(root){
     container.append(board)
     render()
   }
-  return {ready,disconnect,show:render,hide:finish,mount}
+  return {ready,disconnect,pause,show:render,hide:finish,mount}
 }

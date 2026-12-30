@@ -125,8 +125,13 @@ async function run(browser){
   assert.equal(sockets.length,2)
   assert.ok(sockets.every(ws=>ws.isClosed()))
   await press(a,'Disconnect')
-  await b.getByText(/other device disconnected/).waitFor({timeout:20000})
-  for(const page of [a,b]) assert.equal(await board(page).isVisible(),false)
+  await b.locator('.pair-status').getByText(/Connection lost/).waitFor({timeout:20000})
+  for(const page of [a,b]){
+    await ink(page,.4,.5)
+    assert.ok(await board(page).isVisible())
+    assert.ok(await page.getByRole('button',{name:'Clear',exact:true}).isDisabled())
+    assert.ok(await page.getByRole('button',{name:'Save PNG'}).isEnabled())
+  }
   assert.deepEqual(errors,[])
   console.log('In-tab re-entry, confirmed clear, continued drawing and disconnect passed')
 }

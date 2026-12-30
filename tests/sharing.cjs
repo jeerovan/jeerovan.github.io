@@ -204,7 +204,7 @@ async function run(browser){
   assert.ok(sockets.every(ws=>ws.isClosed()))
   for(const page of [a,b]) assert.equal(await page.evaluate(()=>pcs.length),1)
   await press(a,'Disconnect')
-  await b.getByText(/other device disconnected/).waitFor({timeout:20000})
+  await b.locator('.pair-status').getByText(/Connection lost/).waitFor({timeout:20000})
   await stopped(b)
   console.log('Single-camera controls, switching external cameras and disconnect cleanup passed')
   assert.deepEqual(errors,[])

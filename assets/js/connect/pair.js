@@ -15,7 +15,8 @@ function draw(canvas,link){
   }
 }
 
-export function pairing(root,onReady,onEnd){
+export function pairing(root,onReady,onEnd,onChecking){
+  const connected='Connected directly · Encrypted'
   root.innerHTML=`
     ${preview?'<p class="data-note">Local preview · Open this page in two browser windows on this computer. The QR code points to localhost.</p>':''}
     <div class="data-grid" data-stage="start">
@@ -132,8 +133,13 @@ export function pairing(root,onReady,onEnd){
           match.disabled=false
         },
         ready(channels,pc){
-          stage('connected','Connected directly · Encrypted')
+          stage('connected',connected)
           onReady(channels,!code,pc)
+        },
+        checking(paused){
+          note.textContent=paused?'Reconnecting…':connected
+          note.dataset.kind=paused?'':'success'
+          onChecking(paused)
         },
         end(reason){
           session=null

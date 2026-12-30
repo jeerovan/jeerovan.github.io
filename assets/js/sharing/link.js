@@ -6,10 +6,6 @@ export function videoLink(pc,channel,host,events){
   function send(type,fields={}){
     if(channel.readyState==='open') channel.send(JSON.stringify({type,...fields}))
   }
-  // All paired tools keep this control channel open, even without audio or video.
-  const keepAlive=setInterval(()=>{
-    if(!channel.bufferedAmount) send('ping')
-  },10000)
   function fail(){
     if(stage==='closed'||stage==='failed') return
     stage='failed'
@@ -63,10 +59,9 @@ export function videoLink(pc,channel,host,events){
   channel.onmessage=({data})=>{
     if(typeof data!=='string'||data.length>64000) return
     queue=queue.then(()=>{
-      if(stage==='closed') return
+      if(stage==='closed'||stage==='failed') return
       const message=JSON.parse(data)
-      if(message?.type==='ping') return send('pong')
-      if(message?.type==='pong'||stage==='failed') return
+      if(message?.type==='ping'||message?.type==='pong') return
       if(message?.type==='unavailable') return fail()
       if(message?.type==='offer'||message?.type==='answer') return negotiate(message)
       if(typeof message?.type==='string') return events.message(message)
@@ -74,7 +69,6 @@ export function videoLink(pc,channel,host,events){
   }
   return {prepare,send,close(){
     stage='closed'
-    clearInterval(keepAlive)
     clearTimeout(timer)
     channel.onmessage=null
   }}

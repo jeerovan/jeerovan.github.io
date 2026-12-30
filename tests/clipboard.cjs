@@ -113,10 +113,14 @@ async function run(browser){
   await home(a)
   assert.equal(sockets.length,2)
   await press(a,'Disconnect')
-  await b.getByText(/other device disconnected/).waitFor({timeout:20000})
-  for(const page of [a,b]) assert.equal(await field(page).inputValue(),'')
+  await b.locator('.pair-status').getByText(/Connection lost/).waitFor({timeout:20000})
+  for(const page of [a,b]){
+    assert.equal(await field(page).inputValue(),'while editing')
+    assert.equal(await field(page).isEditable(),false)
+    for(const name of ['copy','clear']) assert.ok(await page.locator('.clip-board [data-'+name+']').isDisabled())
+  }
   assert.deepEqual(errors,[])
-  console.log('Home, unrelated editor, file approval, history and disconnect cleanup passed')
+  console.log('Home, unrelated editor, file approval, history and read-only retention passed')
 }
 ;(async()=>{
   const browser=await chromium.launch({channel:'msedge'})

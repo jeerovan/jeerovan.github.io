@@ -252,7 +252,7 @@ async function run(browser){
     console.log('Clipboard during 257 MiB file transfer on one connection, saved and verified byte for byte')
   }
   await press(guest,'Disconnect')
-  await host.getByText(/other device disconnected/).waitFor()
+  await host.locator('.pair-status').getByText(/Connection lost/).waitFor()
   await host.locator('.transfer a[download]').waitFor()
   await host.locator('.back').click()
   await host.goto(url)

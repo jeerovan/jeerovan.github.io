@@ -17,7 +17,7 @@ export const pages = {
       'Choose your camera and mic settings independently. Select Start call on one device and Answer on the other. Each person controls their own permissions. Leave both off to watch and listen.',
       'Drag the smaller picture or focus it and use the arrow keys. Use Swap views to see the other person in the large picture. Where available, PiP opens their camera in a floating picture-in-picture window.',
       'Select Share screen and choose a tab, window or screen. The other person selects View screen before sharing starts. Both cameras and microphones stay under your control. System audio stays off.',
-      'Select Whiteboard to draw on the same board as the Shared Whiteboard tool. Save a PNG before disconnecting. Open Chat for text messages. Messages clear when the call ends.',
+      'Select Whiteboard to draw on the same board as the Shared Whiteboard tool. After disconnecting, open Shared Whiteboard in this tab to save your drawing as a PNG. Open Chat for text messages. Messages clear when the call ends.',
       'Video quality adjusts automatically to leave room for speech when bandwidth drops. If a direct connection is unavailable, try a different network.',
       'Select End call or leave this tool to stop the call for both people. The devices stay paired until you disconnect or close the tab.']
   },
@@ -55,7 +55,7 @@ export const pages = {
       'Create an invitation and scan the QR code on the other device. Pairing starts automatically. Compare the six digits before confirming on both devices. If you already paired in File Transfer or Shared Clipboard, open the board from Home in the same tab.',
       'Use a mouse, finger or stylus. Pick a color and thickness, then draw freehand or drag to make a line, arrow, rectangle or ellipse. Both people can draw at once.',
       'Undo and Redo affect your own marks. The eraser works on either person’s drawing. Clear removes the whole board for both people after you confirm.',
-      'Use Save PNG to keep a copy before disconnecting. The board stays in memory as you switch tools in this tab and clears when either device disconnects, reloads or closes the tab.']
+      'Drawing pauses while reconnecting. After a disconnect, your drawing stays visible and read-only in this tab. Use Save PNG to keep a copy before you pair again, reload or close the tab.']
   },
   clipboard: {
     connected:true,
@@ -68,7 +68,7 @@ export const pages = {
       'Create an invitation on one device. On the other, scan the QR code to start pairing automatically, or enter the invitation code and select Join. Check the six digits on both screens before confirming.',
       'Paste or type plain text or a link in the box. Changes appear automatically on both devices. For images or documents, open File Transfer from Home in the same tab.',
       'Select Copy on the other device. If the browser blocks clipboard access, use the Copy command on the selected text. Only the text in the box is shared.',
-      'Clear empties the box on both devices. Disconnecting, reloading or closing the tab also clears the shared text. Anything already copied to your device stays there.']
+      'Clear empties the box on both devices. Editing, Copy and Clear pause while reconnecting. After a disconnect, text stays visible and read-only until you pair again, reload or close this tab. Anything already copied to your device stays there.']
   },
   transfer: {
     connected:true,
